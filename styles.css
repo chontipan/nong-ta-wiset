@@ -14,18 +14,18 @@
     --text-secondary: #334155;
     --text-muted: #64748b;
 
-    /* Theme Accents */
-    --recyclable-color: #059669;
-    --recyclable-glow: rgba(16, 185, 129, 0.35);
-    --recyclable-bg: #d1fae5;
+    /* Theme Accents (Standard Thai 3-Bin Colors: Yellow Recyclable, Blue General, Red Hazardous) */
+    --recyclable-color: #ca8a04;
+    --recyclable-glow: rgba(234, 179, 8, 0.42);
+    --recyclable-bg: #fef9c3;
 
-    --general-color: #0284c7;
-    --general-glow: rgba(14, 165, 233, 0.35);
-    --general-bg: #e0f2fe;
+    --general-color: #1d4ed8;
+    --general-glow: rgba(37, 99, 235, 0.38);
+    --general-bg: #dbeafe;
 
-    --hazardous-color: #e11d48;
-    --hazardous-glow: rgba(244, 63, 94, 0.35);
-    --hazardous-bg: #ffe4e6;
+    --hazardous-color: #dc2626;
+    --hazardous-glow: rgba(239, 68, 68, 0.38);
+    --hazardous-bg: #fee2e2;
 
     --accent-amber: #d97706;
     --accent-purple: #7c3aed;
@@ -3528,10 +3528,10 @@ body {
     transition: width 0.35s ease;
 }
 
-.report-bar-fill.plastic_bottle { background: #0d9488; }
-.report-bar-fill.recyclable { background: #10b981; }
-.report-bar-fill.general { background: #0ea5e9; }
-.report-bar-fill.hazardous { background: #f43f5e; }
+.report-bar-fill.plastic_bottle { background: #eab308; }
+.report-bar-fill.recyclable { background: #eab308; }
+.report-bar-fill.general { background: #2563eb; }
+.report-bar-fill.hazardous { background: #dc2626; }
 
 .report-print-header,
 .report-print-footer {
@@ -3849,20 +3849,20 @@ body {
 
 .viewfinder-container.glow-recyclable,
 .kiosk-viewfinder.glow-recyclable {
-    border-color: #10b981 !important;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 0 28px rgba(16, 185, 129, 0.45) !important;
+    border-color: #eab308 !important;
+    box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.42), 0 0 28px rgba(234, 179, 8, 0.5) !important;
 }
 
 .viewfinder-container.glow-general,
 .kiosk-viewfinder.glow-general {
-    border-color: #0ea5e9 !important;
-    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.35), 0 0 28px rgba(14, 165, 233, 0.45) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.38), 0 0 28px rgba(37, 99, 235, 0.48) !important;
 }
 
 .viewfinder-container.glow-hazardous,
 .kiosk-viewfinder.glow-hazardous {
-    border-color: #f43f5e !important;
-    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.4), 0 0 30px rgba(244, 63, 94, 0.5) !important;
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.42), 0 0 30px rgba(220, 38, 38, 0.52) !important;
 }
 
 .viewfinder-container.glow-money,
@@ -3890,10 +3890,10 @@ body {
     transition: width 0.08s linear, background-color 0.2s ease;
 }
 
-.camera-hold-fill.plastic_bottle { background: #0d9488; }
-.camera-hold-fill.recyclable     { background: #10b981; }
-.camera-hold-fill.general        { background: #0ea5e9; }
-.camera-hold-fill.hazardous      { background: #f43f5e; }
+.camera-hold-fill.plastic_bottle { background: #eab308; }
+.camera-hold-fill.recyclable     { background: #eab308; }
+.camera-hold-fill.general        { background: #2563eb; }
+.camera-hold-fill.hazardous      { background: #dc2626; }
 .camera-hold-fill.money          { background: #f59e0b; }
 
 .pdpa-footer-row {

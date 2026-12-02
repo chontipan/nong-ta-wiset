@@ -949,9 +949,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const CORRECTION_INFO = {
-        recyclable: { type: 'recyclable', thName: 'ขยะรีไซเคิล', bin: 'ขยะรีไซเคิล', desc: 'แยกตามวัสดุและทำความสะอาดก่อนทิ้ง' },
-        general: DEFAULT_GENERAL_WASTE,
-        hazardous: { type: 'hazardous', thName: 'ขยะอันตราย', bin: 'ขยะอันตราย', desc: 'แยกทิ้งที่จุดรับขยะอันตราย' },
+        recyclable: { type: 'recyclable', thName: 'ขยะรีไซเคิล', bin: 'ถังสีเหลือง (ขยะรีไซเคิล)', desc: 'แยกตามวัสดุและทำความสะอาดก่อนทิ้งลงถังสีเหลือง' },
+        general: { ...DEFAULT_GENERAL_WASTE, bin: 'ถังสีน้ำเงิน (ขยะทั่วไป)' },
+        hazardous: { type: 'hazardous', thName: 'ขยะอันตราย', bin: 'ถังสีแดง (ขยะอันตราย)', desc: 'แยกทิ้งลงถังสีแดงที่จุดรับขยะอันตราย' },
     };
     const MATERIAL_INFO = {
         cardboard: { ...CORRECTION_INFO.recyclable, thName: '📦 กระดาษลัง' },
