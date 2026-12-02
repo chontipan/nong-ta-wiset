@@ -725,7 +725,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const engine = new RecycleNet();
             await engine.load();
             model = engine;
-            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
+            updateAiHeaderBadge();
             aiStatusEl.classList.add('ready');
 
             cameraLoaderEl.classList.add('hidden');
@@ -736,9 +736,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (waste3BinModel) {
                 waste3BinModel.load()
                     .then(() => {
-                        if (!tmModel || !tmModel.ready) {
-                            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (96.4%)';
-                        }
+                        updateAiHeaderBadge();
                     })
                     .catch(e => console.warn('3-bin model optional load skipped:', e));
             }
@@ -975,6 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tmModel = (typeof TeachableMachineModel !== 'undefined') ? new TeachableMachineModel() : null;
     const waste3BinModel = (typeof Waste3BinModel !== 'undefined') ? new Waste3BinModel() : null;
+    const clipModel = (typeof ClipZeroShotModel !== 'undefined') ? new ClipZeroShotModel() : null;
 
     function infoForTmResult(tmRes) {
         const base = CORRECTION_INFO[tmRes.bin]
@@ -983,6 +982,12 @@ document.addEventListener('DOMContentLoaded', () => {
             || CORRECTION_INFO.general;
         const name = tmRes.displayName || base.thName;
         return { ...base, thName: name };
+    }
+
+    function infoForClipResult(clipRes) {
+        if (MATERIAL_INFO[clipRes.label]) return MATERIAL_INFO[clipRes.label];
+        const base = CORRECTION_INFO[clipRes.bin] || CORRECTION_INFO.general;
+        return clipRes.thName ? { ...base, thName: clipRes.thName } : base;
     }
 
     async function analyzeFrame(source, cropCenter = false, checkBattery = false) {
@@ -1004,10 +1009,25 @@ document.addEventListener('DOMContentLoaded', () => {
             return { key: info.type, score: tmRes.score, info };
         }
 
+        // Kiosk Mode: CLIP ViT-B/32 8-bit ONNX Zero-Shot (robust to new lighting & backgrounds)
+        if (clipModel && clipModel.ready) {
+            if (checkBattery && model) {
+                try {
+                    const rnCheck = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
+                    if (rnCheck && rnCheck.batteryWarning) return { batteryWarning: true };
+                } catch (e) { /* continue with CLIP model */ }
+            }
+            const clipRes = await clipModel.predict(source, cropCenter);
+            if (!clipRes || clipRes.bin === 'none') return null;
+            if (clipRes.score < currentConfidenceThreshold || clipRes.margin < minimumMargin) return null;
+            const info = infoForClipResult(clipRes);
+            return { key: info.type, score: clipRes.score, info };
+        }
+
         const result = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
         if (checkBattery && result.batteryWarning) return { batteryWarning: true };
 
-        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 96.4% val acc) alongside RecycleNet
+        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 90.2% Thai+Global val acc, 97.5% hazardous F1) alongside RecycleNet
         let w3 = null;
         if (waste3BinModel && waste3BinModel.ready) {
             try {
@@ -2606,18 +2626,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const tmModelStatusText = document.getElementById('tmModelStatusText');
     const useLocalTmModelBtn = document.getElementById('useLocalTmModelBtn');
     const clearTmModelBtn = document.getElementById('clearTmModelBtn');
+    const clipModelStatusText = document.getElementById('clipModelStatusText');
+    const enableClipModelBtn = document.getElementById('enableClipModelBtn');
+    const disableClipModelBtn = document.getElementById('disableClipModelBtn');
 
     function setTmStatus(msg) {
         if (tmModelStatusText) tmModelStatusText.innerText = msg;
+    }
+
+    function setClipStatus(msg) {
+        if (clipModelStatusText) clipModelStatusText.innerText = msg;
+    }
+
+    function updateClipUiButtons(active) {
+        if (enableClipModelBtn) enableClipModelBtn.classList.toggle('hidden', active);
+        if (disableClipModelBtn) disableClipModelBtn.classList.toggle('hidden', !active);
     }
 
     function updateAiHeaderBadge() {
         if (!aiStatusTextEl) return;
         if (tmModel && tmModel.ready) {
             aiStatusTextEl.innerText = `AI พร้อม · Teachable Machine (${tmModel.labels.length} คลาส)`;
+        } else if (clipModel && clipModel.ready) {
+            aiStatusTextEl.innerText = 'AI พร้อม · CLIP 8-bit ONNX (ตู้ชุมชน)';
+        } else if (waste3BinModel && waste3BinModel.ready) {
+            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (ไทย+สากล 90.2%)';
         } else if (model) {
             aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
         }
+    }
+
+    async function activateClipModel(persist = true) {
+        if (!clipModel) return false;
+        if (enableClipModelBtn) enableClipModelBtn.disabled = true;
+        setClipStatus('กำลังเตรียมโหลดโมเดล CLIP ViT-B/32 8-bit (~89 MB)...');
+        try {
+            const loaded = await clipModel.load(({ loadedMB, totalMB, percent }) => {
+                setClipStatus(`กำลังดาวน์โหลด CLIP 8-bit: ${loadedMB.toFixed(1)} / ${totalMB.toFixed(1)} MB (${percent}%)`);
+            });
+            if (persist) {
+                try { localStorage.setItem('ecoscan_clip_enabled', '1'); } catch (e) { /* ignore */ }
+            }
+            const cacheNote = loaded.cached ? 'จากแคชในเครื่อง (ออฟไลน์)' : 'ดาวน์โหลดและแคชลงเครื่องเรียบร้อย';
+            setClipStatus(`กำลังใช้งาน CLIP 8-bit ONNX (${loaded.classes} คลาส · ${cacheNote})`);
+            updateClipUiButtons(true);
+            updateAiHeaderBadge();
+            return true;
+        } catch (err) {
+            console.warn('CLIP model load error:', err);
+            setClipStatus(`โหลด CLIP ไม่สำเร็จ: ${err.message}`);
+            return false;
+        } finally {
+            if (enableClipModelBtn) enableClipModelBtn.disabled = false;
+        }
+    }
+
+    async function deactivateClipModel(persist = true) {
+        if (clipModel) await clipModel.unload();
+        if (persist) {
+            try { localStorage.removeItem('ecoscan_clip_enabled'); } catch (e) { /* ignore */ }
+        }
+        setClipStatus('สถานะ: ยังไม่ได้เปิดใช้งาน (เหมาะสำหรับตู้ Kiosk ประจำจุด ดาวน์โหลดครั้งแรกและแคชในเครื่อง)');
+        updateClipUiButtons(false);
+        updateAiHeaderBadge();
     }
 
     async function activateTmModel(url, persist = true) {
@@ -2683,11 +2754,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (enableClipModelBtn) {
+        enableClipModelBtn.addEventListener('click', () => activateClipModel(true));
+    }
+    if (disableClipModelBtn) {
+        disableClipModelBtn.addEventListener('click', () => deactivateClipModel(true));
+    }
+
     function initSavedTmModel() {
         try {
             const urlParam = new URLSearchParams(location.search).get('model');
+            if (urlParam === 'clip') {
+                activateClipModel(true);
+                return;
+            }
+            if (urlParam === 'default' || urlParam === '3bin') {
+                try {
+                    localStorage.removeItem('ecoscan_clip_enabled');
+                    localStorage.removeItem('ecoscan_tm_model_url');
+                } catch (e) { /* ignore */ }
+                return;
+            }
             const saved = urlParam || localStorage.getItem('ecoscan_tm_model_url');
-            if (saved) activateTmModel(saved, !!urlParam);
+            if (saved) {
+                activateTmModel(saved, !!urlParam);
+            } else if (localStorage.getItem('ecoscan_clip_enabled') === '1') {
+                activateClipModel(false);
+            }
         } catch (e) { /* ignore */ }
     }
 
@@ -2717,7 +2810,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errCount = log.filter(item => String(item.t || '').startsWith(dayPrefix)).length;
         } catch (e) { /* ignore */ }
         const uptimeMin = Math.max(1, Math.round((Date.now() - appStartedAt) / 60000));
-        const engineName = (tmModel && tmModel.ready) ? 'Teachable Machine' : 'RecycleNet Small (ONNX)';
+        const engineName = (tmModel && tmModel.ready)
+            ? 'Teachable Machine'
+            : (clipModel && clipModel.ready)
+                ? `CLIP 8-bit ONNX (${clipModel.lastLatencyMs || '~'} ms)`
+                : (waste3BinModel && waste3BinModel.ready)
+                    ? 'RecycleNet + 3-Bin (ไทย+สากล 90.2%)'
+                    : 'RecycleNet Small (ONNX)';
         const netLabel = navigator.onLine ? 'ออนไลน์' : 'ออฟไลน์';
         reportHealthSummary.innerText = `🩺 สถานะเครื่อง: ${engineName} · ${netLabel} · เปิดต่อเนื่อง ${uptimeMin} นาที · ข้อผิดพลาดวันนี้ ${errCount} ครั้ง`;
     }

@@ -68,8 +68,8 @@
                     <i class="fa-solid fa-chart-column"></i> <span>📊 รายงานสรุป</span>
                 </button>
 
-                <button class="btn btn-sm btn-outline" id="openTmModelBtn" title="โหลดโมเดล Teachable Machine ที่เทรนเอง">
-                    <i class="fa-solid fa-brain"></i> <span>🧠 โมเดล TM</span>
+                <button class="btn btn-sm btn-outline" id="openTmModelBtn" title="สลับเป็นโมเดล CLIP 8-bit สำหรับตู้ชุมชน หรือโหลดโมเดล Teachable Machine">
+                    <i class="fa-solid fa-brain"></i> <span>🧠 โมเดล AI</span>
                 </button>
 
                 <button class="btn btn-primary btn-sm" id="toggleKioskBtn" title="สลับเป็นโหมดตู้ Kiosk เต็มจอ">
@@ -901,6 +901,16 @@
                 <button type="button" class="modal-close-btn" id="closeTmModelBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="trainer-modal-body">
+                <div class="price-editor-form" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label><i class="fa-solid fa-microchip"></i> โหมดตู้ชุมชน: CLIP ViT-B/32 8-bit ONNX (~89 MB)</label>
+                        <p class="report-status-note" id="clipModelStatusText">สถานะ: ยังไม่ได้เปิดใช้งาน (เหมาะสำหรับตู้ Kiosk ประจำจุด ดาวน์โหลดครั้งแรกและแคชในเครื่อง)</p>
+                    </div>
+                    <div class="price-editor-actions">
+                        <button type="button" class="btn btn-primary" id="enableClipModelBtn"><i class="fa-solid fa-bolt"></i> เปิดใช้โหมดตู้ชุมชน (CLIP 8-bit)</button>
+                        <button type="button" class="btn btn-outline hidden" id="disableClipModelBtn"><i class="fa-solid fa-rotate-left"></i> กลับใช้โหมดมาตรฐาน (6.1 MB)</button>
+                    </div>
+                </div>
                 <form id="tmModelForm" class="price-editor-form">
                     <div class="form-group">
                         <label for="tmModelUrlInput"><i class="fa-solid fa-link"></i> ลิงก์โมเดล Teachable Machine (Image Project)</label>

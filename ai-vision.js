@@ -89,7 +89,7 @@ window.RecycleNet = class RecycleNet {
     }
 };
 
-/* 3-Bin ONNX Classifier (Yellow Recyclable, Blue General, Red Hazardous - MobileNetV3-Small, 96.4% val acc). */
+/* 3-Bin ONNX Classifier (Yellow Recyclable, Blue General, Red Hazardous - MobileNetV3-Small, 90.2% Thai+Global val acc, 97.5% hazardous F1). */
 window.Waste3BinModel = class Waste3BinModel {
     constructor() {
         this.canvas = document.createElement('canvas');
@@ -149,6 +149,199 @@ window.Waste3BinModel = class Waste3BinModel {
             bin: labels[best],
             score: scores[best] / sum,
             margin: (scores[best] - scores[second]) / sum
+        };
+    }
+};
+
+/* CLIP ViT-B/32 8-bit Quantized ONNX Zero-Shot Classifier (~89 MB, cached on-device). */
+window.ClipZeroShotModel = class ClipZeroShotModel {
+    constructor() {
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = this.canvas.height = 224;
+        this.context = this.canvas.getContext('2d', { willReadFrequently: true });
+        this.queue = Promise.resolve();
+        this.session = null;
+        this.ready = false;
+        this.meta = null;
+        this.lastLatencyMs = 0;
+    }
+
+    async load(onProgress) {
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.wasmPaths = new URL('vendor/ort/', document.baseURI).href;
+
+        const metaUrl = new URL('models/clip-text-embeddings.json', document.baseURI);
+        const metaRes = await fetch(metaUrl, { cache: 'no-cache' });
+        if (!metaRes.ok) throw new Error(`ไม่สามารถโหลดข้อมูลเวกเตอร์ CLIP (HTTP ${metaRes.status})`);
+        this.meta = await metaRes.json();
+
+        const size = Number(this.meta.imageSize) || 224;
+        this.canvas.width = this.canvas.height = size;
+        const modelUrl = this.meta.modelUrl;
+        const cacheName = 'ecoscan-clip-v1';
+
+        let bytes = null;
+        let cached = false;
+
+        if ('caches' in window) {
+            try {
+                const cache = await caches.open(cacheName);
+                const hit = await cache.match(modelUrl);
+                if (hit) {
+                    bytes = new Uint8Array(await hit.arrayBuffer());
+                    cached = true;
+                }
+            } catch (e) { /* Cache API unavailable */ }
+        }
+
+        if (!bytes) {
+            const res = await fetch(modelUrl);
+            if (!res.ok) throw new Error(`ดาวน์โหลดโมเดล CLIP ไม่สำเร็จ (HTTP ${res.status})`);
+            const total = Number(res.headers.get('Content-Length')) || 89117001;
+
+            if (res.body && res.body.getReader) {
+                const reader = res.body.getReader();
+                const chunks = [];
+                let loaded = 0;
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    loaded += value.byteLength;
+                    onProgress?.({
+                        loadedMB: loaded / (1024 * 1024),
+                        totalMB: total / (1024 * 1024),
+                        percent: Math.min(99, Math.round((loaded / total) * 100))
+                    });
+                }
+                bytes = new Uint8Array(loaded);
+                let offset = 0;
+                for (const chunk of chunks) {
+                    bytes.set(chunk, offset);
+                    offset += chunk.byteLength;
+                }
+            } else {
+                bytes = new Uint8Array(await res.arrayBuffer());
+            }
+
+            if ('caches' in window && bytes.byteLength > 0) {
+                try {
+                    const cache = await caches.open(cacheName);
+                    await cache.put(
+                        modelUrl,
+                        new Response(bytes.buffer.slice(0), {
+                            headers: {
+                                'Content-Type': 'application/octet-stream',
+                                'Content-Length': String(bytes.byteLength)
+                            }
+                        })
+                    );
+                } catch (e) { /* quota exceeded or private mode */ }
+            }
+        }
+
+        const nextSession = await ort.InferenceSession.create(bytes.buffer, { executionProviders: ['wasm'] });
+        if (this.session && this.session !== nextSession) {
+            try { await this.session.release(); } catch (e) { /* ignore */ }
+        }
+        this.session = nextSession;
+        this.ready = true;
+        return { cached, classes: (this.meta.classes || []).length };
+    }
+
+    async unload() {
+        const prev = this.session;
+        this.session = null;
+        this.ready = false;
+        if (prev && prev.release) {
+            try { await prev.release(); } catch (e) { /* ignore */ }
+        }
+    }
+
+    predict(source, cropCenter = true) {
+        const task = this.queue.then(() => this.run(source, cropCenter));
+        this.queue = task.catch(() => {});
+        return task;
+    }
+
+    async run(source, cropCenter) {
+        if (!this.ready || !this.session || !this.meta) return null;
+        const size = Number(this.meta.imageSize) || 224;
+        const plane = size * size;
+        const width = source.videoWidth || source.naturalWidth || source.width;
+        const height = source.videoHeight || source.naturalHeight || source.height;
+        const side = Math.min(width, height);
+        const region = cropCenter
+            ? [(width - side) / 2, (height - side) / 2, side, side]
+            : [0, 0, width, height];
+
+        this.context.drawImage(source, ...region, 0, 0, size, size);
+        const rgba = this.context.getImageData(0, 0, size, size).data;
+        const data = new Float32Array(3 * plane);
+        const mean = this.meta.mean || [0.48145466, 0.4578275, 0.40821073];
+        const std = this.meta.std || [0.26862954, 0.26130258, 0.27577711];
+
+        for (let channel = 0; channel < 3; channel++) {
+            for (let i = 0; i < plane; i++) {
+                data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
+            }
+        }
+
+        const inputName = this.meta.inputName || 'pixel_values';
+        const outputName = this.meta.outputName || 'image_embeds';
+        const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+
+        const t0 = performance.now();
+        const outputs = await this.session.run({ [inputName]: input });
+        this.lastLatencyMs = Math.round(performance.now() - t0);
+
+        const embedTensor = outputs[outputName] || Object.values(outputs)[0];
+        const raw = embedTensor.data;
+        let normSq = 0;
+        for (let i = 0; i < raw.length; i++) normSq += raw[i] * raw[i];
+        const invNorm = 1 / (Math.sqrt(normSq) + 1e-12);
+
+        const classes = this.meta.classes || [];
+        const scale = Number(this.meta.logitScale) || 30.0;
+        const logits = new Array(classes.length);
+        let maxLogit = -Infinity;
+
+        for (let c = 0; c < classes.length; c++) {
+            const vec = classes[c].embedding;
+            let dot = 0;
+            for (let i = 0; i < raw.length; i++) {
+                dot += (raw[i] * invNorm) * vec[i];
+            }
+            const val = dot * scale;
+            logits[c] = val;
+            if (val > maxLogit) maxLogit = val;
+        }
+
+        const scores = logits.map(v => Math.exp(v - maxLogit));
+        const sum = scores.reduce((a, b) => a + b, 0);
+        const ranked = classes.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+        const best = ranked[0];
+        const second = ranked[1] ?? best;
+        const top = classes[best];
+
+        // Aggregate probabilities at the bin level (e.g., plastic + glass -> recyclable)
+        const binTotals = {};
+        for (let c = 0; c < classes.length; c++) {
+            const b = classes[c].bin;
+            binTotals[b] = (binTotals[b] || 0) + scores[c] / sum;
+        }
+        const sortedBins = Object.values(binTotals).sort((a, b) => b - a);
+        const topBinScore = binTotals[top.bin] ?? (scores[best] / sum);
+        const secondBinScore = sortedBins[1] ?? 0;
+
+        return {
+            label: top.id,
+            bin: top.bin,
+            thName: top.thName,
+            classScore: scores[best] / sum,
+            score: topBinScore,
+            margin: Math.max(0, topBinScore - secondBinScore),
+            latencyMs: this.lastLatencyMs
         };
     }
 };

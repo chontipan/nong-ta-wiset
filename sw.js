@@ -2,7 +2,7 @@
    Keeps the app, AI libraries and AI models on the device so a kiosk keeps
    working when the internet drops. Bump CACHE_VERSION when the cache rules change. */
 
-const CACHE_VERSION = 'v43';
+const CACHE_VERSION = 'v45';
 const APP_CACHE = `app-${CACHE_VERSION}`;
 const LIB_CACHE = `libs-${CACHE_VERSION}`;
 
@@ -12,7 +12,8 @@ const AI_ASSETS = [
     'vendor/ort/ort-wasm-simd-threaded.mjs',
     'vendor/ort/ort-wasm-simd-threaded.wasm',
     'models/recyclenet-small.onnx',
-    'models/waste-3bin.onnx'
+    'models/waste-3bin.onnx',
+    'models/clip-text-embeddings.json'
 ];
 const OCR_ASSET_PATH = new URL('vendor/ocr/', self.location.href).pathname;
 const AI_ASSET_PATHS = new Set(AI_ASSETS.map(asset => new URL(asset, self.location.href).pathname));
