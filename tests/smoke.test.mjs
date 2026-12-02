@@ -268,3 +268,39 @@ test('foam helper changes only confident foam scan suggestions and preserves bat
         await page.context().close();
     }
 });
+
+test('opt-in bin model loads, predicts, and suggests a bin', async () => {
+    const { page, errors } = await openPage(`${BASE}/?model=bins`);
+    try {
+        await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('โมเดลแยกถังขยะ'), null, { timeout: 120000 });
+        await page.waitForFunction(() => document.getElementById('webcam').readyState === 4);
+        const probs = await page.evaluate(async () => {
+            const engine = new WasteBinNet();
+            await engine.load();
+            return engine.predict(document.getElementById('webcam'), true);
+        });
+        assert.deepEqual(Object.keys(probs), ['plastic_bottle', 'recyclable', 'hazardous', 'general']);
+        assert.ok(Math.abs(Object.values(probs).reduce((a, b) => a + b, 0) - 1) < 1e-3);
+        const dialog = page.locator('#scanConfirm');
+        for (const [p, battery, expected, text] of [
+            [{ plastic_bottle: 0.6, recyclable: 0.2, hazardous: 0.1, general: 0.1 }, false, 'recyclable', /ขยะรีไซเคิล/],
+            [{ plastic_bottle: 0.05, recyclable: 0.05, hazardous: 0.1, general: 0.8 }, false, 'general', /ขยะทั่วไป/],
+            [{ plastic_bottle: 0.3, recyclable: 0.1, hazardous: 0.2, general: 0.4 }, false, '', /ยังไม่แน่ใจ/],
+            [{ plastic_bottle: 0.9, recyclable: 0.1, hazardous: 0, general: 0 }, true, '', /อาจเป็นถ่าน/]
+        ]) {
+            await page.evaluate(([p, battery]) => {
+                WasteBinNet.prototype.predict = async () => p;
+                RecycleNet.prototype.predict = async () => ({ label: 'plastic', score: 0.9, margin: 0.5, batteryWarning: battery });
+            }, [p, battery]);
+            await page.locator('#snapshotBtn').click();
+            await dialog.waitFor({ state: 'visible' });
+            assert.equal(await page.locator('#scanConfirmBin').inputValue(), expected);
+            assert.match(await page.locator('#scanConfirmPrediction').innerText(), text);
+            await dialog.locator('button[value=cancel]').click();
+            await dialog.waitFor({ state: 'hidden' });
+        }
+        assert.deepEqual(errors, []);
+    } finally {
+        await page.context().close();
+    }
+});

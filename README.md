@@ -32,6 +32,8 @@ flowchart LR
 | ข้อมูลและสถิติ | [app.js](app.js), [firestore.rules](firestore.rules) | บันทึกข้อมูลการสแกนใน `scans` และยอดรายวันรวมกับยอดแยกตู้ใน `stats` ภาพจากกล้องอยู่ในเบราว์เซอร์ |
 | เว็บจริงและการตรวจสอบ | [firebase.json](firebase.json), [GitHub Actions](.github/workflows/firebase-deploy.yml), [ชุดทดสอบ](tests/) | ให้บริการผ่าน Firebase Hosting และตรวจการเปิดเว็บกับกฎ Firestore ใน CI |
 
+มีโมเดลแยกถังขยะ 4 ประเภทให้เลือกเปิดใช้ทีละเครื่องด้วย `?model=bins` (ปิดด้วย `?model=recyclenet`) รายละเอียด license และความแม่นยำอยู่ใน [models/waste-bins.md](models/waste-bins.md)
+
 ตัวตรวจถ่านและถ่านกระดุมใช้ข้อมูลภาพชุดเดียวกับ RecycleNet ส่วน [OCR](battery-ocr.js) ใช้ตรวจรหัส เช่น CR2032 หรือ CR2025 จากภาพที่กดสแกน เมื่อพบสัญญาณใดสัญญาณหนึ่ง ระบบจะแสดงคำเตือนประกอบการเลือกถัง โดยผู้ใช้ยืนยันประเภทก่อนบันทึกเสมอ ผลยังขึ้นกับมุม แสง และความชัดของชิ้นงาน
 
 ## 🚀 การติดตั้งและรันในเครื่อง (Local Setup)

@@ -159,6 +159,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return id || 'main';
     })();
 
+    // Optional 4-bin model, switched on per device with ?model=bins (and off with ?model=recyclenet)
+    const USE_BIN_MODEL = (() => {
+        try {
+            const fromLink = new URLSearchParams(location.search).get('model');
+            if (fromLink === 'bins' || fromLink === 'recyclenet') localStorage.setItem('ecoscan_ai_model', fromLink);
+            return localStorage.getItem('ecoscan_ai_model') === 'bins';
+        } catch (e) { return false; }
+    })();
+    let binModel = null;
+
     // Local calendar day as YYYY-MM-DD, so daily totals line up with the kiosk's clock
     function dayId(d = new Date()) {
         const pad = n => String(n).padStart(2, '0');
@@ -726,6 +736,17 @@ document.addEventListener('DOMContentLoaded', () => {
             await engine.load();
             model = engine;
             aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
+            if (USE_BIN_MODEL) {
+                try {
+                    loaderMessageEl.innerText = 'กำลังโหลดโมเดลแยกถังขยะ...';
+                    const bins = new WasteBinNet();
+                    await bins.load();
+                    binModel = bins;
+                    aiStatusTextEl.innerText = 'AI พร้อม · โมเดลแยกถังขยะ';
+                } catch (binErr) {
+                    console.warn('Bin model unavailable, using RecycleNet only:', binErr);
+                }
+            }
             aiStatusEl.classList.add('ready');
 
             cameraLoaderEl.classList.add('hidden');
@@ -962,8 +983,29 @@ document.addEventListener('DOMContentLoaded', () => {
         trash: DEFAULT_GENERAL_WASTE
     };
 
+    const BOTTLE_INFO = { ...CORRECTION_INFO.recyclable, thName: '🧴 ขวดพลาสติก', desc: 'เทน้ำออก ล้าง แกะฉลาก แล้วบีบให้แบนก่อนทิ้ง' };
+
+    // The 4-class model's bottle and recyclable scores both go to the recyclable bin.
+    async function analyzeWithBinModel(source, cropCenter, checkBattery, minimumMargin) {
+        if (checkBattery) {
+            const material = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
+            if (material.batteryWarning) return { batteryWarning: true };
+        }
+        const p = await binModel.predict(source, cropCenter);
+        const bins = [
+            ['recyclable', p.plastic_bottle + p.recyclable],
+            ['hazardous', p.hazardous],
+            ['general', p.general],
+        ].sort((a, b) => b[1] - a[1]);
+        const [[key, score], [, second]] = bins;
+        if (score < currentConfidenceThreshold || score - second < minimumMargin) return null;
+        const info = key === 'recyclable' && p.plastic_bottle > p.recyclable ? BOTTLE_INFO : CORRECTION_INFO[key];
+        return { key, score, info };
+    }
+
     async function analyzeFrame(source, cropCenter = false, checkBattery = false) {
         const minimumMargin = 0.15;
+        if (binModel) return analyzeWithBinModel(source, cropCenter, checkBattery, minimumMargin);
         const result = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
         if (checkBattery && result.batteryWarning) return { batteryWarning: true };
         const info = MATERIAL_INFO[result.label];
