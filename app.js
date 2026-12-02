@@ -2700,9 +2700,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setBgGateStatus(active) {
         if (bgGateStatusText) {
-            bgGateStatusText.innerText = active
-                ? `สถานะ: เปิดใช้งานอยู่ (ข้ามเฟรมว่างเมื่อต่างจากฉากหลังน้อยกว่า ${BG_DIFF_THRESHOLD_PCT}%)`
-                : 'สถานะ: ปิดอยู่ (กดบันทึกตอนหน้าตู้ว่าง เพื่อไม่ให้ AI ทายมั่วเมื่อไม่มีขยะ)';
+            if (active) {
+                const liveDiff = (webcamEl && webcamEl.readyState >= 2) ? ` · ความต่างปัจจุบัน ${computeBgDiffPct(webcamEl).toFixed(1)}%` : '';
+                bgGateStatusText.innerText = `สถานะ: เปิดใช้งานอยู่ (ข้ามเฟรมว่างเมื่อต่าง < ${BG_DIFF_THRESHOLD_PCT}%${liveDiff})`;
+            } else {
+                bgGateStatusText.innerText = 'สถานะ: ปิดอยู่ (กดบันทึกตอนหน้าตู้ว่าง เพื่อไม่ให้ AI ทายมั่วเมื่อไม่มีขยะ)';
+            }
         }
         if (clearBgRefBtn) clearBgRefBtn.classList.toggle('hidden', !active);
     }
@@ -2772,6 +2775,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const loaded = await clipModel.load(({ loadedMB, totalMB, percent }) => {
                 setClipStatus(`กำลังดาวน์โหลด CLIP 8-bit: ${loadedMB.toFixed(1)} / ${totalMB.toFixed(1)} MB (${percent}%)`);
+                if (aiStatusTextEl) aiStatusTextEl.innerText = `กำลังโหลด CLIP 8-bit (${percent}%)...`;
             });
             if (persist) {
                 try { localStorage.setItem('ecoscan_clip_enabled', '1'); } catch (e) { /* ignore */ }

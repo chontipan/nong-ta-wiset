@@ -273,3 +273,26 @@ test('foam helper changes only confident foam scan suggestions and preserves bat
         await page.context().close();
     }
 });
+
+test('AI settings modal exposes CLIP 8-bit toggle and Empty-Frame Gate controls without errors', async () => {
+    const { page, errors } = await openPage(BASE);
+    await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('พร้อม'));
+    await page.waitForFunction(() => document.getElementById('webcam').readyState === 4);
+
+    await page.locator('#openTmModelBtn').click();
+    await page.locator('#tmModelModalBackdrop:not(.hidden)').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#enableClipModelBtn').isVisible(), true);
+    assert.equal(await page.locator('#captureBgRefBtn').isVisible(), true);
+
+    await page.locator('#captureBgRefBtn').click();
+    assert.match(await page.locator('#bgGateStatusText').innerText(), /เปิดใช้งานอยู่/);
+    assert.equal(await page.locator('#clearBgRefBtn').isVisible(), true);
+
+    await page.locator('#clearBgRefBtn').click();
+    assert.match(await page.locator('#bgGateStatusText').innerText(), /ปิดอยู่/);
+    assert.equal(await page.locator('#clearBgRefBtn').isHidden(), true);
+
+    await page.locator('#closeTmModelBtn').click();
+    assert.deepEqual(errors, []);
+    await page.context().close();
+});
