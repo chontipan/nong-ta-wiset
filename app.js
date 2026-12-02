@@ -732,6 +732,17 @@ document.addEventListener('DOMContentLoaded', () => {
             isDetecting = true;
             requestAnimationFrame(detectLoop);
 
+            // Load our trained 3-bin ONNX model in background (non-blocking)
+            if (waste3BinModel) {
+                waste3BinModel.load()
+                    .then(() => {
+                        if (!tmModel || !tmModel.ready) {
+                            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (96.4%)';
+                        }
+                    })
+                    .catch(e => console.warn('3-bin model optional load skipped:', e));
+            }
+
             // Greet user immediately (falls back to tap-to-enable pill if browser blocks autoplay)
             tryAutoWelcomeSpeech();
 
@@ -963,6 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const tmModel = (typeof TeachableMachineModel !== 'undefined') ? new TeachableMachineModel() : null;
+    const waste3BinModel = (typeof Waste3BinModel !== 'undefined') ? new Waste3BinModel() : null;
 
     function infoForTmResult(tmRes) {
         const base = CORRECTION_INFO[tmRes.bin]
@@ -994,17 +1006,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const result = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
         if (checkBattery && result.batteryWarning) return { batteryWarning: true };
+
+        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 96.4% val acc) alongside RecycleNet
+        let w3 = null;
+        if (waste3BinModel && waste3BinModel.ready) {
+            try {
+                w3 = await waste3BinModel.predict(source, cropCenter);
+            } catch (e) { /* fallback to RecycleNet alone */ }
+        }
+        // Direct hazardous detection (batteries/e-waste) from our 3-bin model
+        if (w3 && w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.75) && w3.margin >= 0.25) {
+            return { key: 'hazardous', score: w3.score, info: CORRECTION_INFO.hazardous };
+        }
+
         const info = MATERIAL_INFO[result.label];
         let { score, margin } = result;
         if (info.type === 'recyclable' && result.recyclablePairScore !== undefined) {
             score = result.recyclablePairScore;
             margin = score - result.outsidePairScore;
         }
-        if (score < currentConfidenceThreshold || margin < minimumMargin) return null;
         if (checkBattery && info.type === 'recyclable' && result.foamScore >= 0.90) {
             return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
         }
-        return { key: info.type, score, info };
+        if (score >= currentConfidenceThreshold && margin >= minimumMargin) {
+            // Boost confidence when both models agree on the same bin
+            const finalScore = (w3 && w3.bin === info.type) ? Math.max(score, w3.score) : score;
+            return { key: info.type, score: finalScore, info };
+        }
+        // If RecycleNet was uncertain, fall back to our 3-bin model when it is confident
+        if (w3 && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
+            return { key: w3.bin, score: w3.score, info: CORRECTION_INFO[w3.bin] || CORRECTION_INFO.general };
+        }
+        return null;
     }
 
     // --- Vote over recent frames & Hold-Steady trigger ---

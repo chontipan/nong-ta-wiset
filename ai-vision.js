@@ -89,6 +89,70 @@ window.RecycleNet = class RecycleNet {
     }
 };
 
+/* 3-Bin ONNX Classifier (Yellow Recyclable, Blue General, Red Hazardous - MobileNetV3-Small, 96.4% val acc). */
+window.Waste3BinModel = class Waste3BinModel {
+    constructor() {
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = this.canvas.height = 224;
+        this.context = this.canvas.getContext('2d', { willReadFrequently: true });
+        this.queue = Promise.resolve();
+        this.session = null;
+        this.ready = false;
+    }
+
+    async load() {
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.wasmPaths = new URL('vendor/ort/', document.baseURI).href;
+        const modelUrl = new URL('models/waste-3bin.onnx', document.baseURI);
+        const res = await fetch(modelUrl);
+        if (!res.ok) throw new Error(`Waste3Bin download failed (HTTP ${res.status})`);
+        const bytes = await res.arrayBuffer();
+        this.session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] });
+        this.ready = true;
+    }
+
+    predict(source, cropCenter = false) {
+        const task = this.queue.then(() => this.run(source, cropCenter));
+        this.queue = task.catch(() => {});
+        return task;
+    }
+
+    async run(source, cropCenter) {
+        if (!this.ready || !this.session) return null;
+        const size = 224;
+        const plane = size * size;
+        const width = source.videoWidth || source.naturalWidth || source.width;
+        const height = source.videoHeight || source.naturalHeight || source.height;
+        const side = Math.min(width, height);
+        const region = cropCenter
+            ? [(width - side) / 2, (height - side) / 2, side, side]
+            : [0, 0, width, height];
+        this.context.drawImage(source, ...region, 0, 0, size, size);
+        const rgba = this.context.getImageData(0, 0, size, size).data;
+        const data = new Float32Array(3 * plane);
+        const mean = [0.485, 0.456, 0.406];
+        const std = [0.229, 0.224, 0.225];
+        for (let channel = 0; channel < 3; channel++) {
+            for (let i = 0; i < plane; i++) {
+                data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
+            }
+        }
+        const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+        const { logits } = await this.session.run({ image: input });
+        const labels = ['recyclable', 'general', 'hazardous'];
+        const max = Math.max(...logits.data);
+        const scores = Array.from(logits.data, v => Math.exp(v - max));
+        const sum = scores.reduce((t, v) => t + v, 0);
+        const ranked = labels.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+        const [best, second] = ranked;
+        return {
+            bin: labels[best],
+            score: scores[best] / sum,
+            margin: (scores[best] - scores[second]) / sum
+        };
+    }
+};
+
 /* Teachable Machine Image Project Loader (lazy-loads TensorFlow.js only when a TM model is used). */
 (function () {
     const TFJS_CDN = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js';
