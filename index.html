@@ -894,8 +894,8 @@
                 <div class="trainer-header-title">
                     <div class="trainer-icon-badge"><i class="fa-solid fa-brain"></i></div>
                     <div>
-                        <h2>โหลดโมเดล Teachable Machine</h2>
-                        <p>วางลิงก์โมเดลจาก Google Teachable Machine หรือใช้โฟลเดอร์ ./model/ (ระบบเตือนถ่านไฟฉายยังทำงานควบคู่เหมือนเดิม)</p>
+                        <h2>ตั้งค่าโมเดล AI และฉากหลังตู้ Kiosk</h2>
+                        <p>สลับโมเดล CLIP 8-bit, บันทึกฉากหลังว่าง หรือใช้ลิงก์ Teachable Machine (ระบบเตือนถ่านไฟฉายทำงานควบคู่เสมอ)</p>
                     </div>
                 </div>
                 <button type="button" class="modal-close-btn" id="closeTmModelBtn"><i class="fa-solid fa-xmark"></i></button>
@@ -909,6 +909,16 @@
                     <div class="price-editor-actions">
                         <button type="button" class="btn btn-primary" id="enableClipModelBtn"><i class="fa-solid fa-bolt"></i> เปิดใช้โหมดตู้ชุมชน (CLIP 8-bit)</button>
                         <button type="button" class="btn btn-outline hidden" id="disableClipModelBtn"><i class="fa-solid fa-rotate-left"></i> กลับใช้โหมดมาตรฐาน (6.1 MB)</button>
+                    </div>
+                </div>
+                <div class="price-editor-form" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label><i class="fa-solid fa-crop-simple"></i> ระบบตัดฉากหลังว่าง (Empty-Frame Gate สำหรับตู้ Kiosk)</label>
+                        <p class="report-status-note" id="bgGateStatusText">สถานะ: ปิดอยู่ (กดบันทึกตอนหน้าตู้ว่าง เพื่อไม่ให้ AI ทายมั่วเมื่อไม่มีขยะ)</p>
+                    </div>
+                    <div class="price-editor-actions">
+                        <button type="button" class="btn btn-outline" id="captureBgRefBtn"><i class="fa-solid fa-camera"></i> บันทึกฉากหลังเปล่าตอนนี้</button>
+                        <button type="button" class="btn btn-outline hidden" id="clearBgRefBtn"><i class="fa-solid fa-trash-can"></i> ล้างฉากหลังที่บันทึก</button>
                     </div>
                 </div>
                 <form id="tmModelForm" class="price-editor-form">

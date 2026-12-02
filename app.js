@@ -990,8 +990,64 @@ document.addEventListener('DOMContentLoaded', () => {
         return clipRes.thName ? { ...base, thName: clipRes.thName } : base;
     }
 
+    // --- Empty-Frame Gate (Background Reference) & Live Inference Latency Telemetry ---
+    const BG_REF_KEY = 'ecoscan_bg_ref_v1';
+    const BG_DIFF_THRESHOLD_PCT = 9.5;
+    const bgSampleCanvas = document.createElement('canvas');
+    bgSampleCanvas.width = 32;
+    bgSampleCanvas.height = 24;
+    const bgSampleCtx = bgSampleCanvas.getContext('2d', { willReadFrequently: true });
+    let bgRefBytes = null;
+    const inferenceLatencies = [];
+
+    function recordInferenceMs(ms) {
+        if (!Number.isFinite(ms) || ms < 0) return;
+        inferenceLatencies.push(ms);
+        if (inferenceLatencies.length > 10) inferenceLatencies.shift();
+    }
+
+    function getAvgInferenceMs() {
+        if (!inferenceLatencies.length) return null;
+        const sum = inferenceLatencies.reduce((a, b) => a + b, 0);
+        return Math.round(sum / inferenceLatencies.length);
+    }
+
+    function sampleCenterRoiRgb(source) {
+        if (!bgSampleCtx || !source) return null;
+        const w = source.videoWidth || source.naturalWidth || source.width;
+        const h = source.videoHeight || source.naturalHeight || source.height;
+        if (!w || !h) return null;
+        // Sample center 70% ROI where the item is placed
+        bgSampleCtx.drawImage(source, w * 0.15, h * 0.15, w * 0.70, h * 0.70, 0, 0, 32, 24);
+        const rgba = bgSampleCtx.getImageData(0, 0, 32, 24).data;
+        const rgb = new Uint8Array(32 * 24 * 3);
+        for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+            rgb[j] = rgba[i];
+            rgb[j + 1] = rgba[i + 1];
+            rgb[j + 2] = rgba[i + 2];
+        }
+        return rgb;
+    }
+
+    function computeBgDiffPct(source) {
+        if (!bgRefBytes) return 100;
+        const cur = sampleCenterRoiRgb(source);
+        if (!cur || cur.length !== bgRefBytes.length) return 100;
+        let diffSum = 0;
+        for (let i = 0; i < cur.length; i++) {
+            diffSum += Math.abs(cur[i] - bgRefBytes[i]);
+        }
+        return (diffSum / (cur.length * 255)) * 100;
+    }
+
     async function analyzeFrame(source, cropCenter = false, checkBattery = false) {
         const minimumMargin = 0.15;
+
+        // Skip idle live-preview frames that match the saved empty kiosk background
+        if (!checkBattery && bgRefBytes) {
+            const diffPct = computeBgDiffPct(source);
+            if (diffPct < BG_DIFF_THRESHOLD_PCT) return null;
+        }
 
         // If a custom Teachable Machine model is loaded, use it as the primary classifier
         // while keeping RecycleNet's on-device battery warning active for safety.
@@ -1002,7 +1058,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (rnCheck && rnCheck.batteryWarning) return { batteryWarning: true };
                 } catch (e) { /* continue with TM model */ }
             }
+            const tStart = performance.now();
             const tmRes = await tmModel.predict(source, cropCenter);
+            recordInferenceMs(performance.now() - tStart);
             if (!tmRes || tmRes.bin === 'none') return null;
             if (tmRes.score < currentConfidenceThreshold || tmRes.margin < minimumMargin) return null;
             const info = infoForTmResult(tmRes);
@@ -1017,15 +1075,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (rnCheck && rnCheck.batteryWarning) return { batteryWarning: true };
                 } catch (e) { /* continue with CLIP model */ }
             }
+            const tStart = performance.now();
             const clipRes = await clipModel.predict(source, cropCenter);
+            recordInferenceMs(performance.now() - tStart);
             if (!clipRes || clipRes.bin === 'none') return null;
             if (clipRes.score < currentConfidenceThreshold || clipRes.margin < minimumMargin) return null;
             const info = infoForClipResult(clipRes);
             return { key: info.type, score: clipRes.score, info };
         }
 
+        const tStart = performance.now();
         const result = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
-        if (checkBattery && result.batteryWarning) return { batteryWarning: true };
+        if (checkBattery && result.batteryWarning) {
+            recordInferenceMs(performance.now() - tStart);
+            return { batteryWarning: true };
+        }
 
         // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 90.2% Thai+Global val acc, 97.5% hazardous F1) alongside RecycleNet
         let w3 = null;
@@ -1034,6 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 w3 = await waste3BinModel.predict(source, cropCenter);
             } catch (e) { /* fallback to RecycleNet alone */ }
         }
+        recordInferenceMs(performance.now() - tStart);
         // Direct hazardous detection (batteries/e-waste) from our 3-bin model
         if (w3 && w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.75) && w3.margin >= 0.25) {
             return { key: 'hazardous', score: w3.score, info: CORRECTION_INFO.hazardous };
@@ -2629,6 +2694,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const clipModelStatusText = document.getElementById('clipModelStatusText');
     const enableClipModelBtn = document.getElementById('enableClipModelBtn');
     const disableClipModelBtn = document.getElementById('disableClipModelBtn');
+    const bgGateStatusText = document.getElementById('bgGateStatusText');
+    const captureBgRefBtn = document.getElementById('captureBgRefBtn');
+    const clearBgRefBtn = document.getElementById('clearBgRefBtn');
+
+    function setBgGateStatus(active) {
+        if (bgGateStatusText) {
+            bgGateStatusText.innerText = active
+                ? `สถานะ: เปิดใช้งานอยู่ (ข้ามเฟรมว่างเมื่อต่างจากฉากหลังน้อยกว่า ${BG_DIFF_THRESHOLD_PCT}%)`
+                : 'สถานะ: ปิดอยู่ (กดบันทึกตอนหน้าตู้ว่าง เพื่อไม่ให้ AI ทายมั่วเมื่อไม่มีขยะ)';
+        }
+        if (clearBgRefBtn) clearBgRefBtn.classList.toggle('hidden', !active);
+    }
+
+    function captureBgReference() {
+        if (!webcamEl || webcamEl.readyState < 2) {
+            if (bgGateStatusText) bgGateStatusText.innerText = 'ไม่สามารถบันทึกได้: กล้องยังไม่พร้อมใช้งาน';
+            return;
+        }
+        const rgb = sampleCenterRoiRgb(webcamEl);
+        if (!rgb) return;
+        bgRefBytes = rgb;
+        try {
+            localStorage.setItem(BG_REF_KEY, JSON.stringify(Array.from(rgb)));
+        } catch (e) { /* ignore storage quota */ }
+        setBgGateStatus(true);
+    }
+
+    function clearBgReference() {
+        bgRefBytes = null;
+        try { localStorage.removeItem(BG_REF_KEY); } catch (e) { /* ignore */ }
+        setBgGateStatus(false);
+    }
+
+    function loadSavedBgReference() {
+        try {
+            const raw = localStorage.getItem(BG_REF_KEY);
+            if (!raw) return;
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length === 32 * 24 * 3) {
+                bgRefBytes = new Uint8Array(arr);
+                setBgGateStatus(true);
+            }
+        } catch (e) { /* ignore */ }
+    }
 
     function setTmStatus(msg) {
         if (tmModelStatusText) tmModelStatusText.innerText = msg;
@@ -2716,6 +2825,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tmModelUrlInput && !tmModelUrlInput.value) {
             try { tmModelUrlInput.value = localStorage.getItem('ecoscan_tm_model_url') || ''; } catch (e) { /* ignore */ }
         }
+        const avgMs = getAvgInferenceMs();
+        if (clipModel && clipModel.ready && avgMs !== null) {
+            setClipStatus(`กำลังใช้งาน CLIP 8-bit ONNX (สปีดเฉลี่ยบนเครื่องนี้: ${avgMs} ms/ภาพ)`);
+        }
+        setBgGateStatus(!!bgRefBytes);
         tmModelModalBackdrop.classList.remove('hidden');
     }
 
@@ -2760,8 +2874,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (disableClipModelBtn) {
         disableClipModelBtn.addEventListener('click', () => deactivateClipModel(true));
     }
+    if (captureBgRefBtn) {
+        captureBgRefBtn.addEventListener('click', captureBgReference);
+    }
+    if (clearBgRefBtn) {
+        clearBgRefBtn.addEventListener('click', clearBgReference);
+    }
 
     function initSavedTmModel() {
+        loadSavedBgReference();
         try {
             const urlParam = new URLSearchParams(location.search).get('model');
             if (urlParam === 'clip') {
@@ -2817,8 +2938,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (waste3BinModel && waste3BinModel.ready)
                     ? 'RecycleNet + 3-Bin (ไทย+สากล 90.2%)'
                     : 'RecycleNet Small (ONNX)';
+        const avgMs = getAvgInferenceMs();
+        const speedText = avgMs !== null ? `${avgMs} ms/ภาพ` : 'รอสแกน';
+        const bgText = bgRefBytes ? 'ตัดฉากหลัง: เปิด' : 'ตัดฉากหลัง: ปิด';
         const netLabel = navigator.onLine ? 'ออนไลน์' : 'ออฟไลน์';
-        reportHealthSummary.innerText = `🩺 สถานะเครื่อง: ${engineName} · ${netLabel} · เปิดต่อเนื่อง ${uptimeMin} นาที · ข้อผิดพลาดวันนี้ ${errCount} ครั้ง`;
+        reportHealthSummary.innerText = `🩺 สถานะเครื่อง: ${engineName} (${speedText}) · ${bgText} · ${netLabel} · เปิดต่อเนื่อง ${uptimeMin} นาที · ข้อผิดพลาดวันนี้ ${errCount} ครั้ง`;
     }
 
     if (openReportHeaderBtn) {
