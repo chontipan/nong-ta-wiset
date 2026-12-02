@@ -68,6 +68,10 @@
                     <i class="fa-solid fa-chart-column"></i> <span>📊 รายงานสรุป</span>
                 </button>
 
+                <button class="btn btn-sm btn-outline" id="openTmModelBtn" title="โหลดโมเดล Teachable Machine ที่เทรนเอง">
+                    <i class="fa-solid fa-brain"></i> <span>🧠 โมเดล TM</span>
+                </button>
+
                 <button class="btn btn-primary btn-sm" id="toggleKioskBtn" title="สลับเป็นโหมดตู้ Kiosk เต็มจอ">
                     <i class="fa-solid fa-expand"></i> Kiosk Mode
                 </button>
@@ -871,6 +875,36 @@
                 <div class="report-print-footer">
                     ได้รับการสนับสนุนงบประมาณจาก หน่วยขับเคลื่อนนวัตกรรมเพื่อสังคม (SID) พื้นที่ภาคเหนือตอนบน 2 สถาบันนวัตกรรมและถ่ายทอดเทคโนโลยี มหาวิทยาลัยพะเยา และ สำนักงานนวัตกรรมแห่งชาติ (องค์การมหาชน) NIA
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teachable Machine Model Loader Modal -->
+    <div class="trainer-modal-backdrop hidden" id="tmModelModalBackdrop">
+        <div class="trainer-modal-card admin-modal-card">
+            <div class="trainer-modal-header">
+                <div class="trainer-header-title">
+                    <div class="trainer-icon-badge"><i class="fa-solid fa-brain"></i></div>
+                    <div>
+                        <h2>โหลดโมเดล Teachable Machine</h2>
+                        <p>วางลิงก์โมเดลจาก Google Teachable Machine หรือใช้โฟลเดอร์ ./model/ (ระบบเตือนถ่านไฟฉายยังทำงานควบคู่เหมือนเดิม)</p>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="closeTmModelBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="trainer-modal-body">
+                <form id="tmModelForm" class="price-editor-form">
+                    <div class="form-group">
+                        <label for="tmModelUrlInput"><i class="fa-solid fa-link"></i> ลิงก์โมเดล Teachable Machine (Image Project)</label>
+                        <input type="text" id="tmModelUrlInput" class="form-input" placeholder="เช่น https://teachablemachine.withgoogle.com/models/XXXX/ หรือ ./model/">
+                    </div>
+                    <p class="report-status-note" id="tmModelStatusText">กำลังใช้งาน: RecycleNet Small (ค่าเริ่มต้น)</p>
+                    <div class="price-editor-actions">
+                        <button type="submit" class="btn btn-primary" id="loadTmModelBtn"><i class="fa-solid fa-cloud-arrow-down"></i> โหลดโมเดลนี้</button>
+                        <button type="button" class="btn btn-outline" id="useLocalTmModelBtn"><i class="fa-solid fa-folder-open"></i> ใช้โฟลเดอร์ ./model/</button>
+                        <button type="button" class="btn btn-outline" id="clearTmModelBtn"><i class="fa-solid fa-rotate-left"></i> กลับไปใช้ RecycleNet เดิม</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

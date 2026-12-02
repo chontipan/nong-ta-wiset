@@ -88,3 +88,133 @@ window.RecycleNet = class RecycleNet {
             batteryWarning: batteryScore?.data[0] >= 0.66 || coinScore?.data[0] >= 0.85 };
     }
 };
+
+/* Teachable Machine Image Project Loader (lazy-loads TensorFlow.js only when a TM model is used). */
+(function () {
+    const TFJS_CDN = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js';
+    let tfLoadPromise = null;
+
+    function ensureTfJs() {
+        if (typeof window.tf !== 'undefined') return Promise.resolve(window.tf);
+        if (!tfLoadPromise) {
+            tfLoadPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = TFJS_CDN;
+                script.async = true;
+                script.onload = () => (window.tf ? resolve(window.tf) : reject(new Error('TensorFlow.js failed to initialize')));
+                script.onerror = () => {
+                    tfLoadPromise = null;
+                    reject(new Error('ไม่สามารถโหลด TensorFlow.js ได้ กรุณาตรวจสอบอินเทอร์เน็ต'));
+                };
+                document.head.appendChild(script);
+            });
+        }
+        return tfLoadPromise;
+    }
+
+    const TM_BIN_KEYWORDS = [
+        ['none', ['background', 'nothing', 'empty', 'none', 'ไม่มีขยะ', 'พื้นหลัง']],
+        ['hazardous', ['hazardous', 'hazard', 'battery', 'e-waste', 'ewaste', 'อันตราย', 'ถ่าน', 'แบต']],
+        ['money', ['money', 'banknote', 'cash', 'ธนบัตร', 'เงิน']],
+        ['plastic_bottle', ['plastic_bottle', 'plastic bottle', 'pet', 'ขวดพลาสติก']],
+        ['recyclable', ['recyclable', 'recycle', 'glass', 'metal', 'paper', 'cardboard', 'can', 'plastic', 'รีไซเคิล', 'ขวด', 'กระป๋อง', 'กระดาษ', 'แก้ว']],
+        ['general', ['general', 'trash', 'foam', 'organic', 'ทั่วไป', 'โฟม']]
+    ];
+
+    function mapTmLabelToBin(label) {
+        const lower = String(label || '').toLowerCase();
+        for (const [bin, words] of TM_BIN_KEYWORDS) {
+            if (words.some(w => lower.includes(w))) return bin;
+        }
+        return 'general';
+    }
+
+    function cleanTmDisplayName(label) {
+        const match = String(label || '').match(/^[^:\-–|]+?\s*[:\-–|]\s*(.+)$/);
+        return (match ? match[1] : String(label || '')).trim();
+    }
+
+    window.TeachableMachineModel = class TeachableMachineModel {
+        constructor() {
+            this.model = null;
+            this.labels = [];
+            this.bins = [];
+            this.size = 224;
+            this.url = '';
+            this.ready = false;
+            this.queue = Promise.resolve();
+        }
+
+        async load(baseUrl) {
+            const trimmed = String(baseUrl || '').trim();
+            if (!trimmed) throw new Error('กรุณาระบุลิงก์หรือโฟลเดอร์โมเดล Teachable Machine');
+            const base = trimmed.endsWith('/') ? trimmed : trimmed + '/';
+            const metaRes = await fetch(base + 'metadata.json', { cache: 'no-cache' });
+            if (!metaRes.ok) throw new Error(`ไม่พบ metadata.json (HTTP ${metaRes.status})`);
+            const meta = await metaRes.json();
+            const tfLib = await ensureTfJs();
+            const loaded = await tfLib.loadLayersModel(base + 'model.json');
+            const size = Number(meta.imageSize) || 224;
+            tfLib.tidy(() => loaded.predict(tfLib.zeros([1, size, size, 3])));
+            if (this.model && this.model !== loaded) {
+                try { this.model.dispose(); } catch (e) { /* ignore */ }
+            }
+            this.model = loaded;
+            this.labels = Array.isArray(meta.labels) ? meta.labels : [];
+            this.bins = this.labels.map(mapTmLabelToBin);
+            this.size = size;
+            this.url = base;
+            this.ready = this.labels.length > 0;
+            return { labels: this.labels, bins: this.bins, url: this.url };
+        }
+
+        unload() {
+            if (this.model) {
+                try { this.model.dispose(); } catch (e) { /* ignore */ }
+            }
+            this.model = null;
+            this.labels = [];
+            this.bins = [];
+            this.url = '';
+            this.ready = false;
+        }
+
+        predict(source, cropCenter = true) {
+            const task = this.queue.then(() => this.run(source, cropCenter));
+            this.queue = task.catch(() => {});
+            return task;
+        }
+
+        async run(source, cropCenter) {
+            if (!this.ready || !this.model || typeof window.tf === 'undefined') return null;
+            const tfLib = window.tf;
+            const out = tfLib.tidy(() => {
+                const pixels = tfLib.browser.fromPixels(source);
+                const [h, w] = pixels.shape;
+                const side = Math.min(w, h);
+                const y1 = cropCenter ? (h - side) / (2 * h) : 0;
+                const x1 = cropCenter ? (w - side) / (2 * w) : 0;
+                const y2 = cropCenter ? 1 - y1 : 1;
+                const x2 = cropCenter ? 1 - x1 : 1;
+                const batch = pixels.expandDims(0).toFloat();
+                const crop = tfLib.image.cropAndResize(batch, [[y1, x1, y2, x2]], [0], [this.size, this.size]);
+                const input = crop.div(127.5).sub(1);
+                return this.model.predict(input).squeeze();
+            });
+            const probs = Array.from(await out.data());
+            out.dispose();
+            const ranked = probs.map((p, i) => ({ i, p })).sort((a, b) => b.p - a.p);
+            const best = ranked[0];
+            const second = ranked[1] || { p: 0 };
+            if (!best) return null;
+            const label = this.labels[best.i] || `class_${best.i}`;
+            return {
+                label,
+                displayName: cleanTmDisplayName(label),
+                bin: this.bins[best.i] || 'general',
+                score: best.p,
+                margin: best.p - second.p
+            };
+        }
+    };
+})();

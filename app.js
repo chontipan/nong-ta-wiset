@@ -962,8 +962,36 @@ document.addEventListener('DOMContentLoaded', () => {
         trash: DEFAULT_GENERAL_WASTE
     };
 
+    const tmModel = (typeof TeachableMachineModel !== 'undefined') ? new TeachableMachineModel() : null;
+
+    function infoForTmResult(tmRes) {
+        const base = CORRECTION_INFO[tmRes.bin]
+            || (tmRes.bin === 'plastic_bottle' ? MATERIAL_INFO.plastic : null)
+            || (tmRes.bin === 'money' ? { type: 'money', thName: 'ธนบัตร / เงินสด', bin: '⚠️ ไม่ควรทิ้ง!', desc: 'นี่คือเงิน ไม่ควรทิ้ง เก็บไว้ให้ดี' } : null)
+            || CORRECTION_INFO.general;
+        const name = tmRes.displayName || base.thName;
+        return { ...base, thName: name };
+    }
+
     async function analyzeFrame(source, cropCenter = false, checkBattery = false) {
         const minimumMargin = 0.15;
+
+        // If a custom Teachable Machine model is loaded, use it as the primary classifier
+        // while keeping RecycleNet's on-device battery warning active for safety.
+        if (tmModel && tmModel.ready) {
+            if (checkBattery && model) {
+                try {
+                    const rnCheck = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
+                    if (rnCheck && rnCheck.batteryWarning) return { batteryWarning: true };
+                } catch (e) { /* continue with TM model */ }
+            }
+            const tmRes = await tmModel.predict(source, cropCenter);
+            if (!tmRes || tmRes.bin === 'none') return null;
+            if (tmRes.score < currentConfidenceThreshold || tmRes.margin < minimumMargin) return null;
+            const info = infoForTmResult(tmRes);
+            return { key: info.type, score: tmRes.score, info };
+        }
+
         const result = await model.predict(source, cropCenter, currentConfidenceThreshold, minimumMargin);
         if (checkBattery && result.batteryWarning) return { batteryWarning: true };
         const info = MATERIAL_INFO[result.label];
@@ -2511,10 +2539,105 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Teachable Machine Model Loader UI & Auto-Restore ---
+    const openTmModelBtn = document.getElementById('openTmModelBtn');
+    const tmModelModalBackdrop = document.getElementById('tmModelModalBackdrop');
+    const closeTmModelBtn = document.getElementById('closeTmModelBtn');
+    const tmModelForm = document.getElementById('tmModelForm');
+    const tmModelUrlInput = document.getElementById('tmModelUrlInput');
+    const tmModelStatusText = document.getElementById('tmModelStatusText');
+    const useLocalTmModelBtn = document.getElementById('useLocalTmModelBtn');
+    const clearTmModelBtn = document.getElementById('clearTmModelBtn');
+
+    function setTmStatus(msg) {
+        if (tmModelStatusText) tmModelStatusText.innerText = msg;
+    }
+
+    function updateAiHeaderBadge() {
+        if (!aiStatusTextEl) return;
+        if (tmModel && tmModel.ready) {
+            aiStatusTextEl.innerText = `AI พร้อม · Teachable Machine (${tmModel.labels.length} คลาส)`;
+        } else if (model) {
+            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
+        }
+    }
+
+    async function activateTmModel(url, persist = true) {
+        if (!tmModel) return false;
+        setTmStatus('กำลังโหลดโมเดล Teachable Machine...');
+        try {
+            const loaded = await tmModel.load(url);
+            if (persist) {
+                try { localStorage.setItem('ecoscan_tm_model_url', loaded.url); } catch (e) { /* ignore */ }
+            }
+            if (tmModelUrlInput) tmModelUrlInput.value = loaded.url;
+            const summary = loaded.labels.map((l, i) => `${l} → ${loaded.bins[i]}`).join(', ');
+            setTmStatus(`ใช้งานอยู่ (${loaded.labels.length} คลาส): ${summary}`);
+            updateAiHeaderBadge();
+            return true;
+        } catch (err) {
+            console.warn('TM model load error:', err);
+            setTmStatus(`โหลดไม่สำเร็จ: ${err.message}`);
+            return false;
+        }
+    }
+
+    function openTmModelModal() {
+        if (!tmModelModalBackdrop) return;
+        if (tmModelUrlInput && !tmModelUrlInput.value) {
+            try { tmModelUrlInput.value = localStorage.getItem('ecoscan_tm_model_url') || ''; } catch (e) { /* ignore */ }
+        }
+        tmModelModalBackdrop.classList.remove('hidden');
+    }
+
+    function closeTmModelModal() {
+        if (tmModelModalBackdrop) tmModelModalBackdrop.classList.add('hidden');
+    }
+
+    if (openTmModelBtn) openTmModelBtn.addEventListener('click', openTmModelModal);
+    if (closeTmModelBtn) closeTmModelBtn.addEventListener('click', closeTmModelModal);
+    if (tmModelModalBackdrop) {
+        tmModelModalBackdrop.addEventListener('click', (e) => {
+            if (e.target === tmModelModalBackdrop) closeTmModelModal();
+        });
+    }
+    if (tmModelForm) {
+        tmModelForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = tmModelUrlInput ? tmModelUrlInput.value.trim() : '';
+            if (!url) return;
+            await activateTmModel(url, true);
+        });
+    }
+    if (useLocalTmModelBtn) {
+        useLocalTmModelBtn.addEventListener('click', async () => {
+            if (tmModelUrlInput) tmModelUrlInput.value = './model/';
+            await activateTmModel('./model/', true);
+        });
+    }
+    if (clearTmModelBtn) {
+        clearTmModelBtn.addEventListener('click', () => {
+            if (tmModel) tmModel.unload();
+            try { localStorage.removeItem('ecoscan_tm_model_url'); } catch (e) { /* ignore */ }
+            if (tmModelUrlInput) tmModelUrlInput.value = '';
+            setTmStatus('กำลังใช้งาน: RecycleNet Small (ค่าเริ่มต้น)');
+            updateAiHeaderBadge();
+        });
+    }
+
+    function initSavedTmModel() {
+        try {
+            const urlParam = new URLSearchParams(location.search).get('model');
+            const saved = urlParam || localStorage.getItem('ecoscan_tm_model_url');
+            if (saved) activateTmModel(saved, !!urlParam);
+        } catch (e) { /* ignore */ }
+    }
+
     // --- Start Application ---
     loadSavedPriceBoard();
     updateScanModeUI();
     initApp();
+    initSavedTmModel();
     listenToCloudPriceBoard();
 
 });
