@@ -3896,6 +3896,26 @@ body {
 .camera-hold-fill.hazardous      { background: #f43f5e; }
 .camera-hold-fill.money          { background: #f59e0b; }
 
+.pdpa-footer-row {
+    width: 100%;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    justify-content: center;
+}
+
+.pdpa-link-btn {
+    font-size: 0.82rem;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pdpa-link-btn:hover {
+    color: #0f766e;
+}
+
 @media (max-width: 640px) {
     .mascot-helper-card {
         padding: 0.85rem 1rem !important;

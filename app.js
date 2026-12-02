@@ -1854,12 +1854,29 @@ document.addEventListener('DOMContentLoaded', () => {
         feedbackThanks.classList.remove('hidden');
     }
 
+    function saveFeedbackToCloud(correct, predictedType, actualType, itemName) {
+        if (!db || !predictedType || !actualType) return;
+        try {
+            db.collection('feedback').add({
+                correct: !!correct,
+                predictedType: String(predictedType),
+                actualType: String(actualType),
+                item: String(itemName || '').slice(0, 200),
+                day: todayKey(),
+                kiosk: KIOSK_ID,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(err => console.warn('Feedback cloud sync warning:', err));
+        } catch (e) { /* ignore offline */ }
+    }
+
     if (feedbackYesBtn) {
         feedbackYesBtn.addEventListener('click', () => {
             if (!lastCommit) return;
+            const commit = lastCommit;
             feedbackStats.correct += 1;
             persistFeedback();
             updateAccuracyUI();
+            saveFeedbackToCloud(true, commit.info.type, commit.info.type, commit.info.thName);
             showFeedbackThanks('ขอบคุณที่ช่วยยืนยัน 👍');
             lastCommit = null;
             setTimeout(finishCountdown, 700);
@@ -1883,6 +1900,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const newInfo = CORRECTION_INFO[type];
             const commit = lastCommit;
             lastCommit = null;
+            saveFeedbackToCloud(false, commit.info.type, type, commit.info.thName);
 
             // Fix today's stats and the history row
             applyStats(commit.info, -1);
@@ -2072,7 +2090,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function loadSavedPriceBoard() {
+    async function loadSavedPriceBoard() {
+        try {
+            const res = await fetch('prices.json', { cache: 'no-cache' });
+            if (res.ok) {
+                const json = await res.json();
+                if (json && json.items) applyPriceBoardToDOM(json);
+            }
+        } catch (e) { /* offline: keep HTML defaults */ }
         try {
             const raw = localStorage.getItem('ecoscan_price_board');
             if (raw) applyPriceBoardToDOM(JSON.parse(raw));
@@ -2631,6 +2656,52 @@ document.addEventListener('DOMContentLoaded', () => {
             const saved = urlParam || localStorage.getItem('ecoscan_tm_model_url');
             if (saved) activateTmModel(saved, !!urlParam);
         } catch (e) { /* ignore */ }
+    }
+
+    // --- PDPA Modal & Lightweight Kiosk Health Monitoring ---
+    const openPdpaBtn = document.getElementById('openPdpaBtn');
+    const pdpaModalBackdrop = document.getElementById('pdpaModalBackdrop');
+    const closePdpaBtn = document.getElementById('closePdpaBtn');
+    const reportHealthSummary = document.getElementById('reportHealthSummary');
+    const appStartedAt = Date.now();
+
+    function recordHealthError(kind, detail) {
+        try {
+            const log = JSON.parse(localStorage.getItem('ecoscan_health_log') || '[]');
+            log.push({ t: new Date().toISOString(), kind, detail: String(detail || '').slice(0, 180) });
+            localStorage.setItem('ecoscan_health_log', JSON.stringify(log.slice(-30)));
+        } catch (e) { /* ignore */ }
+    }
+    window.addEventListener('error', (ev) => recordHealthError('error', ev.message));
+    window.addEventListener('unhandledrejection', (ev) => recordHealthError('rejection', ev.reason));
+
+    function updateHealthSummaryInReport() {
+        if (!reportHealthSummary) return;
+        let errCount = 0;
+        try {
+            const log = JSON.parse(localStorage.getItem('ecoscan_health_log') || '[]');
+            const dayPrefix = todayKey();
+            errCount = log.filter(item => String(item.t || '').startsWith(dayPrefix)).length;
+        } catch (e) { /* ignore */ }
+        const uptimeMin = Math.max(1, Math.round((Date.now() - appStartedAt) / 60000));
+        const engineName = (tmModel && tmModel.ready) ? 'Teachable Machine' : 'RecycleNet Small (ONNX)';
+        const netLabel = navigator.onLine ? 'ออนไลน์' : 'ออฟไลน์';
+        reportHealthSummary.innerText = `🩺 สถานะเครื่อง: ${engineName} · ${netLabel} · เปิดต่อเนื่อง ${uptimeMin} นาที · ข้อผิดพลาดวันนี้ ${errCount} ครั้ง`;
+    }
+
+    if (openReportHeaderBtn) {
+        openReportHeaderBtn.addEventListener('click', updateHealthSummaryInReport);
+    }
+    if (openPdpaBtn && pdpaModalBackdrop) {
+        openPdpaBtn.addEventListener('click', () => pdpaModalBackdrop.classList.remove('hidden'));
+    }
+    if (closePdpaBtn && pdpaModalBackdrop) {
+        closePdpaBtn.addEventListener('click', () => pdpaModalBackdrop.classList.add('hidden'));
+    }
+    if (pdpaModalBackdrop) {
+        pdpaModalBackdrop.addEventListener('click', (e) => {
+            if (e.target === pdpaModalBackdrop) pdpaModalBackdrop.classList.add('hidden');
+        });
     }
 
     // --- Start Application ---

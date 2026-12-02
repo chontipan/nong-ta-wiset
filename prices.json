@@ -1,0 +1,31 @@
+{
+  "source": "เทศบาลตำบลแม่จัน จังหวัดเชียงราย",
+  "phone": "053-771222 ต่อ 114",
+  "website": "https://www.maechan.go.th",
+  "dateLabel": "วันที่ 20 พฤศจิกายน 2569",
+  "items": {
+    "plastic_mixed": "กก.ละ 3 บาท",
+    "plastic_pet": "กก.ละ 6 บาท",
+    "plastic_hdpe": "กก.ละ 7 บาท",
+    "plastic_pvc": "กก.ละ 2 บาท",
+    "paper_a4": "กก.ละ 5 บาท",
+    "paper_box": "กก.ละ 3 บาท",
+    "paper_news": "กก.ละ 4 บาท",
+    "paper_mixed": "กก.ละ 2 บาท",
+    "metal_alu_can": "กก.ละ 60 บาท",
+    "metal_tin_can": "กก.ละ 3 บาท",
+    "metal_iron": "กก.ละ 7 บาท",
+    "metal_wire": "กก.ละ 35 บาท",
+    "metal_stainless": "กก.ละ 20 บาท",
+    "metal_copper": "กก.ละ 350 บาท",
+    "other_oil": "กก.ละ 20 บาท",
+    "other_cd": "กก.ละ 8 บาท",
+    "other_tv": "เครื่องละ 20 บาท",
+    "other_fiber": "กก.ละ 1 บาท",
+    "other_battery": "กก.ละ 20 บาท",
+    "glass_chang": "ลังละ 13 บาท",
+    "glass_singha": "ลังละ 5 บาท",
+    "glass_leo": "ลังละ 7 บาท",
+    "glass_mixed": "กก.ละ 0.8 บาท"
+  }
+}
