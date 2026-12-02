@@ -1045,10 +1045,10 @@ document.addEventListener('DOMContentLoaded', () => {
             score = result.recyclablePairScore;
             margin = score - result.outsidePairScore;
         }
-        if (checkBattery && info.type === 'recyclable' && result.foamScore >= 0.90) {
-            return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
-        }
         if (score >= currentConfidenceThreshold && margin >= minimumMargin) {
+            if (checkBattery && info.type === 'recyclable' && result.foamScore >= 0.90) {
+                return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
+            }
             // Boost confidence when both models agree on the same bin
             const finalScore = (w3 && w3.bin === info.type) ? Math.max(score, w3.score) : score;
             return { key: info.type, score: finalScore, info };

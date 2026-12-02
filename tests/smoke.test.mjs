@@ -102,6 +102,7 @@ test('camera scan records only the bin confirmed by the user', async () => {
     // A fake camera has no stable target class. Control only the model output for this UI test.
     await page.evaluate(() => {
         RecycleNet.prototype.predict = async () => ({ label: 'plastic', score: 0.95, margin: 0.8 });
+        if (window.Waste3BinModel) Waste3BinModel.prototype.predict = async () => null;
     });
     await page.locator('#snapshotBtn').click();
     await page.locator('#scanConfirm').waitFor({ state: 'visible' });
@@ -124,6 +125,7 @@ test('uncertain scan lets the user choose a bin without rescanning', async () =>
         && document.getElementById('webcam').readyState === 4);
     await page.evaluate(() => {
         RecycleNet.prototype.predict = async () => ({ label: 'plastic', score: 0.5, margin: 0.1 });
+        if (window.Waste3BinModel) Waste3BinModel.prototype.predict = async () => null;
     });
     await page.locator('#snapshotBtn').click();
     const save = page.locator('#scanConfirm button[value=save]');
@@ -190,6 +192,7 @@ test('glass and plastic can suggest one recycling bin while hazardous stays sele
         RecycleNet.prototype.predict = async () => ({
             label: 'glass', score: .43, margin: .04, recyclablePairScore: .82, outsidePairScore: .1
         });
+        if (window.Waste3BinModel) Waste3BinModel.prototype.predict = async () => null;
     });
     await page.locator('#snapshotBtn').click();
     const select = page.locator('#scanConfirmBin');
@@ -226,6 +229,7 @@ test('battery scan asks for a bin and reads a known battery code locally', async
             RecycleNet.prototype.predict = async () => ({
                 label: 'metal', score: 0.9, margin: 0.7, batteryWarning: true
             });
+            if (window.Waste3BinModel) Waste3BinModel.prototype.predict = async () => null;
         });
         await page.locator('#snapshotBtn').click();
         const dialog = page.locator('#scanConfirm');
@@ -256,6 +260,7 @@ test('foam helper changes only confident foam scan suggestions and preserves bat
                 RecycleNet.prototype.predict = async () => ({
                     label: 'plastic', score, margin: 0.3, foamScore, batteryWarning
                 });
+                if (window.Waste3BinModel) Waste3BinModel.prototype.predict = async () => null;
             }, [foamScore, batteryWarning, score]);
             await page.locator('#snapshotBtn').click();
             await dialog.waitFor({ state: 'visible' });
