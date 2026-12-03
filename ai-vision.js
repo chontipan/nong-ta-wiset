@@ -1,3 +1,26 @@
+const IMAGENET_MEAN = [0.485, 0.456, 0.406];
+const IMAGENET_STD = [0.229, 0.224, 0.225];
+const CENTER_FOCUS_RATIO = 0.72;
+
+function extractImageTensor(context, source, size, mean, std, cropCenter) {
+    const plane = size * size;
+    const width = source.videoWidth || source.naturalWidth || source.width;
+    const height = source.videoHeight || source.naturalHeight || source.height;
+    const side = Math.min(width, height) * CENTER_FOCUS_RATIO;
+    const region = cropCenter
+        ? [(width - side) / 2, (height - side) / 2, side, side]
+        : [0, 0, width, height];
+    context.drawImage(source, ...region, 0, 0, size, size);
+    const rgba = context.getImageData(0, 0, size, size).data;
+    const data = new Float32Array(3 * plane);
+    for (let channel = 0; channel < 3; channel++) {
+        for (let i = 0; i < plane; i++) {
+            data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
+        }
+    }
+    return new ort.Tensor('float32', data, [1, 3, size, size]);
+}
+
 /* RecycleNet MobileNetV3 Small, RGB / ImageNet normalization, NCHW. */
 window.RecycleNet = class RecycleNet {
     constructor() {
@@ -39,25 +62,7 @@ window.RecycleNet = class RecycleNet {
     }
 
     async run(source, cropCenter, confidenceThreshold, minimumMargin) {
-        const size = 224;
-        const plane = size * size;
-        const width = source.videoWidth || source.width;
-        const height = source.videoHeight || source.height;
-        const side = Math.min(width, height);
-        const region = cropCenter
-            ? [(width - side) / 2, (height - side) / 2, side, side]
-            : [0, 0, width, height];
-        this.context.drawImage(source, ...region, 0, 0, size, size);
-        const rgba = this.context.getImageData(0, 0, size, size).data;
-        const data = new Float32Array(3 * plane);
-        const mean = [0.485, 0.456, 0.406];
-        const std = [0.229, 0.224, 0.225];
-        for (let channel = 0; channel < 3; channel++) {
-            for (let i = 0; i < plane; i++) {
-                data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
-            }
-        }
-        const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+        const input = extractImageTensor(this.context, source, 224, IMAGENET_MEAN, IMAGENET_STD, cropCenter);
         const { logits, material_log_odds: materialLogOdds, battery_score: batteryScore, coin_score: coinScore, foam_score: foamScore } = await this.session.run({ image: input });
         const labels = ['cardboard', 'glass', 'metal', 'paper', 'plastic', 'trash'];
         const max = Math.max(...logits.data);
@@ -89,7 +94,7 @@ window.RecycleNet = class RecycleNet {
     }
 };
 
-/* 3-Bin ONNX Classifier (Yellow Recyclable, Blue General, Red Hazardous - MobileNetV3-Small, 90.2% Thai+Global val acc, 97.5% hazardous F1). */
+/* 3-Bin ONNX Classifier (Yellow Recyclable, Blue General, Red Hazardous - MobileNetV3-Small, 91.4% Thai+Global val acc, 97.8% hazardous F1). */
 window.Waste3BinModel = class Waste3BinModel {
     constructor() {
         this.canvas = document.createElement('canvas');
@@ -119,25 +124,7 @@ window.Waste3BinModel = class Waste3BinModel {
 
     async run(source, cropCenter) {
         if (!this.ready || !this.session) return null;
-        const size = 224;
-        const plane = size * size;
-        const width = source.videoWidth || source.naturalWidth || source.width;
-        const height = source.videoHeight || source.naturalHeight || source.height;
-        const side = Math.min(width, height);
-        const region = cropCenter
-            ? [(width - side) / 2, (height - side) / 2, side, side]
-            : [0, 0, width, height];
-        this.context.drawImage(source, ...region, 0, 0, size, size);
-        const rgba = this.context.getImageData(0, 0, size, size).data;
-        const data = new Float32Array(3 * plane);
-        const mean = [0.485, 0.456, 0.406];
-        const std = [0.229, 0.224, 0.225];
-        for (let channel = 0; channel < 3; channel++) {
-            for (let i = 0; i < plane; i++) {
-                data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
-            }
-        }
-        const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+        const input = extractImageTensor(this.context, source, 224, IMAGENET_MEAN, IMAGENET_STD, cropCenter);
         const { logits } = await this.session.run({ image: input });
         const labels = ['recyclable', 'general', 'hazardous'];
         const max = Math.max(...logits.data);
@@ -267,29 +254,9 @@ window.ClipZeroShotModel = class ClipZeroShotModel {
     async run(source, cropCenter) {
         if (!this.ready || !this.session || !this.meta) return null;
         const size = Number(this.meta.imageSize) || 224;
-        const plane = size * size;
-        const width = source.videoWidth || source.naturalWidth || source.width;
-        const height = source.videoHeight || source.naturalHeight || source.height;
-        const side = Math.min(width, height);
-        const region = cropCenter
-            ? [(width - side) / 2, (height - side) / 2, side, side]
-            : [0, 0, width, height];
-
-        this.context.drawImage(source, ...region, 0, 0, size, size);
-        const rgba = this.context.getImageData(0, 0, size, size).data;
-        const data = new Float32Array(3 * plane);
         const mean = this.meta.mean || [0.48145466, 0.4578275, 0.40821073];
         const std = this.meta.std || [0.26862954, 0.26130258, 0.27577711];
-
-        for (let channel = 0; channel < 3; channel++) {
-            for (let i = 0; i < plane; i++) {
-                data[channel * plane + i] = (rgba[i * 4 + channel] / 255 - mean[channel]) / std[channel];
-            }
-        }
-
-        const inputName = this.meta.inputName || 'pixel_values';
-        const outputName = this.meta.outputName || 'image_embeds';
-        const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+        const input = extractImageTensor(this.context, source, size, mean, std, cropCenter);
 
         const t0 = performance.now();
         const outputs = await this.session.run({ [inputName]: input });

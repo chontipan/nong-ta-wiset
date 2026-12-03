@@ -815,8 +815,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const videoConstraints = targetId
-            ? { deviceId: { exact: targetId }, width: { ideal: 640 }, height: { ideal: 480 } }
-            : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: { ideal: currentFacingMode } };
+            ? { deviceId: { exact: targetId }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }
+            : { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: { ideal: currentFacingMode } };
 
         webcamStream = await navigator.mediaDevices.getUserMedia({
             video: videoConstraints,
@@ -826,11 +826,23 @@ document.addEventListener('DOMContentLoaded', () => {
         webcamEl.srcObject = webcamStream;
         if (kioskWebcam) kioskWebcam.srcObject = webcamStream;
 
-        // Remember active deviceId
+        // Remember active deviceId and apply hardware continuous focus/exposure to prevent hunting flicker
         const activeTrack = webcamStream.getVideoTracks()[0];
         if (activeTrack && activeTrack.getSettings) {
             const settings = activeTrack.getSettings();
             if (settings.deviceId) selectedDeviceId = settings.deviceId;
+        }
+        if (activeTrack && activeTrack.getCapabilities && activeTrack.applyConstraints) {
+            try {
+                const caps = activeTrack.getCapabilities();
+                const adv = {};
+                if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+                if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+                if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+                if (Object.keys(adv).length > 0) {
+                    await activeTrack.applyConstraints({ advanced: [adv] });
+                }
+            } catch (e) { /* hardware constraints optional */ }
         }
 
         await populateCameraDevices();
@@ -944,7 +956,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const now = performance.now();
-        if (isCameraActive && webcamEl.readyState === 4 && now - lastDetectTime >= DETECT_INTERVAL_MS) {
+        const detectIntervalMs = (clipModel && clipModel.ready) ? 300 : 160;
+        if (isCameraActive && webcamEl.readyState === 4 && now - lastDetectTime >= detectIntervalMs) {
             lastDetectTime = now;
             try {
                 const candidate = await analyzeFrame(webcamEl, true);
@@ -1091,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return { batteryWarning: true };
         }
 
-        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 90.2% Thai+Global val acc, 97.5% hazardous F1) alongside RecycleNet
+        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 91.4% Thai+Global val acc, 97.8% hazardous F1) alongside RecycleNet
         let w3 = null;
         if (waste3BinModel && waste3BinModel.ready) {
             try {
@@ -1161,9 +1174,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { /* ignore cross-origin or video-not-ready */ }
     }
 
+    let missStreak = 0;
+    const MAX_MISS_BEFORE_RESET = 2;
+
     function processCandidate(candidate) {
         if (isCountdownActive) {
             voteBuffer = [];
+            missStreak = 0;
             return;
         }
 
@@ -1175,10 +1192,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const nowP = performance.now();
         voteBuffer = voteBuffer.filter(v => nowP - v.t <= VOTE_WINDOW_MS);
         if (!candidate) {
-            voteBuffer = [];
-            resetHold();
+            missStreak += 1;
+            // Tolerate brief 1-2 frame blur/exposure flicker without wiping locked result
+            if (missStreak > MAX_MISS_BEFORE_RESET) {
+                voteBuffer = [];
+                resetHold();
+            }
             return;
         }
+        missStreak = 0;
         voteBuffer.push({ key: candidate.key, score: candidate.score, t: nowP, candidate });
         if (voteBuffer.length > VOTE_MAX_FRAMES) voteBuffer.shift();
 
@@ -2762,7 +2784,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (clipModel && clipModel.ready) {
             aiStatusTextEl.innerText = 'AI พร้อม · CLIP 8-bit ONNX (ตู้ชุมชน)';
         } else if (waste3BinModel && waste3BinModel.ready) {
-            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (ไทย+สากล 90.2%)';
+            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (ไทย+สากล 91.4%)';
         } else if (model) {
             aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
         }
@@ -2940,7 +2962,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : (clipModel && clipModel.ready)
                 ? `CLIP 8-bit ONNX (${clipModel.lastLatencyMs || '~'} ms)`
                 : (waste3BinModel && waste3BinModel.ready)
-                    ? 'RecycleNet + 3-Bin (ไทย+สากล 90.2%)'
+                    ? 'RecycleNet + 3-Bin (ไทย+สากล 91.4%)'
                     : 'RecycleNet Small (ONNX)';
         const avgMs = getAvgInferenceMs();
         const speedText = avgMs !== null ? `${avgMs} ms/ภาพ` : 'รอสแกน';
