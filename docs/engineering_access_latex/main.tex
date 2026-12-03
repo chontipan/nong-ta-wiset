@@ -192,23 +192,32 @@ CLIP (AlphaTrash + On-site 10x) & 66.7 $\pm$ 2.2 & 83.6 $\pm$ 1.3 & 68.2 $\pm$ 1
 \label{fig:results}
 \end{figure*}
 
+To inspect class-level errors on the quantized INT8 CLIP encoder deployed in the kiosk, Figure 3 reports row-normalized confusion matrices on two held-out sets. Under zero-shot inference on the balanced 5-class AlphaTrash test subset (n = 200; Figure 3a), INT8 CLIP reached 46.5\% balanced accuracy, led by general waste (80.0\%), paper (65.0\%), and plastic (60.0\%), whereas metal (17.5\%) frequently shifted to plastic (23/40 items) and organic items (10.0\%) fell into general waste (32/40 items) under studio box lighting. On TrashNet evaluated across all five present material categories including glass (50-shot INT8 CLIP linear probe, five-seed mean; held-out n = 2,277; Figure 3b), balanced accuracy reached 82.6 $\pm$ 0.2\% with per-class recall of 86.2\% for paper, 84.4\% for glass, 84.3\% for metal, 80.6\% for plastic, and 77.7\% for general waste (where 128 of 947 paper items in seed 42 shifted to general waste and 47 of 432 plastic items shifted to glass). Removing glass to match the four shared non-glass classes raised 50-shot INT8 CLIP balanced accuracy to 86.0\% (plastic 87.8\%, metal 89.9\%, paper 86.1\%, general 80.0\%).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_confusion_en.jpg}
+\caption{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}
+\label{fig:confusion}
+\end{figure*}
+
 \subsection{Quantized Edge Footprint and Browser Latency}
-To verify edge feasibility, we compared the 8-bit quantized CLIP ViT-B/32 visual encoder against FP32 and measured live single-thread ONNX Runtime Web (WebAssembly) performance inside HeadlessChrome 138 over cached local weights (Table 5). Quantization cut model size nearly fourfold from 352 MB to 89.1 MB, ran in 16.0 ms per image on Node.js CPU, and kept 0.96 cosine similarity to FP32 embeddings. On the original 849-image AlphaTrash test split (a different split from the 5-fold GroupKFold scores in Table 3), accuracy dipped from 64.1\% to 61.7\% for zero-shot inference and from 96.2\% to 93.4\% for linear probing. In browser WebAssembly on a 20-thread Intel x64 Windows host (10 runs after 2 warmup passes), INT8 CLIP initialized from local cache in 530.6 ms and inferred in 137.4 $\pm$ 2.5 ms per image (median 136.9 ms), which comfortably fits our 900 ms / 4-frame kiosk lock window. The mobile extension RecycleNet-Small (6.4 MB) and safety-net Waste3Bin-v2 (6.1 MB) initialized in 191.6 ms and 33.5 ms and inferred in 8.6 $\pm$ 0.3 ms (median 8.5 ms) and 8.2 $\pm$ 0.1 ms (median 8.2 ms), respectively.
+To verify edge feasibility, we compared the 8-bit quantized CLIP ViT-B/32 visual encoder against FP32 and measured live single-thread ONNX Runtime Web (WebAssembly) latency inside HeadlessChrome 138 on a 20-thread Intel x64 Windows host over cached local weights (10 runs after 2 warmup passes; Table 5). Quantization shrank weights nearly fourfold from 352 MB to 89.1 MB, ran in 16.0 ms per image on Node.js CPU, and kept 0.96 cosine similarity to FP32 embeddings. On the original 849-image AlphaTrash test split (a different split from the 5-fold GroupKFold scores in Table 3), accuracy dipped from 64.1\% to 61.7\% for zero-shot inference and from 96.2\% to 93.4\% for linear probing. In unthrottled Chromium WebAssembly, INT8 CLIP initialized in 449.1 ms and inferred in 137.1 $\pm$ 1.9 ms per image (median 137.0 ms), comfortably fitting our 900 ms / 4-frame kiosk lock, while RecycleNet-Small (6.4 MB) and Waste3Bin-v2 (6.1 MB) ran in 8.7 $\pm$ 0.3 ms and 8.2 $\pm$ 0.1 ms. Under 4x CPU-throttled mobile emulation, INT8 CLIP slowed to 636.3 $\pm$ 15.2 ms per image (\textasciitilde{}1.6 FPS), whereas RecycleNet-Small and Waste3Bin-v2 stayed at 41.6 $\pm$ 1.5 ms and 40.1 $\pm$ 2.2 ms, directly supporting our dual-tier routing between fixed kiosks (CLIP INT8) and smartphones (MobileNetV3 extensions).
 
 \begin{table*}[t]
 \centering
-\caption{Quantization tradeoff and live Chromium 138 WebAssembly (1-thread) runtime footprint across deployed edge models.}
+\caption{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and 4x CPU-throttled mobile emulation.}
 \label{tab:quant}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllll}
 \toprule
-\textbf{Model / Precision} & \textbf{File Size} & \textbf{WASM Init} & \textbf{Latency (ms/image)} & \textbf{Runtime / Fidelity} & \textbf{AlphaTrash 849 Acc.\ (ZS / LP)} \\
+\textbf{Model / Precision} & \textbf{File Size} & \textbf{Desktop 1x WASM (ms)} & \textbf{4x Mobile Emu.\ WASM (ms)} & \textbf{WASM Init (1x / 4x)} & \textbf{AlphaTrash 849 Acc.\ (ZS / LP)} \\
 \midrule
-CLIP ViT-B/32 (FP32, Node.js) & 352 MB & -- & -- & Cosine 1.00 (Reference) & 64.1\% / 96.2\% \\
-\textbf{CLIP ViT-B/32 (INT8, Node.js)} & \textbf{89.1 MB} & \textbf{--} & \textbf{16.0} & \textbf{Cosine 0.96 vs. FP32} & \textbf{61.7\% / 93.4\%} \\
-\textbf{CLIP ViT-B/32 (INT8, Chrome WASM)} & \textbf{89.1 MB} & \textbf{530.6 ms} & \textbf{137.4 $\pm$ 2.5 (med 136.9)} & \textbf{1-thread ONNX WASM} & \textbf{Same quantized weights} \\
-RecycleNet-Small (Chrome WASM) & 6.4 MB & 191.6 ms & 8.6 $\pm$ 0.3 (med 8.5) & Mobile default extension & Outside 5-class benchmark \\
-Waste3Bin-v2 (Chrome WASM) & 6.1 MB & 33.5 ms & 8.2 $\pm$ 0.1 (med 8.2) & Hazardous safety-net & Outside 5-class benchmark \\
+CLIP ViT-B/32 (FP32, Node.js) & 352 MB & -- (Cosine 1.00 Ref.) & -- & -- & 64.1\% / 96.2\% \\
+\textbf{CLIP ViT-B/32 (INT8, Node.js)} & \textbf{89.1 MB} & \textbf{16.0 (Node CPU)} & \textbf{--} & \textbf{Cosine 0.96} & \textbf{61.7\% / 93.4\%} \\
+\textbf{CLIP ViT-B/32 (INT8, Chrome WASM)} & \textbf{89.1 MB} & \textbf{137.1 $\pm$ 1.9 (med 137.0)} & \textbf{636.3 $\pm$ 15.2 (med 635.0)} & \textbf{449.1 / 548.2 ms} & \textbf{Same quantized weights} \\
+RecycleNet-Small (Chrome WASM) & 6.4 MB & 8.7 $\pm$ 0.3 (med 8.6) & 41.6 $\pm$ 1.5 (med 41.1) & 211.8 / 110.3 ms & Outside 5-class benchmark \\
+Waste3Bin-v2 (Chrome WASM) & 6.1 MB & 8.2 $\pm$ 0.1 (med 8.2) & 40.1 $\pm$ 2.2 (med 39.9) & 48.6 / 91.5 ms & Outside 5-class benchmark \\
 \bottomrule
 \end{tabular}%
 }
@@ -221,7 +230,7 @@ Rejecting H4 gives a clear rule for field deployments: a small batch of clean ph
 
 In practice, we built these findings into a two-stage rollout in our browser kiosk prototype (\url{https://nongtawiset.web.app/?model=clip}). Opening the kiosk link starts 8-bit CLIP zero-shot sorting right away, giving 76.0--87.4\% bin accuracy on day one with zero local training data. Smartphone visitors start on a lighter offline model (extended with hazardous detection and local battery-code OCR) to save mobile data, and can switch to CLIP in settings. Once a station collects 50 verified photos per category (\textasciitilde{}250 images total), fitting a linear head on local images alone raises bin accuracy to 93.2--93.8\%.
 
-Five limits point to follow-up work. First, our cross-dataset tests used public repositories rather than live photos from Mae Chan kiosks. Second, object grouping used sequential CLIP similarity ($\ge$ 0.85) rather than full manual tagging. Third, the three shared benchmarks lack hazardous waste, so cross-domain tests stayed on five shared classes while hazardous detection was built separately into the live app. Fourth, our design assumes a resident holds one object inside a center focus frame; extending the system to drop trays or conveyors with multiple overlapping items is a natural follow-up that can pair object detectors such as YOLO \cite{promboonruang2024} with this cross-dataset protocol. Fifth, browser WebAssembly latencies (8.2--137.4 ms/image) were profiled on desktop Chromium 138 over cached local weights; profiling low-end community tablets and live Mae Chan field photos, alongside testing newer SigLIP backbones \cite{zhai2023} and prompt tuning \cite{zhou2022}, come next.
+Five limits point to follow-up work. First, our cross-dataset tests used public repositories rather than live photos from Mae Chan kiosks. Second, object grouping used sequential CLIP similarity ($\ge$ 0.85) rather than full manual tagging. Third, the three shared benchmarks lack hazardous waste, so cross-domain tests stayed on five shared classes while hazardous detection was built separately into the live app. Fourth, our design assumes a resident holds one object inside a center focus frame; extending the system to drop trays or conveyors with multiple overlapping items is a natural follow-up that can pair object detectors such as YOLO \cite{promboonruang2024} with this cross-dataset protocol. Fifth, browser WebAssembly latencies were profiled on desktop Chromium 138 under both unthrottled (8.2--137.1 ms) and 4x CPU-throttled mobile emulation (40.1--636.3 ms) over cached weights; benchmarking physical low-end Android tablets and live Mae Chan field photos, alongside testing newer SigLIP backbones \cite{zhai2023} and prompt tuning \cite{zhou2022}, come next.
 
 \section{Conclusion}
 Single-dataset random splits make waste classifiers look far more reliable than they are in the field, masking both object leakage and domain overfitting. Tests across AlphaTrash, TrashNet, and RealWaste show that 8-bit zero-shot CLIP handles day-one bin sorting (76.0--87.4\% bin accuracy), while fitting a linear probe on 50 clean on-site photos per class reaches 93.2--93.8\% bin accuracy without keeping mismatched public data in training.
