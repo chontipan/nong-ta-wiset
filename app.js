@@ -295,9 +295,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const snapCountdownNumber = document.getElementById('snapCountdownNumber');
     const snapCountdownHint = document.getElementById('snapCountdownHint');
 
-    // Default to 'snap' (press shutter) on mobile phones for 60fps smooth camera & crisp still shots; 'auto' on desktop/kiosk
-    const isPhoneScreen = /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
-    let scanMode = isPhoneScreen ? 'snap' : 'auto';
+    // Default to 'auto' on all devices so holding waste inside the focus frame triggers automatic 3-2-1 snap & prediction;
+    // users can still switch to manual 'snap' anytime via #scanModeToggleBtn.
+    let scanMode = 'auto';
 
     function playShutterSound() {
         if (isSoundMuted) return;
@@ -1193,15 +1193,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     }
 
-    // --- Vote over recent frames & Dual-Level Anti-Flicker Hysteresis ---
+    // --- Vote over recent frames & Dual-Level Anti-Flicker Hysteresis + Auto-Snap on Focus Lock ---
     let lockedBinKey = null;
     let lockedItemName = null;
     let lastBinSwitchTime = 0;
+    let focusLockedSince = 0;
+    let autoSnapCooldownUntil = performance.now() + 2500;
 
     function resetHold() {
         lockedBinKey = null;
         lockedItemName = null;
         lastBinSwitchTime = 0;
+        focusLockedSince = 0;
         setLiveChip(null);
     }
 
@@ -1246,6 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lockedBinKey = null;
             lockedItemName = null;
             lastBinSwitchTime = 0;
+            focusLockedSince = 0;
             return;
         }
 
@@ -1294,15 +1298,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bestCount < 3) return;
             lockedBinKey = winKey;
             lastBinSwitchTime = nowP;
+            focusLockedSince = nowP;
         } else if (winKey !== lockedBinKey) {
             const lockedCount = counts.get(lockedBinKey) || 0;
             if (bestCount >= 4 && bestCount >= lockedCount + 2 && (nowP - lastBinSwitchTime >= 700)) {
                 lockedBinKey = winKey;
                 lockedItemName = null;
                 lastBinSwitchTime = nowP;
+                focusLockedSince = nowP;
             } else {
                 activeBin = lockedBinKey;
             }
+        } else if (focusLockedSince === 0) {
+            focusLockedSince = nowP;
         }
 
         // Object-level majority voting + hysteresis within activeBin so object label stops jumping
@@ -1341,12 +1349,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const chosenCandidate = itemLatest.get(chosenName);
         const activeAvgScore = (totals.get(activeBin) || 0) / (counts.get(activeBin) || 1);
         updatePredictionUI(chosenCandidate.info, activeAvgScore);
+
+        // Auto-Snapshot when waste stays focused and stable inside the center focus box
+        const lockedFrames = counts.get(activeBin) || 0;
+        const canAutoSnap = (scanMode === 'auto' || isKioskMode)
+            && isCameraActive
+            && webcamEl.readyState === 4
+            && !isSnapping
+            && !isCountdownActive
+            && !document.getElementById('scanConfirm').open;
+        if (canAutoSnap && focusLockedSince > 0 && lockedFrames >= 4 && (nowP - focusLockedSince >= 900) && nowP >= autoSnapCooldownUntil) {
+            autoSnapCooldownUntil = nowP + 8000;
+            focusLockedSince = 0;
+            triggerManualSnapshot();
+        }
     }
 
     // --- Live answer shown right on the camera, so people don't have to look away ---
     const liveResultChip = document.getElementById('liveResultChip');
     const liveResultText = document.getElementById('liveResultText');
-    const LIVE_CHIP_IDLE = 'ยื่นขยะชิ้นเดียวเข้ากลางกรอบ แล้วกดสแกนเพื่อยืนยัน';
+    const LIVE_CHIP_IDLE = 'ยื่นขยะเข้ากลางกรอบโฟกัส ระบบจะถ่ายและทำนายอัตโนมัติ';
     let liveChipKey = '';
 
     function setLiveChip(info) {
@@ -1821,6 +1843,10 @@ document.addEventListener('DOMContentLoaded', () => {
         dialog.addEventListener('close', () => {
             ocr.abort();
             select.removeEventListener('change', rememberSelection);
+            autoSnapCooldownUntil = performance.now() + 4500;
+            voteBuffer = [];
+            missStreak = 0;
+            resetHold();
             if (dialog.returnValue !== 'save' || !select.value) return;
             const chosen = select.value === info?.type ? info : CORRECTION_INFO[select.value];
             const chosenScore = chosen === info ? score : null;
