@@ -921,12 +921,22 @@
             <div class="trainer-modal-body">
                 <div class="price-editor-form" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
                     <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label><i class="fa-solid fa-layer-group"></i> โมเดลหลักในเครื่อง (เลือกสลับได้ทันที ไม่ต้องโหลดเพิ่ม)</label>
+                        <p class="report-status-note" id="baseEngineStatusText">กำลังใช้งาน: RecycleNet-Small (6.4 MB · ค่าเริ่มต้น เน้นแยกขยะรีไซเคิล/พลาสติก/แก้ว/กระดาษ + เตือนโฟมและถ่าน)</p>
+                    </div>
+                    <div class="price-editor-actions">
+                        <button type="button" class="btn btn-primary" id="useRecycleNetBtn"><i class="fa-solid fa-recycle"></i> RecycleNet-Small (แนะนำ/ค่าเริ่มต้น)</button>
+                        <button type="button" class="btn btn-outline" id="useWaste3BinBtn"><i class="fa-solid fa-cubes"></i> Waste3Bin-v2 (3 ถัง ไทย+สากล)</button>
+                    </div>
+                </div>
+                <div class="price-editor-form" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
                         <label><i class="fa-solid fa-microchip"></i> โหมดตู้ชุมชน: CLIP ViT-B/32 8-bit ONNX (~89 MB)</label>
                         <p class="report-status-note" id="clipModelStatusText">สถานะ: ยังไม่ได้เปิดใช้งาน (เหมาะสำหรับตู้ Kiosk ประจำจุด ดาวน์โหลดครั้งแรกและแคชในเครื่อง)</p>
                     </div>
                     <div class="price-editor-actions">
                         <button type="button" class="btn btn-primary" id="enableClipModelBtn"><i class="fa-solid fa-bolt"></i> เปิดใช้โหมดตู้ชุมชน (CLIP 8-bit)</button>
-                        <button type="button" class="btn btn-outline hidden" id="disableClipModelBtn"><i class="fa-solid fa-rotate-left"></i> กลับใช้โหมดมาตรฐาน (6.1 MB)</button>
+                        <button type="button" class="btn btn-outline hidden" id="disableClipModelBtn"><i class="fa-solid fa-rotate-left"></i> กลับใช้โมเดลหลักในเครื่อง</button>
                     </div>
                 </div>
                 <div class="price-editor-form" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">

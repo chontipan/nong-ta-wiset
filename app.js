@@ -1129,8 +1129,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return { batteryWarning: true };
         }
 
-        // Primary 3-bin engine: Waste3Bin-v2 (6.09 MB, 90.65% held-out avg across 3 datasets)
-        // Keeps RecycleNet-Small as battery/coin/foam safety guard, fine recyclable sub-labeler, and fallback.
+        // Optional built-in 3-bin engine (Waste3Bin-v2) when user chooses '3bin',
+        // OR high-confidence hazardous safety net while keeping RecycleNet-Small as default primary classifier.
         let w3 = null;
         if (waste3BinModel && waste3BinModel.ready) {
             try {
@@ -1139,8 +1139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         recordInferenceMs(performance.now() - tStart);
 
-        if (w3) {
-            // Direct hazardous detection (batteries/e-waste) from Waste3Bin-v2
+        if (activeBaseEngine === '3bin' && w3) {
             if (w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
                 const hazName = (result.batteryWarning || result.batteryScore >= 0.45)
                     ? '🔋 ถ่านไฟฉาย / แบตเตอรี่'
@@ -1168,7 +1167,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return null;
         }
 
-        // Fallback when Waste3BinModel is unavailable or stubbed to null in tests
+        // Default primary engine: RecycleNet-Small (6.4 MB) + strict high-confidence battery/e-waste guard from Waste3Bin-v2
+        if (w3 && w3.bin === 'hazardous' && w3.score >= 0.88 && w3.margin >= 0.45) {
+            const hazName = (result.batteryWarning || result.batteryScore >= 0.45)
+                ? '🔋 ถ่านไฟฉาย / แบตเตอรี่'
+                : '⚠️ ถ่าน / อุปกรณ์อิเล็กทรอนิกส์ / ขยะอันตราย';
+            return { key: 'hazardous', score: w3.score, info: { ...CORRECTION_INFO.hazardous, thName: hazName } };
+        }
+
         const info = MATERIAL_INFO[result.label];
         let { score, margin } = result;
         if (info.type === 'recyclable' && result.recyclablePairScore !== undefined) {
@@ -1177,9 +1183,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (score >= currentConfidenceThreshold && margin >= minimumMargin) {
             if (checkBattery && info.type === 'recyclable' && result.foamScore >= 0.90) {
-                return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
+                return { key: 'general', score: result.foamScore, info: { ...CORRECTION_INFO.general, thName: '🥡 กล่องโฟม / ถ้วยโฟม' } };
             }
-            return { key: info.type, score, info };
+            const displayInfo = (info.type === 'general' && result.foamScore >= 0.70)
+                ? { ...CORRECTION_INFO.general, thName: '🥡 กล่องโฟม / ถ้วยโฟม' }
+                : info;
+            return { key: info.type, score, info: displayInfo };
         }
         return null;
     }
@@ -2840,6 +2849,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const bgGateStatusText = document.getElementById('bgGateStatusText');
     const captureBgRefBtn = document.getElementById('captureBgRefBtn');
     const clearBgRefBtn = document.getElementById('clearBgRefBtn');
+    const baseEngineStatusText = document.getElementById('baseEngineStatusText');
+    const useRecycleNetBtn = document.getElementById('useRecycleNetBtn');
+    const useWaste3BinBtn = document.getElementById('useWaste3BinBtn');
+    const BASE_ENGINE_KEY = 'ecoscan_base_engine_v1';
+    let activeBaseEngine = 'recyclenet'; // 'recyclenet' (default) | '3bin'
+
+    function updateBaseEngineUi() {
+        const is3Bin = activeBaseEngine === '3bin';
+        if (baseEngineStatusText) {
+            baseEngineStatusText.innerText = is3Bin
+                ? 'กำลังใช้งาน: Waste3Bin-v2 (6.1 MB · 3 ถัง ไทย+สากล)'
+                : 'กำลังใช้งาน: RecycleNet-Small (6.4 MB · ค่าเริ่มต้น แยกวัสดุ 6 ชนิด + เตือนโฟม/ถ่าน)';
+        }
+        if (useRecycleNetBtn) {
+            useRecycleNetBtn.classList.toggle('btn-primary', !is3Bin);
+            useRecycleNetBtn.classList.toggle('btn-outline', is3Bin);
+        }
+        if (useWaste3BinBtn) {
+            useWaste3BinBtn.classList.toggle('btn-primary', is3Bin);
+            useWaste3BinBtn.classList.toggle('btn-outline', !is3Bin);
+        }
+    }
+
+    async function setBaseEngine(engineKey, persist = true) {
+        activeBaseEngine = (engineKey === '3bin') ? '3bin' : 'recyclenet';
+        if (persist) {
+            try { localStorage.setItem(BASE_ENGINE_KEY, activeBaseEngine); } catch (e) { /* ignore */ }
+        }
+        if (clipModel && clipModel.ready) await deactivateClipModel(persist);
+        if (tmModel && tmModel.ready) {
+            tmModel.unload();
+            if (persist) {
+                try { localStorage.removeItem('ecoscan_tm_model_url'); } catch (e) { /* ignore */ }
+            }
+        }
+        voteBuffer = [];
+        missStreak = 0;
+        resetHold();
+        updateBaseEngineUi();
+        updateAiHeaderBadge();
+    }
 
     function setBgGateStatus(active) {
         if (bgGateStatusText) {
@@ -2904,10 +2954,10 @@ document.addEventListener('DOMContentLoaded', () => {
             aiStatusTextEl.innerText = `AI พร้อม · Teachable Machine (${tmModel.labels.length} คลาส)`;
         } else if (clipModel && clipModel.ready) {
             aiStatusTextEl.innerText = 'AI พร้อม · CLIP 8-bit ONNX (ตู้ชุมชน)';
-        } else if (waste3BinModel && waste3BinModel.ready) {
-            aiStatusTextEl.innerText = 'AI พร้อม · Waste3Bin v2 (ไทย+สากล · หลัก)';
+        } else if (activeBaseEngine === '3bin' && waste3BinModel && waste3BinModel.ready) {
+            aiStatusTextEl.innerText = 'AI พร้อม · Waste3Bin v2 (3 ถัง ไทย+สากล)';
         } else if (model) {
-            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
+            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small (6.4 MB · หลัก)';
         }
     }
 
@@ -2976,6 +3026,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (clipModel && clipModel.ready && avgMs !== null) {
             setClipStatus(`กำลังใช้งาน CLIP 8-bit ONNX (สปีดเฉลี่ยบนเครื่องนี้: ${avgMs} ms/ภาพ)`);
         }
+        updateBaseEngineUi();
         setBgGateStatus(!!bgRefBytes);
         tmModelModalBackdrop.classList.remove('hidden');
     }
@@ -3015,6 +3066,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (useRecycleNetBtn) {
+        useRecycleNetBtn.addEventListener('click', () => setBaseEngine('recyclenet', true));
+    }
+    if (useWaste3BinBtn) {
+        useWaste3BinBtn.addEventListener('click', () => setBaseEngine('3bin', true));
+    }
     if (enableClipModelBtn) {
         enableClipModelBtn.addEventListener('click', () => activateClipModel(true));
     }
@@ -3031,16 +3088,35 @@ document.addEventListener('DOMContentLoaded', () => {
     function initSavedTmModel() {
         loadSavedBgReference();
         try {
+            const savedBase = localStorage.getItem(BASE_ENGINE_KEY);
+            if (savedBase === '3bin' || savedBase === 'recyclenet') {
+                activeBaseEngine = savedBase;
+            }
+            updateBaseEngineUi();
+
             const urlParam = new URLSearchParams(location.search).get('model');
             if (urlParam === 'clip') {
                 activateClipModel(true);
                 return;
             }
-            if (urlParam === 'default' || urlParam === '3bin') {
+            if (urlParam === '3bin') {
+                activeBaseEngine = '3bin';
                 try {
+                    localStorage.setItem(BASE_ENGINE_KEY, '3bin');
                     localStorage.removeItem('ecoscan_clip_enabled');
                     localStorage.removeItem('ecoscan_tm_model_url');
                 } catch (e) { /* ignore */ }
+                updateBaseEngineUi();
+                return;
+            }
+            if (urlParam === 'default' || urlParam === 'recyclenet') {
+                activeBaseEngine = 'recyclenet';
+                try {
+                    localStorage.setItem(BASE_ENGINE_KEY, 'recyclenet');
+                    localStorage.removeItem('ecoscan_clip_enabled');
+                    localStorage.removeItem('ecoscan_tm_model_url');
+                } catch (e) { /* ignore */ }
+                updateBaseEngineUi();
                 return;
             }
             const saved = urlParam || localStorage.getItem('ecoscan_tm_model_url');
