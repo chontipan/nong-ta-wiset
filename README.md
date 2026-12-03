@@ -1,38 +1,56 @@
 # EcoScan AI - น้องตาวิเศษ: แพลตฟอร์มขยะฮอมบุญ ♻️🇹🇭
 
-เว็บช่วยคัดแยกขยะด้วย RecycleNet MobileNetV3 Small และ ONNX Runtime Web (WebAssembly) ประมวลผลภาพจากกล้องในเบราว์เซอร์
+เว็บแอปพลิเคชันคัดแยกขยะชุมชนอัจฉริยะ ประมวลผลภาพจากกล้องบนเบราว์เซอร์แบบออฟไลน์ (PWA / Privacy-First) ด้วย ONNX Runtime Web (WebAssembly) ตามมาตรฐาน 3 ถังของประเทศไทย (**เหลือง = รีไซเคิล**, **น้ำเงิน = ทั่วไป**, **แดง = อันตราย**)
 
-🌐 [Live Demo](https://nongtawiset.web.app)
+🌐 **Live Production (`v47`)**: [https://nongtawiset.web.app](https://nongtawiset.web.app) · **Kiosk CLIP Mode**: [https://nongtawiset.web.app/?model=clip](https://nongtawiset.web.app/?model=clip)
 
-วางขยะชิ้นเดียวกลางกรอบแล้วกดสแกน ผู้ใช้ยืนยันหนึ่งในสามถังก่อนบันทึก: ทั่วไป รีไซเคิล หรืออันตราย ขวดพลาสติกกับขวดแก้วใช้ถังรีไซเคิลร่วมกัน และยอดขวดพลาสติกเก่านำมารวมในยอดรีไซเคิล หาก AI ไม่แน่ใจ ให้เลือกถังเองหรือสแกนใหม่ เมื่อระบบพบสิ่งที่อาจเป็นถ่านหรือแบตเตอรี่ จะแสดงคำเตือนและให้ผู้ใช้เลือกถังเอง รูปจากกล้องประมวลผลในเบราว์เซอร์ ระบบส่งเฉพาะข้อมูลการสแกนไป Firestore
+---
 
-- โมเดลจำแนกกระดาษลัง แก้ว โลหะ กระดาษ พลาสติก และขยะทั่วไป ไม่มีตำแหน่งวัตถุหรือหมวดภาพว่าง และไม่แยก PET/HDPE ขยะอันตราย ธนบัตร หรือแบรนด์โดยตรง
-- Small ขนาด 6.08 MiB และความแม่นยำ 78.10% เทียบกับ Large ขนาด 16.35 MiB และ 83.11% ตามชุดทดสอบ TrashNet ของผู้เผยแพร่ ตัวเลขยังไม่ผ่านการวัดกับกล้องที่ตู้จริง
-- ตัวรัน WebAssembly เพิ่มประมาณ 10.7 MiB ในการโหลดครั้งแรก PWA เก็บโมเดลและตัวรันไว้ใช้เมื่อออฟไลน์หลังแคชสำเร็จ
-- ยกเลิกช่องอัปโหลด คลังภาพสอน AI และการเรียนรู้จากภาพแก้คำตอบ ปุ่มแก้คำตอบหลังบันทึกแก้ประวัติและสถิติในเครื่องเท่านั้น ข้อมูลการฝึกเดิมใน Firestore ไม่ถูกลบ และกฎชุดใหม่ปิดการเข้าถึงจากหน้าเว็บ
+## จุดเด่นและสถาปัตยกรรม Hybrid AI
 
-[โมเดล RecycleNet และ MIT license](https://huggingface.co/LeoYan/recyclenet-mobilenetv3) · [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/)
+วางขยะชิ้นเดียวกลางกรอบแล้วกดสแกน ผู้ใช้ยืนยันหนึ่งในสามถังก่อนบันทึก (ทั่วไป / รีไซเคิล / อันตราย) ขวดพลาสติกและขวดแก้วใช้ถังรีไซเคิลร่วมกัน ภาพจากกล้องประมวลผลในอุปกรณ์ 100% ส่งเฉพาะผลสแกนและสถิติรายวันขึ้น Firestore
+
+- **โหมดมาตรฐาน (Default สำหรับมือถือและเว็บทั่วไป — น้ำหนักเบา ~12.5 MB รวม 2 โมเดล):**
+  - **[`models/recyclenet-small.onnx`](models/recyclenet-small.onnx)** (`6.40 MB`, MobileNetV3-Small): จำแนกวัสดุ 6 ชนิด พร้อมหัวตรวจ **โฟม**, **ถ่าน/แบตเตอรี่**, และ **เหรียญ**
+  - **[`models/waste-3bin.onnx`](models/waste-3bin.onnx)** (`6.09 MB`, MobileNetV3-Small): เทรนด้วยชุดข้อมูลขยะไทยจริง 2 ชุด (`AlphaTrash` ไทย + `NawanolT` ไทย) ร่วมกับ `TrashNet` และข้อมูลถ่าน/ขยะอันตราย — **Validation รวม 3 ถัง `90.24%`**, **ขยะอันตราย `F1 97.51%`**, และทดสอบข้ามชุดข้อมูลไทยที่ไม่เคยเห็นได้ **`86.00%`** (`AlphaTrash`) และ **`80.83%`** (`NawanolT`)
+- **โหมดตู้ชุมชน Kiosk (Opt-in `CLIP ViT-B/32 8-bit ONNX` — เปิดผ่านปุ่ม `🧠 โมเดล AI` หรือ `?model=clip`):**
+  - ใช้ **[`models/clip-text-embeddings.json`](models/clip-text-embeddings.json)** (`36.0 KB`, 8 คลาส รวมคลาส `background`) และโหลดโมเดลภาพ `vision_model_quantized.onnx` (`~89 MB`) มาแคชถาวรใน Cache API (`ecoscan-clip-v1`) สำหรับทำงานออฟไลน์ระยะยาว ทนต่อแสงและฉากหลังใหม่ตั้งแต่วันแรก
+- **ระบบตัดฉากหลังว่าง (Empty-Frame Gate) และวัดความเร็วสด (`ms/ภาพ`):**
+  - กด **บันทึกฉากหลังเปล่าตอนนี้** ในหน้าตั้งค่า `🧠 โมเดล AI` เพื่อเปรียบเทียบ ROI กลางจอ `70%` (`32×24`) ข้ามเฟรมที่ต่างจากฉากหลังน้อยกว่า `9.5%` พร้อมแสดง `%` ความต่างปัจจุบันและค่าความเร็วประมวลผลเฉลี่ย (`ms/ภาพ`) ใน **`📊 รายงานสรุป`**
+- **ความปลอดภัยขยะอันตราย & บริบทชุมชน:**
+  - ตัวตรวจถ่าน/ถ่านกระดุม + [`battery-ocr.js`](battery-ocr.js) (Tesseract.js อ่านรหัสถ่าน เช่น `CR2032`, `CR2025`) เตือนให้ผู้ใช้ตรวจสอบก่อนทิ้งเสมอ, รองรับเสียงพูด **ภาษากลาง** และ **คำเมืองล้านนา**, และกระดานราคารับซื้อจาก [`prices.json`](prices.json) / Firestore
+
+[ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) · [RecycleNet Backbone](https://huggingface.co/LeoYan/recyclenet-mobilenetv3) · [CLIP ViT-B/32 8-bit ONNX](https://huggingface.co/Xenova/clip-vit-base-patch32)
+
+---
 
 ## โครงสร้างระบบ
 
 ```mermaid
 flowchart LR
-    Camera["กล้องโหมดปกติหรือโหมดตู้"] --> Vision["ครอปภาพและรัน RecycleNet Small ด้วย ONNX / WASM"]
-    Vision --> Choice["แนะนำถังและให้ผู้ใช้ยืนยัน"]
-    Choice --> Local["ประวัติในเครื่อง"]
-    Choice --> Firestore["Firestore: รายการสแกนและสถิติรายวัน"]
-    Cache["Service Worker และแคช"] --> Vision
+    Camera["กล้องโหมดปกติหรือ Kiosk"] --> BgGate["Empty-Frame Gate (ROI 70%, diff >= 9.5%)"]
+    BgGate --> Mode{"เลือกโหมด AI"}
+    Mode -- "มาตรฐาน (Default)" --> Dual["RecycleNet (6.4 MB) + Thai 3-Bin (6.1 MB)"]
+    Mode -- "Kiosk (?model=clip)" --> Clip["CLIP ViT-B/32 8-bit ONNX (~89 MB, Cached)"]
+    Mode -- "Custom URL / ./model/" --> TM["Teachable Machine (TF.js)"]
+    Dual --> Choice["แนะนำถัง 3 สี + เตือนถ่าน/OCR + วัด ms/ภาพ"]
+    Clip --> Choice
+    TM --> Choice
+    Choice --> Local["ประวัติในเครื่อง (LocalStorage)"]
+    Choice --> Firestore["Firestore: รายการสแกน & สถิติรายวัน"]
+    Cache["Service Worker (v47) + Cache API"] --> Dual
 ```
 
 | ส่วน | ไฟล์ที่เกี่ยวข้อง | หน้าที่ |
 | --- | --- | --- |
-| หน้าเว็บและโหมดตู้ | [index.html](index.html), [styles.css](styles.css), [app.js](app.js) | เปิดกล้อง แสดงกรอบสแกน รับผลจากโมเดล และให้ผู้ใช้ยืนยันถังทั่วไป รีไซเคิล หรืออันตรายก่อนบันทึก |
-| การประมวลผลภาพ | [ai-vision.js](ai-vision.js), [โมเดล ONNX](models/recyclenet-small.onnx), [ONNX Runtime Web](vendor/ort/) | เตรียมภาพและทำนายในเบราว์เซอร์ เมื่อความมั่นใจต่ำ ผู้ใช้เลือกถังเองได้ |
-| ออฟไลน์และแคช | [sw.js](sw.js), [manifest.webmanifest](manifest.webmanifest) | เปิดหน้าเว็บโดยลองเครือข่ายก่อนและใช้สำเนาที่บันทึกไว้เมื่อจำเป็น ส่วนโมเดลและตัวรัน WASM ใช้ไฟล์ในแคชก่อน |
-| ข้อมูลและสถิติ | [app.js](app.js), [firestore.rules](firestore.rules) | บันทึกข้อมูลการสแกนใน `scans` และยอดรายวันรวมกับยอดแยกตู้ใน `stats` ภาพจากกล้องอยู่ในเบราว์เซอร์ |
-| เว็บจริงและการตรวจสอบ | [firebase.json](firebase.json), [GitHub Actions](.github/workflows/firebase-deploy.yml), [ชุดทดสอบ](tests/) | ให้บริการผ่าน Firebase Hosting และตรวจการเปิดเว็บกับกฎ Firestore ใน CI |
+| หน้าเว็บและโหมดตู้ | [`index.html`](index.html), [`styles.css`](styles.css), [`app.js`](app.js) | เปิดกล้อง, Empty-Frame Gate, สลับโหมด AI, แสดงผล 3 ถังสี, วัดความเร็ว `ms/ภาพ`, ยืนยันผลก่อนบันทึก |
+| การประมวลผลภาพ | [`ai-vision.js`](ai-vision.js), [`models/recyclenet-small.onnx`](models/recyclenet-small.onnx), [`models/waste-3bin.onnx`](models/waste-3bin.onnx), [`models/clip-text-embeddings.json`](models/clip-text-embeddings.json), [`vendor/ort/`](vendor/ort/) | รัน RecycleNet, Thai 3-Bin ONNX, CLIP 8-bit ONNX, และ Teachable Machine ในเบราว์เซอร์ |
+| ตรวจรหัสถ่าน (OCR) | [`battery-ocr.js`](battery-ocr.js), [`vendor/ocr/`](vendor/ocr/) | อ่านรหัสถ่านกระดุม/แบตเตอรี่แบบออฟไลน์เพื่อลดการทิ้งขยะอันตรายปะปน |
+| ออฟไลน์และแคช | [`sw.js`](sw.js), [`manifest.webmanifest`](manifest.webmanifest) | แคชแอปและโมเดล ONNX (`CACHE_VERSION = v47`) ให้ใช้งานได้แม้ไม่มีอินเทอร์เน็ต |
+| ข้อมูลและสถิติ | [`app.js`](app.js), [`firestore.rules`](firestore.rules), [`prices.json`](prices.json) | บันทึกผลสแกนลง `scans` และสถิติรวม/แยกตู้ลง `stats` โดยประมวลผลภาพในเครื่องเท่านั้น |
+| เว็บจริงและการตรวจสอบ | [`firebase.json`](firebase.json), [`.github/workflows/firebase-deploy.yml`](.github/workflows/firebase-deploy.yml), [`tests/`](tests/) | ทดสอบ Firestore rules + Playwright smoke tests บน GitHub Actions ก่อน deploy ขึ้น `nongtawiset.web.app` |
 
-ตัวตรวจถ่านและถ่านกระดุมใช้ข้อมูลภาพชุดเดียวกับ RecycleNet ส่วน [OCR](battery-ocr.js) ใช้ตรวจรหัส เช่น CR2032 หรือ CR2025 จากภาพที่กดสแกน เมื่อพบสัญญาณใดสัญญาณหนึ่ง ระบบจะแสดงคำเตือนประกอบการเลือกถัง โดยผู้ใช้ยืนยันประเภทก่อนบันทึกเสมอ ผลยังขึ้นกับมุม แสง และความชัดของชิ้นงาน
+---
 
 ## 🚀 การติดตั้งและรันในเครื่อง (Local Setup)
 
@@ -52,8 +70,9 @@ node server.js
 ## 🏪 ตั้งค่าตู้ (Kiosk)
 
 - **ตั้งชื่อตู้**: เปิดลิงก์ `https://nongtawiset.web.app/?kiosk=ตลาดแม่จัน` ครั้งเดียว เครื่องจะจำชื่อไว้ ทุกการสแกนจะบันทึกชื่อตู้ไปด้วย
-- **สถิติรายวัน** ใน Firestore: `stats/2026-10-30` (รวมทุกตู้) และ `stats/2026-10-30__ตลาดแม่จัน` (แยกตู้)
-- **ตู้ดูแลตัวเอง**: กล้องหลุดจะเชื่อมต่อใหม่เอง, รีเฟรชหน้าเองตอนตี 3 เมื่อไม่มีคนใช้ (กลับเข้าโหมดตู้ให้เอง), โหลด AI ไม่ได้จะลองใหม่ทุก 1 นาที
+- **เปิดโหมด CLIP 8-bit อัตโนมัติ**: เปิดลิงก์ `https://nongtawiset.web.app/?kiosk=ตลาดแม่จัน&model=clip` (หรือกด `🧠 โมเดล AI` → **เปิดใช้โหมดตู้ชุมชน (CLIP 8-bit)** และสามารถสลับกลับด้วย `?model=default`)
+- **ตั้งค่าฉากหลังเปล่า**: เปิด `🧠 โมเดล AI` → กด **บันทึกฉากหลังเปล่าตอนนี้** เมื่อหน้าตู้ยังไม่มีขยะ
+- **ตู้ดูแลตัวเอง**: กล้องหลุดเชื่อมต่อใหม่เอง, รีเฟรชหน้าตอนตี 3 เมื่อไม่มีคนใช้ (กลับเข้าโหมดตู้ให้เอง), โหลด AI ไม่ได้ลองใหม่ทุก 15 วินาที
 
 ---
 
@@ -65,13 +84,13 @@ npm run test:rules   # ทดสอบกฎ Firestore ด้วย emulator (�
 npm run test:smoke   # เปิดหน้าเว็บจริงด้วยกล้องจำลอง ไม่เขียนข้อมูลลงฐานข้อมูลจริง
 ```
 
-GitHub Actions รันทั้งสองชุดทุก PR และทุก push ถ้าไม่ผ่านจะไม่ deploy ขึ้นเว็บจริง และทุก PR จะได้ลิงก์ทดลอง (preview) อายุ 7 วันในคอมเมนต์
+GitHub Actions รันทั้งสองชุดทุก PR และทุก push หากผ่านทั้งหมดจึง deploy ขึ้น `https://nongtawiset.web.app` อัตโนมัติ
 
 ---
 
 ## 📦 การ Deploy ขึ้น Firebase Hosting
 
 ```bash
-# Deploy to Production
+# Deploy to Production (site: nongtawiset ใน project: waste-5b576)
 npx -y firebase-tools deploy --only hosting --project waste-5b576
 ```
