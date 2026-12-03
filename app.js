@@ -290,6 +290,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalCapturedImg = document.getElementById('modalCapturedImg');
     const viewfinderContainerEl = document.querySelector('.viewfinder-container');
     const kioskViewfinderEl = document.querySelector('.kiosk-viewfinder');
+    const focusTargetBoxEl = document.getElementById('focusTargetBox');
+    const snapCountdownOverlay = document.getElementById('snapCountdownOverlay');
+    const snapCountdownNumber = document.getElementById('snapCountdownNumber');
+    const snapCountdownHint = document.getElementById('snapCountdownHint');
 
     // Default to 'snap' (press shutter) on mobile phones for 60fps smooth camera & crisp still shots; 'auto' on desktop/kiosk
     const isPhoneScreen = /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
@@ -322,13 +326,34 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { /* ignore */ }
     }
 
+    function playCountdownBeep(step) {
+        if (isSoundMuted) return;
+        try {
+            const ctxAudio = getAudioContext();
+            const now = ctxAudio.currentTime;
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(step === 1 ? 880 : 660, now);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.005, now + 0.14);
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+        } catch (e) { /* ignore */ }
+    }
+
     function setViewfinderGlow(type = null) {
         const classes = ['glow-plastic_bottle', 'glow-recyclable', 'glow-general', 'glow-hazardous', 'glow-money'];
-        [viewfinderContainerEl, kioskViewfinderEl].forEach(el => {
+        [viewfinderContainerEl, kioskViewfinderEl, focusTargetBoxEl].forEach(el => {
             if (!el) return;
             el.classList.remove(...classes);
             if (type) el.classList.add(`glow-${type}`);
         });
+        if (focusTargetBoxEl) {
+            focusTargetBoxEl.classList.toggle('focus-locked', Boolean(type));
+        }
     }
 
 
@@ -1702,7 +1727,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- Manual Snapshot Scan Handler (Snap a crisp still frame and analyze) ---
+    // --- Manual Snapshot Scan Handler (3-2-1 Countdown + Crisp Still Frame Capture) ---
     let isSnapping = false;
     async function triggerManualSnapshot() {
         if (!model || isCountdownActive || isSnapping || document.getElementById('scanConfirm').open) return;
@@ -1710,8 +1735,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isCameraActive && webcamEl.readyState === 4) {
             isSnapping = true;
             if (shutterScanBtn) shutterScanBtn.classList.add('capturing');
-            triggerCameraFlash();
+            if (focusTargetBoxEl) focusTargetBoxEl.classList.add('focus-counting');
             try {
+                // Visual + beep 3 -> 2 -> 1 countdown while user holds item inside the center focus box
+                if (snapCountdownOverlay && snapCountdownNumber) {
+                    snapCountdownOverlay.classList.remove('hidden');
+                    if (snapCountdownHint) snapCountdownHint.innerText = 'ถือขยะให้นิ่งในกรอบโฟกัส...';
+                    for (const step of [3, 2, 1]) {
+                        snapCountdownNumber.innerText = String(step);
+                        snapCountdownNumber.classList.remove('pop');
+                        void snapCountdownNumber.offsetWidth;
+                        snapCountdownNumber.classList.add('pop');
+                        if (liveResultText) liveResultText.innerText = `กำลังนับถอยหลังถ่ายภาพ... (${step})`;
+                        playCountdownBeep(step);
+                        await new Promise(r => setTimeout(r, 600));
+                    }
+                    snapCountdownOverlay.classList.add('hidden');
+                }
+                if (focusTargetBoxEl) focusTargetBoxEl.classList.remove('focus-counting');
+
+                triggerCameraFlash();
                 // Freeze a sharp still frame onto an offscreen canvas before running AI
                 const vw = webcamEl.videoWidth || 640;
                 const vh = webcamEl.videoHeight || 480;
@@ -1727,6 +1770,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Snapshot error:', e);
             } finally {
                 isSnapping = false;
+                if (snapCountdownOverlay) snapCountdownOverlay.classList.add('hidden');
+                if (focusTargetBoxEl) focusTargetBoxEl.classList.remove('focus-counting');
                 if (shutterScanBtn) shutterScanBtn.classList.remove('capturing');
             }
         } else {
@@ -1757,7 +1802,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         prediction.textContent = info
-            ? `AI แนะนำ ${info.bin} (${Math.round(score * 100)}%)`
+            ? `AI คาดว่าเป็น ${info.thName} → แนะนำ ${info.bin} (${Math.round(score * 100)}%)`
             : 'AI ยังไม่แน่ใจ เลือกถังเองได้ หรือยกเลิกเพื่อสแกนใหม่';
         select.value = info?.type ?? '';
         save.disabled = !select.value;

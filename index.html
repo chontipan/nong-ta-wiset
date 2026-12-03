@@ -138,6 +138,24 @@
                         <div class="laser-line"></div>
                     </div>
 
+                    <!-- Center AI Focus Frame (matches 72% Center Crop ROI) -->
+                    <div class="focus-target-box" id="focusTargetBox" aria-hidden="true">
+                        <span class="focus-target-label">🎯 วางขยะในกรอบนี้</span>
+                        <span class="focus-bracket tl"></span>
+                        <span class="focus-bracket tr"></span>
+                        <span class="focus-bracket bl"></span>
+                        <span class="focus-bracket br"></span>
+                        <span class="focus-crosshair"></span>
+                    </div>
+
+                    <!-- 3-2-1 Snapshot Countdown Overlay -->
+                    <div class="snap-countdown-overlay hidden" id="snapCountdownOverlay" aria-live="assertive">
+                        <div class="snap-countdown-ring">
+                            <span class="snap-countdown-number" id="snapCountdownNumber">3</span>
+                        </div>
+                        <span class="snap-countdown-hint" id="snapCountdownHint">ถือขยะให้นิ่งในกรอบ...</span>
+                    </div>
+
                     <!-- Camera Flash Effect on Capture -->
                     <div class="camera-flash-overlay" id="cameraFlashOverlay"></div>
 
