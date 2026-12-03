@@ -2707,7 +2707,7 @@ body {
 
 /* Offline / install (PWA) */
 .offline-badge { white-space: nowrap; background: #fef3c7; color: #b45309; border-color: #fde68a; }
-.offline-badge.hidden, .install-btn.hidden { display: none; }
+.offline-badge.hidden, .install-btn.hidden, .btn.hidden { display: none !important; }
 
 /* Price board (เทศบาลตำบลแม่จัน) */
 .price-cat-box.other { border-top: 4px solid #6d28d9; }
