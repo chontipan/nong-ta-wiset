@@ -88,8 +88,12 @@ window.RecycleNet = class RecycleNet {
             scores[glass] = pairMass * (1 - plasticShare);
             [best, second] = rank();
         }
+        const recyclableIndices = [0, 1, 2, 3, 4];
+        const bestRecyclableIdx = recyclableIndices.reduce((a, b) => (scores[b] > scores[a] ? b : a), 0);
         return { label: labels[best], score: scores[best] / sum, margin: (scores[best] - scores[second]) / sum, ...recyclePair,
+            bestRecyclableLabel: labels[bestRecyclableIdx],
             foamScore: foamScore?.data[0],
+            batteryScore: batteryScore?.data[0],
             batteryWarning: batteryScore?.data[0] >= 0.66 || coinScore?.data[0] >= 0.85 };
     }
 };

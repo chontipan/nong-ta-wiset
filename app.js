@@ -976,11 +976,11 @@ document.addEventListener('DOMContentLoaded', () => {
         hazardous: { type: 'hazardous', thName: 'ขยะอันตราย', bin: 'ถังสีแดง (ขยะอันตราย)', desc: 'แยกทิ้งลงถังสีแดงที่จุดรับขยะอันตราย' },
     };
     const MATERIAL_INFO = {
-        cardboard: { ...CORRECTION_INFO.recyclable, thName: '📦 กระดาษลัง' },
-        glass: { ...CORRECTION_INFO.recyclable, thName: '🍾 แก้ว' },
-        metal: { ...CORRECTION_INFO.recyclable, thName: '🥫 โลหะ' },
+        cardboard: { ...CORRECTION_INFO.recyclable, thName: '📦 กล่องกระดาษ / ลัง' },
+        glass: { ...CORRECTION_INFO.recyclable, thName: '🍾 ขวดแก้ว / แก้ว' },
+        metal: { ...CORRECTION_INFO.recyclable, thName: '🥫 กระป๋องโลหะ / เหล็ก' },
         paper: { ...CORRECTION_INFO.recyclable, thName: '📄 กระดาษ' },
-        plastic: { ...CORRECTION_INFO.recyclable, thName: '♻️ พลาสติก', desc: 'ตรวจว่าเป็นขวด PET/HDPE หรือไม่ และคัดเฉพาะพลาสติกที่จุดรับรับซื้อ' },
+        plastic: { ...CORRECTION_INFO.recyclable, thName: '🧴 ขวดพลาสติก / พลาสติก', desc: 'ตรวจว่าเป็นขวด PET/HDPE หรือไม่ และคัดเฉพาะพลาสติกที่จุดรับรับซื้อ' },
         trash: DEFAULT_GENERAL_WASTE
     };
 
@@ -1117,15 +1117,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (w3) {
             // Direct hazardous detection (batteries/e-waste) from Waste3Bin-v2
             if (w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
-                return { key: 'hazardous', score: w3.score, info: CORRECTION_INFO.hazardous };
+                const hazName = (result.batteryWarning || result.batteryScore >= 0.45)
+                    ? '🔋 ถ่านไฟฉาย / แบตเตอรี่'
+                    : '⚠️ ถ่าน / อุปกรณ์อิเล็กทรอนิกส์ / ขยะอันตราย';
+                return { key: 'hazardous', score: w3.score, info: { ...CORRECTION_INFO.hazardous, thName: hazName } };
             }
             if (w3.score >= currentConfidenceThreshold && w3.margin >= minimumMargin) {
                 if (checkBattery && w3.bin === 'recyclable' && result.foamScore >= 0.90) {
-                    return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
+                    return { key: 'general', score: result.foamScore, info: { ...CORRECTION_INFO.general, thName: '🥡 กล่องโฟม / ถ้วยโฟม' } };
                 }
-                const info = (w3.bin === 'recyclable' && MATERIAL_INFO[result.label]?.type === 'recyclable')
-                    ? MATERIAL_INFO[result.label]
-                    : (CORRECTION_INFO[w3.bin] || CORRECTION_INFO.general);
+                let info;
+                if (w3.bin === 'recyclable') {
+                    info = (MATERIAL_INFO[result.label]?.type === 'recyclable' && MATERIAL_INFO[result.label])
+                        || (result.bestRecyclableLabel && MATERIAL_INFO[result.bestRecyclableLabel])
+                        || CORRECTION_INFO.recyclable;
+                } else if (w3.bin === 'general') {
+                    info = result.foamScore >= 0.70
+                        ? { ...CORRECTION_INFO.general, thName: '🥡 กล่องโฟม / ถ้วยโฟม' }
+                        : { ...CORRECTION_INFO.general, thName: '🗑️ ขยะทั่วไป (ซองขนม / เศษอาหาร / ปนเปื้อน)' };
+                } else {
+                    info = CORRECTION_INFO[w3.bin] || CORRECTION_INFO.general;
+                }
                 return { key: w3.bin, score: w3.score, info };
             }
             return null;
@@ -1147,8 +1159,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     }
 
-    // --- Vote over recent frames & Hold-Steady trigger ---
+    // --- Vote over recent frames & Dual-Level Anti-Flicker Hysteresis ---
+    let lockedBinKey = null;
+    let lockedItemName = null;
+    let lastBinSwitchTime = 0;
+
     function resetHold() {
+        lockedBinKey = null;
+        lockedItemName = null;
+        lastBinSwitchTime = 0;
         setLiveChip(null);
     }
 
@@ -1184,12 +1203,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let missStreak = 0;
-    const MAX_MISS_BEFORE_RESET = 2;
+    const MAX_MISS_BEFORE_RESET = 3;
 
     function processCandidate(candidate) {
         if (isCountdownActive) {
             voteBuffer = [];
             missStreak = 0;
+            lockedBinKey = null;
+            lockedItemName = null;
+            lastBinSwitchTime = 0;
             return;
         }
 
@@ -1197,12 +1219,13 @@ document.addEventListener('DOMContentLoaded', () => {
             checkLowLight(webcamEl);
         }
 
-        const VOTE_MAX_FRAMES = 6;
+        const VOTE_MAX_FRAMES = 8;
+        const effectiveWindowMs = Math.max(VOTE_WINDOW_MS, 1800);
         const nowP = performance.now();
-        voteBuffer = voteBuffer.filter(v => nowP - v.t <= VOTE_WINDOW_MS);
+        voteBuffer = voteBuffer.filter(v => nowP - v.t <= effectiveWindowMs);
         if (!candidate) {
             missStreak += 1;
-            // Tolerate brief 1-2 frame blur/exposure flicker without wiping locked result
+            // Tolerate brief 1-3 frame blur/exposure flicker without wiping locked result
             if (missStreak > MAX_MISS_BEFORE_RESET) {
                 voteBuffer = [];
                 resetHold();
@@ -1213,7 +1236,7 @@ document.addEventListener('DOMContentLoaded', () => {
         voteBuffer.push({ key: candidate.key, score: candidate.score, t: nowP, candidate });
         if (voteBuffer.length > VOTE_MAX_FRAMES) voteBuffer.shift();
 
-        // Multi-Frame Majority Voting: pick label with the most frames, tie-break by highest average confidence
+        // Bin-level tally with hysteresis (require strong majority to switch once locked)
         const totals = new Map();
         const counts = new Map();
         voteBuffer.forEach(v => {
@@ -1232,14 +1255,58 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const winner = [...voteBuffer].reverse().find(v => v.key === winKey).candidate;
-        const avgScore = bestAvg;
-
-        // Only update live UI once we have at least 2 agreeing frames (filters out single-frame motion blur)
-        if (bestCount >= 2 || voteBuffer.length === 1) {
-            updatePredictionUI(winner.info, avgScore);
+        let activeBin = winKey;
+        if (lockedBinKey === null) {
+            if (bestCount < 3) return;
+            lockedBinKey = winKey;
+            lastBinSwitchTime = nowP;
+        } else if (winKey !== lockedBinKey) {
+            const lockedCount = counts.get(lockedBinKey) || 0;
+            if (bestCount >= 4 && bestCount >= lockedCount + 2 && (nowP - lastBinSwitchTime >= 700)) {
+                lockedBinKey = winKey;
+                lockedItemName = null;
+                lastBinSwitchTime = nowP;
+            } else {
+                activeBin = lockedBinKey;
+            }
         }
 
+        // Object-level majority voting + hysteresis within activeBin so object label stops jumping
+        const binEntries = voteBuffer.filter(v => v.key === activeBin);
+        if (!binEntries.length) return;
+        const itemTotals = new Map();
+        const itemCounts = new Map();
+        const itemLatest = new Map();
+        binEntries.forEach(v => {
+            const name = v.candidate.info.thName;
+            itemTotals.set(name, (itemTotals.get(name) || 0) + v.score);
+            itemCounts.set(name, (itemCounts.get(name) || 0) + 1);
+            itemLatest.set(name, v.candidate);
+        });
+        let bestItemName = null;
+        let bestItemCount = -1;
+        let bestItemAvg = -1;
+        itemCounts.forEach((cnt, name) => {
+            const avg = itemTotals.get(name) / cnt;
+            if (cnt > bestItemCount || (cnt === bestItemCount && avg > bestItemAvg)) {
+                bestItemCount = cnt;
+                bestItemAvg = avg;
+                bestItemName = name;
+            }
+        });
+
+        let chosenName = bestItemName;
+        if (lockedItemName && itemCounts.has(lockedItemName) && lockedItemName !== bestItemName) {
+            const lockedItemCount = itemCounts.get(lockedItemName) || 0;
+            if (bestItemCount < lockedItemCount + 2) {
+                chosenName = lockedItemName;
+            }
+        }
+        lockedItemName = chosenName;
+
+        const chosenCandidate = itemLatest.get(chosenName);
+        const activeAvgScore = (totals.get(activeBin) || 0) / (counts.get(activeBin) || 1);
+        updatePredictionUI(chosenCandidate.info, activeAvgScore);
     }
 
     // --- Live answer shown right on the camera, so people don't have to look away ---
@@ -1263,7 +1330,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setViewfinderGlow(info.type);
         liveResultText.innerText = info.type === 'money'
             ? `${info.thName} · ไม่ควรทิ้ง!`
-            : `${info.thName} → ${info.bin}`;
+            : `คาดว่าเป็น: ${info.thName} → ${info.bin}`;
     }
 
     // Buy-back price from the เทศบาลตำบลแม่จัน price board, plus the rough value of this one item
