@@ -53,8 +53,6 @@ Hardware limits also shape model choice. Community kiosks run inside ordinary we
 
 \begin{table*}[t]
 \centering
-\caption{Comparison of image-based waste classification studies and evaluation gaps.}
-\label{tab:studies}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllll}
 \toprule
@@ -70,7 +68,8 @@ Promboonruang et al. (2024) \cite{promboonruang2024} & Custom 4-class (2,295) & 
 \bottomrule
 \end{tabular}%
 }
-\vspace{4pt}
+\caption{Comparison of image-based waste classification studies and evaluation gaps.}
+\label{tab:studies}
 \begin{flushleft}\footnotesize Note: MNV2 = MobileNetV2; H-YC = Hierarchical YOLO-based classifier; INT8 = 8-bit integer quantization.\end{flushleft}
 \end{table*}
 
@@ -120,8 +119,6 @@ Third, real-time webcam jitter is controlled by a dual-level temporal hysteresis
 
 \begin{table*}[t]
 \centering
-\caption{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}
-\label{tab:se_arch}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lll}
 \toprule
@@ -135,6 +132,8 @@ Automated CI/CD quality gate & GitHub Actions test:rules \& test:smoke & Maintai
 \bottomrule
 \end{tabular}%
 }
+\caption{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}
+\label{tab:se_arch}
 \end{table*}
 
 \section{Results}
@@ -145,8 +144,6 @@ Cross-dataset tests revealed much sharper drops. While the deployed app scored 9
 
 \begin{table*}[t]
 \centering
-\caption{Five-class balanced accuracy (\%) [95\% CI] and bin-level accuracy across splits and unseen sites.}
-\label{tab:cross_domain}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllll}
 \toprule
@@ -159,7 +156,8 @@ Zero-Shot CLIP ViT-B/32 & -- & 61.0 [59.7--62.4] (Bin 78.6) & 72.8 [70.2--75.2] 
 \bottomrule
 \end{tabular}%
 }
-\vspace{4pt}
+\caption{Five-class balanced accuracy (\%) [95\% CI] and bin-level accuracy across splits and unseen sites.}
+\label{tab:cross_domain}
 \begin{flushleft}\footnotesize Note: *Deployed application scored 96.0\% on the original 849-image AlphaTrash test split; CI from 2,000 bootstrap resamples.\end{flushleft}
 \end{table*}
 
@@ -168,8 +166,6 @@ Training CLIP linear probes on small target-site batches gave fast gains (Table 
 
 \begin{table*}[t]
 \centering
-\caption{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) with on-site photos alone vs.\ source mixing.}
-\label{tab:few_shot}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllll}
 \toprule
@@ -181,7 +177,8 @@ CLIP (AlphaTrash + On-site 10x) & 66.7 $\pm$ 2.2 & 83.6 $\pm$ 1.3 & 68.2 $\pm$ 1
 \bottomrule
 \end{tabular}%
 }
-\vspace{4pt}
+\caption{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) with on-site photos alone vs.\ source mixing.}
+\label{tab:few_shot}
 \begin{flushleft}\footnotesize Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$).\end{flushleft}
 \end{table*}
 
@@ -206,8 +203,6 @@ To verify edge feasibility, we compared the 8-bit quantized CLIP ViT-B/32 visual
 
 \begin{table*}[t]
 \centering
-\caption{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and 4x CPU-throttled mobile emulation.}
-\label{tab:quant}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllll}
 \toprule
@@ -221,6 +216,8 @@ Waste3Bin-v2 (Chrome WASM) & 6.1 MB & 8.2 $\pm$ 0.1 (med 8.2) & 40.1 $\pm$ 2.2 (
 \bottomrule
 \end{tabular}%
 }
+\caption{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and 4x CPU-throttled mobile emulation.}
+\label{tab:quant}
 \end{table*}
 
 \section{Discussion}
