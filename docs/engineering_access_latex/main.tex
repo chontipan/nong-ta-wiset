@@ -1,0 +1,208 @@
+% Ready-to-compile IEEEtran draft structured for Engineering Access (Mahasarakham University).
+% When submitting on ThaiJO (https://ph02.tci-thaijo.org/index.php/mijet), copy this body into the official Engineering Access LaTeX template class if required.
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[normalem]{ulem}
+\usepackage{hyperref}
+
+\title{Cross-Dataset Evaluation and On-Site Image Requirements for Community Waste-Sorting Kiosks}
+
+\author{%
+  \uline{[Author First Name Last Name]}$^{1,*}$%
+  \thanks{$^{1}$[Department], [Faculty], University of Phayao, Phayao 56000, Thailand.}%
+  \thanks{$^{*}$Corresponding author: \texttt{[your.email@up.ac.th]}, Tel: \texttt{[+66-xx-xxx-xxxx]}.}%
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Community waste-sorting kiosks often run image classifiers trained on public benchmarks, even though cameras and backgrounds at real stations rarely match those training photos. This study measures how much object leakage and domain shift distort accuracy, and tests how many on-site photos are needed for local adaptation. We aligned three public waste datasets (AlphaTrash from Thailand with 5,691 images, TrashNet with 2,527 images, and RealWaste with 4,752 images) into five shared classes. We compared three edge models: a MobileNetV2 baseline, zero-shot CLIP ViT-B/32, and CLIP linear probes trained on 10 or 50 on-site images per category. Auditing AlphaTrash uncovered 439 copy-suffixed files and identical items split across training and test sets. Rebuilding object-disjoint folds produced 997 distinct objects. Balanced accuracy for MobileNetV2 fell from 94.0\% under random splits to 86.9\% under object-disjoint splits. On unseen datasets, the deployed application model dropped from 96.0\% to 35.5--38.6\%, while zero-shot CLIP reached 60.9--72.8\% (76.0--87.4\% bin accuracy). Fitting CLIP linear probes on 50 on-site photos per class raised accuracy to 82.4--86.5\% (93.2--93.8\% bin accuracy). Mixing AlphaTrash into local training lowered accuracy in every condition (McNemar exact test, p < .001). An 8-bit quantized CLIP encoder takes 89 MB and runs in 16 ms per image on CPU. Community kiosks should launch with zero-shot CLIP and then train linear classifiers only on small on-site photo batches.
+\end{abstract}
+
+\begin{IEEEkeywords}
+waste classification, domain shift, object leakage, vision-language model, community kiosk
+\end{IEEEkeywords}
+
+\section{Introduction}
+Municipal solid waste in Thailand grew from 26.95 million tonnes in 2023 to 27.20 million tonnes in 2024, roughly 74,500 tonnes per day \cite{pcd2025}. Out of the 2023 total, only 9.31 million tonnes were separated and recovered, while 7.47 million tonnes went to improper disposal sites \cite{pcd2024}. Cutting collection volume starts with sorting at the bin. Mae Chan Municipality in Chiang Rai, for instance, enforced strict source sorting and cut daily waste collection from 16 tonnes to 6 tonnes \cite{bangkokbiz2020}. Still, that kind of rule only holds up if residents can quickly tell which bin an item belongs in.
+
+To guide sorting without cloud delays or privacy concerns, we built Nong Ta Wiset, a browser-based kiosk prototype under the Waste Hom Boon project. Our first classifier used SSD-MobileNet \cite{liu2016} trained on Microsoft COCO \cite{lin2014}, which has no waste classes. On the 849-image AlphaTrash test set, it chose the right bin on only 7.1\% of images and produced any output on 13.5\%. Retraining on Thai waste photos from AlphaTrash \cite{tiyajamorn2019} pushed test accuracy to 96.0\%. High scores on one benchmark can still be misleading. Training and test photos share the same camera box, and slightly rotated views of the same item can appear in both splits. Moving that model to another site exposes dataset bias and domain shift \cite{torralba2011,recht2019,taori2020}.
+
+Before putting kiosks into the field, operators need answers to three empirical questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Object Leakage)}: How much does sharing identical items across training and test splits inflate AlphaTrash accuracy?
+  \item \textbf{RQ2 (Domain Shift)}: How far do AlphaTrash-trained models fall on unseen datasets, and does CLIP hold up better than MobileNetV2?
+  \item \textbf{RQ3 (On-Site Data \& Mixing)}: Are 10 or 50 on-site photos per class enough to adapt CLIP at a new site, and should AlphaTrash stay in the training mix?
+\end{itemize}
+
+\section{Related Work and Research Hypotheses}
+Public waste datasets differ sharply in cameras, backgrounds, and locations. Early work like TrashNet \cite{yang2016} photographed 2,527 items on clean white paper across six classes. Later collections added tougher scenes. TrashBox \cite{kumsetty2022} assembled 17,785 images covering e-waste and medical waste. RealWaste \cite{single2023} captured 4,752 sorting-facility photos across nine classes in varied Australian lighting, and WaRP \cite{yudin2024} gathered over 10,000 conveyor frames from industrial plants. In Thailand, AlphaTrash \cite{tiyajamorn2019} recorded 5,691 images inside a Raspberry Pi sorting box across five classes. Most of these papers report 89--96\% accuracy within a single dataset. None checked whether the same physical items crossed split boundaries or tested transfer to an outside site (Table 1).
+
+Detection-based pipelines are also widely used in waste-sorting research. Object detectors such as YOLOv5 work well on conveyor belts or floor piles where multiple overlapping objects require bounding-box localization; for example, Promboonruang et al. \cite{promboonruang2024} evaluated YOLOv5s, YOLOv5m, and YOLOv5x across 2,295 images in four waste categories and reported up to 0.41 mAP. However, detection-first setups carry two practical limits for community drop-off stations. They require bounding-box annotation across thousands of training images, and most studies assess them on a single site without testing cross-dataset shift. At a community kiosk where a resident holds one item at a time inside a center focus frame, single-item image classification avoids bounding-box labeling entirely. Pairing single-item framing with a pre-trained vision-language encoder enables day-one zero-shot sorting and direct evaluation across unseen sites and 8-bit quantized edge models.
+
+Hardware limits also shape model choice. Community kiosks run inside ordinary web browsers without GPUs. Lightweight CNNs like MobileNetV2 \cite{sandler2018} and MobileNetV3 \cite{howard2019} run fast on cheap devices and back tools like Teachable Machine \cite{carney2020}. Because they rely on ImageNet features, however, they latch onto studio colors and box edges. Vision-language models take a different route. CLIP \cite{radford2021} and SigLIP \cite{zhai2023} learn semantic object categories from hundreds of millions of image-text pairs. When adapted via linear probing or light prompting instead of updating all weights \cite{zhou2022}, CLIP resists overfitting small local datasets. Yet keeping mismatched public datasets during adaptation can still introduce label shift \cite{lipton2018} when sites define categories differently.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of image-based waste classification studies and evaluation gaps.}
+\label{tab:studies}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+\textbf{Study} & \textbf{Dataset (Images)} & \textbf{Backbone} & \textbf{Object-Disjoint Split} & \textbf{Cross-Dataset Eval} & \textbf{Few-Shot / Edge Ready} \\
+\midrule
+Yang \& Thung (2016) \cite{yang2016} & TrashNet (2,527) & SVM / CNN & No & No & No \\
+Tiyajamorn et al. (2019) \cite{tiyajamorn2019} & AlphaTrash TH (5,691) & CNN (RPi) & No & No & Single box \\
+Kumsetty et al. (2022) \cite{kumsetty2022} & TrashBox (17,785) & ResNet / VGG & No & No & Server / GPU \\
+Single et al. (2023) \cite{single2023} & RealWaste (4,752) & InceptionV3 / MNV2 & No & No & Offline lab \\
+Yudin et al. (2024) \cite{yudin2024} & WaRP (10,000+) & H-YC Segmentation & Conveyor frame & No & Plant GPU \\
+Promboonruang et al. (2024) \cite{promboonruang2024} & Custom 4-class (2,295) & YOLOv5s / m / x & No & No & Offline detection \\
+\textbf{This study (2026)} & \textbf{AlphaTrash + TrashNet + RealWaste} & \textbf{MobileNetV2 vs. CLIP ViT-B/32} & \textbf{Yes (GroupKFold, 997)} & \textbf{Yes (3 domains)} & \textbf{Yes (k=0,10,50 + INT8 ONNX)} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}
+\begin{flushleft}\footnotesize Note: MNV2 = MobileNetV2; H-YC = Hierarchical YOLO-based classifier; INT8 = 8-bit integer quantization.\end{flushleft}
+\end{table*}
+
+Based on these gaps, we tested four hypotheses (Figure~\ref{fig:framework}):
+\begin{itemize}
+  \item \textbf{H1}: Object-disjoint splitting yields lower accuracy than random splitting on AlphaTrash.
+  \item \textbf{H2}: Classifiers trained on AlphaTrash drop sharply when tested on unseen TrashNet and RealWaste photos.
+  \item \textbf{H3}: CLIP outperforms MobileNetV2 across domain shifts in both zero-shot and few-shot tests.
+  \item \textbf{H4}: Training jointly on AlphaTrash and on-site photos outperforms training on small on-site batches alone.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_framework_en.jpg}
+\caption{Conceptual research framework linking experimental factors, hypotheses H1--H4, and two-stage kiosk rollout.}
+\label{fig:framework}
+\end{figure*}
+
+\section{Materials and Methods}
+\subsection{Datasets and Shared Five-Class Mapping}
+We aligned three public benchmarks totaling 12,970 waste images: AlphaTrash (5,691 images), TrashNet (2,527 images), and RealWaste (4,752 images). Labels across all three sets were mapped to five shared classes: plastic, metal, paper (including cardboard), organic (food scraps and plants), and general waste (TrashNet trash plus RealWaste textiles and miscellaneous items). Because AlphaTrash has no glass category, we left glass out of five-class balanced accuracy for parity. Glass still counted toward bin-level routing, where plastic, metal, paper, and glass go to the recycling bin, while organic and general items go to the general bin.
+
+\subsection{Duplicate Detection and Object-Disjoint Partitioning}
+Checking the AlphaTrash folders turned up 439 files ending in '- Copy'. Even among non-duplicate filenames, 95.8\% of the original test images had a cosine similarity of at least 0.90 in CLIP space to an image in the training set. To stop object leakage, we grouped sequential shots whose CLIP embeddings had cosine similarity $\ge$ 0.85 into single objects, and kept every duplicate copy in its original object group. We picked 0.85 as a conservative cutoff to catch multi-angle shots of the same piece, then checked sensitivity at a stricter 0.90 cutoff. The 0.85 pass yielded 997 distinct objects (median two photos per object). We compared 5-fold GroupKFold against standard 5-fold StratifiedKFold.
+
+\subsection{Compared Models, Rationale, and Hyperparameters}
+We kept our comparison focused on models that can run locally inside low-cost kiosk browsers without a GPU. Three core setups appear side by side in Table 2 and Figure 2a:
+
+1) MobileNetV2 + Logistic Regression (and deployed Teachable Machine reference): MobileNetV2 (\textasciitilde{}3.5M parameters, 1,280-dim global-average-pooled features, L2 regularization C = 100) acts as the ImageNet CNN baseline because it uses the same backbone as Teachable Machine. We also tested the existing 6-class Teachable Machine app model (five waste classes plus 'no waste') on both unseen datasets.
+
+2) CLIP ViT-B/32 + Logistic Regression (Few-Shot Linear Probe): We froze the CLIP ViT-B/32 visual encoder (512-dim L2-normalized embeddings) and trained a single logistic regression head (C = 10). We chose ViT-B/32 over ViT-L/14 because quantizing it to 8-bit ONNX shrinks the encoder to 89 MB for browser use. Fitting only a linear probe also avoids overfitting 10--50 sample batches and retrains on site in seconds. [Author note: please confirm whether C = 100 and C = 10 were fixed before cross-dataset testing without target tuning, or chosen via inner cross-validation.]
+
+3) Zero-Shot CLIP ViT-B/32: For six classes (the five shared classes plus glass for bin routing), we encoded 2--5 English descriptors per class across three prompt templates, L2-normalized and averaged the text vectors, and classified images by cosine similarity without local training data. For reproducibility, the prompt templates and class descriptors used are listed below:
+\begin{itemize}
+  \item Prompt templates (3): (1) [insert template 1, e.g., "a photo of \{\}"] (2) [template 2] (3) [template 3]
+  \item Plastic / Organic: ["a plastic bottle", ...] / ["food scraps", ...] (2--5 descriptors per class from script)
+  \item Metal / Paper / General / Glass: [insert exact 2--5 English descriptors per class from experiment script]
+\end{itemize}
+
+\subsection{Cross-Dataset Protocol, Statistical Testing, and Ethics}
+TrashNet and RealWaste acted as unseen target stations under four regimes: (1) training on all AlphaTrash photos, (2) zero-shot CLIP, (3) on-site photos only with k = 10 or 50 samples per class, and (4) AlphaTrash combined with k on-site photos weighted 10x higher so the 5,691 AlphaTrash images would not swamp 50--250 local images when testing H4. Regimes (3) and (4) ran across five random seeds. We measured five-class balanced accuracy alongside bin-level accuracy, calculated 95\% confidence intervals from 2,000 bootstrap resamples, and compared paired predictions with McNemar's exact test \cite{mcnemar1947}. Feature extraction ran on Node.js via TensorFlow.js and transformers.js (ONNX), with statistical tests in scikit-learn and SciPy. Ethics approval was unnecessary because all datasets contain only waste objects and no human subjects or personal data. [Author note: If generative AI tools were used for language polishing or code/editing assistance, declare their exact role here per Engineering Access policy; otherwise delete this sentence.]
+
+\section{Results}
+\subsection{Object Leakage and Cross-Dataset Degradation (H1--H3)}
+Switching from random splits to object-disjoint 5-fold splits (997 objects) lowered AlphaTrash accuracy for both models (Table 2, Figure 2a). MobileNetV2 + LR fell 7.1 percentage points (from 94.0\% to 86.9\%), while CLIP + LR fell 4.1 points (from 94.9\% to 90.8\%). CLIP stayed ahead by a wide margin (480 vs. 257 uniquely correct images, McNemar p < .001). Testing sensitivity at the stricter 0.90 similarity cutoff (2,043 clusters) yielded smaller drops (MobileNetV2 91.7\%, CLIP 93.2\%). The 0.85 cutoff therefore gives a conservative measure of leakage, supporting H1.
+
+Cross-dataset tests revealed much sharper drops. While the deployed app scored 96.0\% on the original AlphaTrash test split, it fell to 38.6\% on TrashNet and 35.5\% on RealWaste (Table 2). In many cases it did not merely confuse one material with another. It predicted 'no waste' on 14.6\% of TrashNet images and 18.4\% of RealWaste images, for example labeling 479 of 997 paper items in TrashNet as general waste and rejecting 440 of 847 organic items in RealWaste as empty background. Zero-shot CLIP needed no local photos yet scored 72.8\% on TrashNet (87.4\% bin accuracy) and 60.9\% on RealWaste (76.0\% bin accuracy). It beat every AlphaTrash-trained model on both unseen sites (p < .001), which supports H2 and H3.
+
+\begin{table*}[t]
+\centering
+\caption{Five-class balanced accuracy (\%) [95\% CI] and bin-level accuracy across splits and unseen sites.}
+\label{tab:cross_domain}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+\textbf{Model} & \textbf{AlphaTrash Random} & \textbf{AlphaTrash Object-Disjoint (Bin)} & \textbf{TrashNet Unseen (Bin)} & \textbf{RealWaste Unseen (Bin)} \\
+\midrule
+Deployed App (AlphaTrash) & --* & --* & 38.6 [36.0--41.2] (Bin 43.2) & 35.5 [34.1--36.8] (Bin 44.5) \\
+MobileNetV2 + LR (AlphaTrash) & 94.0 & 86.9 [86.0--87.8] (Bin 90.1) & 43.3 [40.8--45.8] (Bin 50.7) & 38.4 [37.0--39.7] (Bin 51.4) \\
+CLIP + LR (AlphaTrash) & 94.9 & 90.8 [90.0--91.5] (Bin 93.1) & 51.9 [49.1--54.4] (Bin 61.3) & 50.8 [49.6--52.1] (Bin 60.0) \\
+Zero-Shot CLIP ViT-B/32 & -- & 61.0 [59.7--62.4] (Bin 78.6) & 72.8 [70.2--75.2] (Bin 87.4) & 60.9 [59.6--62.2] (Bin 76.0) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}
+\begin{flushleft}\footnotesize Note: *Deployed application scored 96.0\% on the original 849-image AlphaTrash test split; CI from 2,000 bootstrap resamples.\end{flushleft}
+\end{table*}
+
+\subsection{Few-Shot On-Site Adaptation and Source-Data Mixing (H3--H4)}
+Training CLIP linear probes on small target-site batches gave fast gains (Table 3, Figure 2b). Just 10 on-site photos per class beat zero-shot CLIP on both benchmarks. Raising that to 50 photos per class pushed balanced accuracy to 86.5 $\pm$ 0.7\% on TrashNet (93.8\% bin accuracy) and 82.4 $\pm$ 1.0\% on RealWaste (93.2\% bin accuracy), ahead of MobileNetV2 in every case (p < .001). Mixing AlphaTrash into target training hurt accuracy across every test. Scores dropped by 2.7 to 10.0 points even with 10x local weighting (TrashNet k=10: p = 1.9e-21, k=50: p = 1.8e-5; RealWaste k=10: p = 8.0e-8, k=50: p = 8.8e-17). Hypothesis H4 was rejected.
+
+\begin{table*}[t]
+\centering
+\caption{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) with on-site photos alone vs.\ source mixing.}
+\label{tab:few_shot}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+\textbf{Training Strategy} & \textbf{TrashNet $k=10$} & \textbf{TrashNet $k=50$} & \textbf{RealWaste $k=10$} & \textbf{RealWaste $k=50$} \\
+\midrule
+\textbf{MobileNetV2 (On-site photos only)} & \textbf{64.8 $\pm$ 3.9} & \textbf{75.9 $\pm$ 1.6} & \textbf{61.6 $\pm$ 2.7} & \textbf{73.5 $\pm$ 1.5} \\
+CLIP (AlphaTrash + On-site 10x) & 66.7 $\pm$ 2.2 & 83.6 $\pm$ 1.3 & 68.2 $\pm$ 1.5 & 79.7 $\pm$ 0.5 \\
+\textbf{CLIP (On-site photos only)} & \textbf{76.7 $\pm$ 0.9} & \textbf{86.5 $\pm$ 0.7 (Bin 93.8)} & \textbf{72.1 $\pm$ 1.4} & \textbf{82.4 $\pm$ 1.0 (Bin 93.2)} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}
+\begin{flushleft}\footnotesize Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$).\end{flushleft}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig2_results_en.jpg}
+\caption{(a) Object leakage and cross-dataset drop, and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class.}
+\label{fig:results}
+\end{figure*}
+
+\subsection{Quantized Edge Footprint}
+To test whether CLIP fits inside browser kiosks, we compared the 8-bit quantized CLIP ViT-B/32 visual encoder against FP32 (Table 4). Quantization cut weight size nearly fourfold from 352 MB to 89 MB. The quantized model ran in 16 ms per image on CPU in Node.js and kept 0.96 cosine similarity to FP32 embeddings. On the original 849-image AlphaTrash test split (a different split from the 5-fold GroupKFold scores in Table 2), accuracy dipped from 64.1\% to 61.7\% for zero-shot inference and from 96.2\% to 93.4\% for linear probing.
+
+\begin{table*}[t]
+\centering
+\caption{Quantization tradeoff of CLIP ViT-B/32 visual encoder on the 849-image original AlphaTrash test split.}
+\label{tab:quant}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+\textbf{Precision} & \textbf{File Size} & \textbf{CPU Latency (Node.js)} & \textbf{Embedding Cosine vs.\ FP32} & \textbf{Zero-Shot Acc.} & \textbf{Linear Probe Acc.} \\
+\midrule
+FP32 (Full) & 352 MB & -- & 1.00 (Reference) & 64.1\% & 96.2\% \\
+\textbf{INT8 (ONNX 8-bit)} & \textbf{89 MB} & \textbf{16 ms / image} & \textbf{0.96} & \textbf{61.7\%} & \textbf{93.4\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Discussion}
+These numbers point to two stacked sources of accuracy inflation. First, multi-angle shots of the same item across splits lifted MobileNetV2 accuracy by 7.1 points on AlphaTrash (supporting H1). Second, overfitting to studio lighting and box backgrounds caused the deployed classifier to treat real items on unseen sites as empty background 14.6--18.4\% of the time, pulling accuracy down from 96.0\% to 35.5--38.6\% (supporting H2). CLIP resisted that drop (supporting H3) because it grounds predictions in visual concepts learned from 400 million web image-text pairs instead of local box colors.
+
+Rejecting H4 gives a clear rule for field deployments: a small batch of clean photos from the target site beats keeping large mismatched source datasets in training. Label shift \cite{lipton2018} explains why mixing AlphaTrash hurt both TrashNet and RealWaste. AlphaTrash labels mostly foil snack packs and foam as general waste, while RealWaste puts textiles and miscellaneous junk in that bin. Even after down-weighting, thousands of source photos tugged the decision boundary away from target-site classes.
+
+In practice, we built these findings into a two-stage rollout in our browser kiosk prototype (\url{https://nongtawiset.web.app/?model=clip}). Opening the kiosk link starts 8-bit CLIP zero-shot sorting right away, giving 76.0--87.4\% bin accuracy on day one with zero local training data. Smartphone visitors start on a lighter offline model (extended with hazardous detection and local battery-code OCR) to save mobile data, and can switch to CLIP in settings. Once a station collects 50 verified photos per category (\textasciitilde{}250 images total), fitting a linear head on local images alone raises bin accuracy to 93.2--93.8\%.
+
+Five limits point to follow-up work. First, our cross-dataset tests used public repositories rather than live photos from Mae Chan kiosks. Second, object grouping used sequential CLIP similarity ($\ge$ 0.85) rather than full manual tagging. Third, the three shared benchmarks lack hazardous waste, so cross-domain tests stayed on five shared classes while hazardous detection was built separately into the live app. Fourth, our design assumes a resident holds one object inside a center focus frame; extending the system to drop trays or conveyors with multiple overlapping items is a natural follow-up that can pair object detectors such as YOLO \cite{promboonruang2024} with this cross-dataset protocol. Fifth, our 16 ms/image timing comes from Node.js CPU; browser WebAssembly profiling and field photos at Mae Chan, along with testing newer SigLIP backbones \cite{zhai2023} and prompt tuning \cite{zhou2022}, come next.
+
+\section{Conclusion}
+Single-dataset random splits make waste classifiers look far more reliable than they are in the field, masking both object leakage and domain overfitting. Tests across AlphaTrash, TrashNet, and RealWaste show that 8-bit zero-shot CLIP handles day-one bin sorting (76.0--87.4\% bin accuracy), while fitting a linear probe on 50 clean on-site photos per class reaches 93.2--93.8\% bin accuracy without keeping mismatched public data in training.
+
+\section*{Acknowledgements}
+We thank the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets. This work was supported by the Social Innovation Driving Unit (SID), Upper Northern Region 2, Institute for Innovation and Technology Transfer, University of Phayao, and the National Innovation Agency (Public Organization), in collaboration with Mae Chan Municipality, Chiang Rai.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
