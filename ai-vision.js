@@ -258,6 +258,9 @@ window.ClipZeroShotModel = class ClipZeroShotModel {
         const std = this.meta.std || [0.26862954, 0.26130258, 0.27577711];
         const input = extractImageTensor(this.context, source, size, mean, std, cropCenter);
 
+        const inputName = this.session.inputNames?.[0] || 'pixel_values';
+        const outputName = this.session.outputNames?.[0] || 'image_embeds';
+
         const t0 = performance.now();
         const outputs = await this.session.run({ [inputName]: input });
         this.lastLatencyMs = Math.round(performance.now() - t0);

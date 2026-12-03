@@ -1104,7 +1104,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return { batteryWarning: true };
         }
 
-        // Run our trained 3-bin ONNX model (Yellow/Blue/Red, 91.4% Thai+Global val acc, 97.8% hazardous F1) alongside RecycleNet
+        // Primary 3-bin engine: Waste3Bin-v2 (6.09 MB, 90.65% held-out avg across 3 datasets)
+        // Keeps RecycleNet-Small as battery/coin/foam safety guard, fine recyclable sub-labeler, and fallback.
         let w3 = null;
         if (waste3BinModel && waste3BinModel.ready) {
             try {
@@ -1112,11 +1113,25 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) { /* fallback to RecycleNet alone */ }
         }
         recordInferenceMs(performance.now() - tStart);
-        // Direct hazardous detection (batteries/e-waste) from our 3-bin model
-        if (w3 && w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.75) && w3.margin >= 0.25) {
-            return { key: 'hazardous', score: w3.score, info: CORRECTION_INFO.hazardous };
+
+        if (w3) {
+            // Direct hazardous detection (batteries/e-waste) from Waste3Bin-v2
+            if (w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
+                return { key: 'hazardous', score: w3.score, info: CORRECTION_INFO.hazardous };
+            }
+            if (w3.score >= currentConfidenceThreshold && w3.margin >= minimumMargin) {
+                if (checkBattery && w3.bin === 'recyclable' && result.foamScore >= 0.90) {
+                    return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
+                }
+                const info = (w3.bin === 'recyclable' && MATERIAL_INFO[result.label]?.type === 'recyclable')
+                    ? MATERIAL_INFO[result.label]
+                    : (CORRECTION_INFO[w3.bin] || CORRECTION_INFO.general);
+                return { key: w3.bin, score: w3.score, info };
+            }
+            return null;
         }
 
+        // Fallback when Waste3BinModel is unavailable or stubbed to null in tests
         const info = MATERIAL_INFO[result.label];
         let { score, margin } = result;
         if (info.type === 'recyclable' && result.recyclablePairScore !== undefined) {
@@ -1127,13 +1142,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (checkBattery && info.type === 'recyclable' && result.foamScore >= 0.90) {
                 return { key: 'general', score: result.foamScore, info: CORRECTION_INFO.general };
             }
-            // Boost confidence when both models agree on the same bin
-            const finalScore = (w3 && w3.bin === info.type) ? Math.max(score, w3.score) : score;
-            return { key: info.type, score: finalScore, info };
-        }
-        // If RecycleNet was uncertain, fall back to our 3-bin model when it is confident
-        if (w3 && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
-            return { key: w3.bin, score: w3.score, info: CORRECTION_INFO[w3.bin] || CORRECTION_INFO.general };
+            return { key: info.type, score, info };
         }
         return null;
     }
@@ -2784,7 +2793,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (clipModel && clipModel.ready) {
             aiStatusTextEl.innerText = 'AI พร้อม · CLIP 8-bit ONNX (ตู้ชุมชน)';
         } else if (waste3BinModel && waste3BinModel.ready) {
-            aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet + 3-Bin (ไทย+สากล 91.4%)';
+            aiStatusTextEl.innerText = 'AI พร้อม · Waste3Bin v2 (ไทย+สากล · หลัก)';
         } else if (model) {
             aiStatusTextEl.innerText = 'AI พร้อม · RecycleNet Small';
         }
