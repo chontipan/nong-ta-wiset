@@ -3411,7 +3411,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let errCount = 0;
         try {
             const log = JSON.parse(localStorage.getItem('ecoscan_health_log') || '[]');
-            const dayPrefix = todayKey();
+            const dayPrefix = dayId();
             errCount = log.filter(item => String(item.t || '').startsWith(dayPrefix)).length;
         } catch (e) { /* ignore */ }
         const uptimeMin = Math.max(1, Math.round((Date.now() - appStartedAt) / 60000));

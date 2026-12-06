@@ -360,6 +360,7 @@ def render_docx_text(raw: str, blind: bool = False) -> str:
         s = s.replace("Waste Hom Boon project", "[Anonymized Community Waste Project]")
         s = s.replace("live photos from Mae Chan kiosks", "live photos from partner municipal kiosks")
         s = s.replace("live Mae Chan field photos", "live partner-kiosk field photos")
+        s = s.replace("live Mae Chan field captures", "live partner-kiosk field captures")
     return s
 
 
@@ -657,7 +658,7 @@ METHODS_3_5_PARAS = [
         "without altering UI logic. Second, packaging the kiosk as an offline-first Progressive Web App (PWA) with versioned Service "
         "Worker caching (sw.js, preserving cached CLIP weights across updates) sustains sorting when rural internet drops. "
         "A standby Start/Stop gate (#startSystemOverlay and #stopSystemBtn) prevents idle camera drain, while real-time inference runs "
-        "entirely on-device; only an opt-in dataset toggle captures 224×224 center-cropped waste snapshots (without PII or video streams) "
+        "entirely on-device; a toggleable dataset switch (enabled by default, opt-out) captures 224×224 center-cropped waste snapshots (without PII or video streams) "
         "to Firestore (dataset_samples) for offline Stage 2 linear-probe retraining."
     ),
     (
@@ -675,7 +676,7 @@ METHODS_3_5_PARAS = [
 
 TABLE_SE_ROWS = [
     ["Pluggable inference adapter", "Strategy interface (?model=clip, 72% crop)", "Modularity & runtime swap"],
-    ["Standby PWA & opt-in capture", "Offline ONNX/SW + Start/Stop + 224×224 crop export", "Availability, privacy & local data"],
+    ["Standby PWA & toggleable capture", "Offline ONNX/SW + Start/Stop + 224×224 crop export", "Availability, privacy & local data"],
     ["Empty gate & voting FSM", "9.5% ROI gate, 4/8 votes (1,800 ms), 3–2–1 timer", "Usability & jitter suppression"],
     ["Hazardous safety-net & OCR", "CLIP/battery OCR + score >= 0.88, margin >= 0.45", "Fault tolerance & bin safety"],
     ["Automated CI/CD quality gate", "GitHub Actions test:rules & test:smoke", "Maintainability & regression safety"],
@@ -719,8 +720,7 @@ RESULTS_4_2 = [
     (
         "Unlike the FP32 cross-seed benchmark in @ref{tab:few_shot}, two targeted ablations using quantized INT8 CLIP embeddings on TrashNet "
         "(four shared non-glass classes, $n = 2,026$, seeds 0–4) confirmed that these findings hold without target hyperparameter tuning or "
-        "empty-class artifacts. First, replacing the 5-class cached AlphaTrash subset ($n = 800$) with a class-set-matched 4-class subset "
-        "subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
+        "empty-class artifacts. First, replacing the 5-class cached AlphaTrash subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
         "(74.3 ± 2.5% vs. 74.2 ± 2.4%), still 4.5 points below on-site-only training (78.8 ± 2.5%; per-seed exact McNemar median "
         "$p = 1.64\\mathrm{e}{-5}$, range $4.10\\mathrm{e}{-18}$ to 0.170), while matching at $k = 50$ when only 640 source images remain "
         "(85.7 ± 0.9% vs. 85.9 ± 0.9%). Second, sweeping regularization $C \\in \\{0.1, 1, 10, 100\\}$ yielded flat sensitivity around "
@@ -808,7 +808,7 @@ DISCUSSION_PARAS = [
         "In practice, we built these findings into a two-stage rollout in our browser kiosk prototype "
         "(https://nongtawiset.web.app/?model=clip). Residents tap the standby Start button to launch 8-bit CLIP zero-shot sorting "
         "without pre-collected local images, giving 76.0–87.4% bin accuracy on day one, while smartphone visitors start on a lighter "
-        "offline model and can switch to CLIP in settings. When operators enable opt-in dataset capture, each station gathers "
+        "offline model and can switch to CLIP in settings. While the toggleable dataset capture switch (enabled by default, opt-out) stays active, each station gathers "
         "224×224 cropped snapshots toward the 50 verified photos per category (~250 images total) needed for offline Stage 2 "
         "linear-probe retraining (raising bin accuracy to 93.2–93.8%)."
     ),
@@ -838,7 +838,7 @@ CONCLUSION_PARA = (
     "day-one bin sorting (76.0–87.4% bin accuracy), while fitting a local linear probe on 50 clean on-site photos per class "
     "reaches 93.2–93.8% bin accuracy without keeping mismatched public data in training. On the systems side, pairing 89.1 MB "
     "INT8 CLIP (137.1 ms desktop WebAssembly) with lightweight MobileNetV3 fallbacks (0.00% gated false-hazardous rate on TrashNet), "
-    "opt-in crop capture, and CI/CD security-rule gates makes zero-server community kiosks practical. Researchers and municipal "
+    "toggleable crop capture (enabled by default, opt-out), and CI/CD security-rule gates makes zero-server community kiosks practical. Researchers and municipal "
     "operators should mandate object-disjoint cross-site checks alongside staged local adaptation, advancing next to live "
     "partner-kiosk field photo validation and multi-threaded mobile tablet benchmarking."
 )

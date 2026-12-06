@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
-const require = createRequire('c:/Users/Chontipan-PC/Documents/Waste/package.json');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(path.join(ROOT, 'package.json'));
 const { chromium } = require('playwright');
 
-const ROOT = 'c:/Users/Chontipan-PC/Documents/Waste';
-const CLIP_ONNX = 'C:/Users/Chontipan-PC/.gemini/antigravity/brain/8daece2b-eb2a-4c7f-8706-ecfebdb23f9c/scratch/clip_cache/vision_model_quantized.onnx';
+const CLIP_ONNX = process.env.CLIP_ONNX_PATH || '';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
