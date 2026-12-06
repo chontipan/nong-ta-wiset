@@ -2,7 +2,7 @@
    Keeps the app, AI libraries and AI models on the device so a kiosk keeps
    working when the internet drops. Bump CACHE_VERSION when the cache rules change. */
 
-const CACHE_VERSION = 'v54';
+const CACHE_VERSION = 'v55';
 const APP_CACHE = `app-${CACHE_VERSION}`;
 const LIB_CACHE = `libs-${CACHE_VERSION}`;
 
@@ -61,7 +61,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then(keys => Promise.all(keys
-                .filter(k => k !== APP_CACHE && k !== LIB_CACHE)
+                .filter(k => k !== APP_CACHE && k !== LIB_CACHE && k !== 'ecoscan-clip-v1')
                 .map(k => caches.delete(k))))
             .then(() => self.clients.claim())
     );

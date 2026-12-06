@@ -115,6 +115,28 @@ test('dataset_samples: non-JPEG, oversized, bad label, unknown field, update and
     await assertFails(deleteDoc(ref));
 });
 
+// --- feedback ---
+const feedbackEntry = (extra = {}) => ({
+    correct: true,
+    predictedType: 'recyclable',
+    actualType: 'recyclable',
+    item: 'ขวด PET',
+    day: '2026-04-05',
+    kiosk: 'main',
+    timestamp: serverTimestamp(),
+    ...extra,
+});
+
+test('feedback: zero-padded day is accepted while unpadded day and edits are refused', async () => {
+    await assertSucceeds(addDoc(collection(db, 'feedback'), feedbackEntry()));
+    await assertFails(addDoc(collection(db, 'feedback'), feedbackEntry({ day: '2026-4-5' })));
+    await assertFails(addDoc(collection(db, 'feedback'), feedbackEntry({ predictedType: 'bomb' })));
+    const ref = doc(db, 'feedback', 'f1');
+    await assertSucceeds(setDoc(ref, feedbackEntry()));
+    await assertFails(updateDoc(ref, { correct: false }));
+    await assertFails(deleteDoc(ref));
+});
+
 test('everything else is closed', async () => {
     await assertFails(setDoc(doc(db, 'secrets', 'x'), { a: 1 }));
     await assertFails(getDoc(doc(db, 'secrets', 'x')));

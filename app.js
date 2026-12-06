@@ -2385,7 +2385,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 predictedType: String(predictedType),
                 actualType: String(actualType),
                 item: String(itemName || '').slice(0, 200),
-                day: todayKey(),
+                day: dayId(),
                 kiosk: KIOSK_ID,
                 timestamp: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(err => console.warn('Feedback cloud sync warning:', err));
@@ -2791,7 +2791,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cachedMonthlyDocs.length === 0 && ym === currentYearMonth() && stats.total > 0) {
             cachedMonthlyDocs.push({
                 id: todayKey(),
-                day: todayKey(),
+                day: dayId(),
                 kiosk: '__all__',
                 total: stats.total || 0,
                 plastic_bottle: stats.plastic_bottle || 0,
