@@ -474,16 +474,17 @@ def render_latex_text(raw: str) -> str:
 TITLE = "Cross-Dataset Evaluation and Few-Shot CLIP Adaptation for Browser-Based Community Waste-Sorting Kiosks"
 
 ABSTRACT = (
-    "Community waste-sorting kiosks often run classifiers trained on public benchmarks whose cameras and backgrounds differ "
-    "from real stations. We quantified object leakage and domain shift across AlphaTrash (5,691 images), TrashNet (2,527 "
-    "images; 4 shared non-glass classes, 2,026 images), and RealWaste (4,752 images; 5 classes), comparing frozen MobileNetV2, "
-    "zero-shot CLIP ViT-B/32, and CLIP linear probes fit on $k = 10$ or $50$ on-site images per class. Auditing AlphaTrash "
-    "identified 439 copy-suffixed files and cross-split items. Object-disjoint GroupKFold ($n = 997$ objects, cosine $\\ge 0.85$) "
-    "cut MobileNetV2 balanced accuracy from 94.0% to 86.9%. On unseen datasets, the deployed application fell from 96.0% to "
-    "35.5–38.6%, while zero-shot CLIP scored 60.9–72.8% (76.0–87.4% bin accuracy). Offline CLIP linear probes on 50 on-site "
-    "photos per class reached 82.4–86.5% (93.2–93.8% bin accuracy), whereas mixing AlphaTrash lowered accuracy across all "
-    "conditions (McNemar $p < .001$). An 8-bit CLIP encoder (89.1 MB) runs in 137.1 ms in browser WebAssembly inside a standby "
-    "PWA with CI/CD checks. Stations should deploy day-one zero-shot CLIP and collect 50 local photos per bin rather than mixing mismatched public sets."
+    "Community waste-sorting kiosks often use classifiers trained on public datasets whose cameras and backgrounds differ "
+    "from actual stations. In this study, we evaluated object leakage and cross-dataset domain shift across AlphaTrash "
+    "(5,691 images), TrashNet (2,527 images; 4 shared non-glass classes, 2,026 images), and RealWaste (4,752 images; 5 classes). "
+    "We compared frozen MobileNetV2, zero-shot CLIP ViT-B/32, and CLIP linear probes trained on $k = 10$ or $50$ on-site "
+    "images per class. Checking AlphaTrash revealed 439 copy-suffixed files and near-duplicate items across splits. Using "
+    "object-disjoint GroupKFold ($n = 997$ objects, cosine $\\ge 0.85$) lowered MobileNetV2 balanced accuracy from 94.0% to "
+    "86.9%. On unseen datasets, the deployed application dropped from 96.0% to 35.5–38.6%, while zero-shot CLIP reached "
+    "60.9–72.8% (76.0–87.4% bin accuracy). Offline CLIP linear probes trained on 50 on-site images per class achieved "
+    "82.4–86.5% (93.2–93.8% bin accuracy), whereas mixing AlphaTrash reduced accuracy in all settings (McNemar $p < .001$). "
+    "An 8-bit CLIP encoder (89.1 MB) runs in 137.1 ms in browser WebAssembly inside a standby PWA with CI/CD checks. "
+    "Kiosks should start with zero-shot CLIP and collect 50 local images per class rather than mixing mismatched public datasets."
 )
 
 KEYWORDS = ["waste classification", "domain shift", "object leakage", "vision-language model", "software engineering for AI"]
@@ -502,12 +503,12 @@ INTRO_PARAS = [
         "prototype under the Waste Hom Boon project. Our first classifier used SSD-MobileNet @cite{liu2016} trained on "
         "Microsoft COCO @cite{lin2014}, which has no waste classes. On the 849-image AlphaTrash test set, it chose the "
         "right bin on only 7.1% of images and produced any output on 13.5%. Retraining on Thai waste photos from "
-        "AlphaTrash @cite{tiyajamorn2019} pushed test accuracy to 96.0%. High scores on one benchmark can still be "
+        "AlphaTrash @cite{tiyajamorn2019} pushed test accuracy to 96.0%. However, high accuracy on one dataset can be "
         "misleading. Training and test photos share the same camera box, and slightly rotated views of the same item can "
         "appear in both splits. Moving that model to another site exposes dataset bias and domain shift "
-        "@cite{torralba2011,recht2019,taori2020}. To resolve this leakage-versus-transfer dilemma in GPU-free community stations, "
-        "we propose a two-stage browser architecture pairing day-one 8-bit zero-shot CLIP sorting with offline linear-probe "
-        "adaptation from small on-site image batches, alongside WebAssembly latency and safety-net false-alarm profiling."
+        "@cite{torralba2011,recht2019,taori2020}. To address both leakage and domain shift in low-cost browser kiosks without GPUs, "
+        "we evaluate a two-stage workflow that uses 8-bit zero-shot CLIP on day one and adapts offline with a linear probe on "
+        "small local image batches, while measuring WebAssembly latency and hazardous safety-net false alarms."
     ),
 ]
 
@@ -519,13 +520,13 @@ INTRO_RQS = [
 
 RELATED_PARAS = [
     (
-        "Public waste datasets differ sharply in cameras, backgrounds, and locations. Early work like TrashNet "
+        "Public waste datasets vary widely in cameras, backgrounds, and locations. Early work like TrashNet "
         "@cite{yang2016} photographed 2,527 items on clean white paper across six classes. Later collections added "
-        "tougher scenes. TrashBox @cite{kumsetty2022} assembled 17,785 images covering e-waste and medical waste. "
+        "more varied scenes. TrashBox @cite{kumsetty2022} assembled 17,785 images covering e-waste and medical waste. "
         "RealWaste @cite{single2023} captured 4,752 sorting-facility photos across nine classes in varied Australian "
         "lighting, and WaRP @cite{yudin2024} gathered over 10,000 conveyor frames from industrial plants. In Thailand, "
         "AlphaTrash @cite{tiyajamorn2019} recorded 5,691 images inside a Raspberry Pi sorting box across five classes. "
-        "Most of these papers report 89–96% accuracy within a single dataset. None checked whether the same physical items "
+        "Most of these papers report 89–96% accuracy within a single dataset, but none checked whether the same physical items "
         "crossed split boundaries or tested transfer to an outside site (@ref{tab:studies})."
     ),
     (
@@ -541,14 +542,14 @@ RELATED_PARAS = [
         "8-bit quantized edge models."
     ),
     (
-        "Hardware limits also shape model choice. Community kiosks run inside ordinary web browsers without GPUs. "
-        "Lightweight CNNs like MobileNetV2 @cite{sandler2018} and MobileNetV3 @cite{howard2019} run fast on cheap "
-        "devices and back tools like Teachable Machine @cite{carney2020}. Because they rely on ImageNet features, "
-        "however, they latch onto studio colors and box edges. Vision-language models take a different route. CLIP "
-        "@cite{radford2021} and SigLIP @cite{zhai2023} learn semantic object categories from hundreds of millions "
-        "of image-text pairs. When adapted via linear probing or light prompting instead of updating all weights "
-        "@cite{zhou2022}, CLIP resists overfitting small local datasets. Yet keeping mismatched public datasets during "
-        "adaptation can still introduce label shift @cite{lipton2018} when sites define categories differently."
+        "Hardware limits also affect model choice because community kiosks run in standard web browsers without GPUs. "
+        "Lightweight CNNs such as MobileNetV2 @cite{sandler2018} and MobileNetV3 @cite{howard2019} run quickly on low-cost "
+        "devices and power tools like Teachable Machine @cite{carney2020}. Because they rely on ImageNet features, however, "
+        "they tend to overfit studio colors and box edges. Vision-language models such as CLIP @cite{radford2021} and "
+        "SigLIP @cite{zhai2023} learn object semantics from hundreds of millions of image-text pairs. When adapted with linear "
+        "probing or light prompting instead of full fine-tuning @cite{zhou2022}, CLIP is less prone to overfitting small local "
+        "batches. Even so, keeping mismatched public datasets during adaptation can introduce label shift @cite{lipton2018} "
+        "when sites define waste categories differently."
     ),
 ]
 
@@ -570,11 +571,11 @@ HYPOTHESES = [
 ]
 
 RESEARCH_GAPS = (
-    "Across @ref{tab:studies}, three concrete research gaps emerge: (Gap 1) published waste benchmarks omit object-level "
-    "leakage audits across splits (RQ1/H1); (Gap 2) cross-dataset transfer of browser-sized backbones remains unmeasured "
-    "outside single studio boxes (RQ2/H2–H3); and (Gap 3) whether source-data mixing helps or harms small-batch target "
-    "adaptation, alongside WebAssembly runtime latency and hazardous safety-net false alarms, remains untested (RQ3/H4). "
-    "Based on these gaps, we tested four hypotheses (@ref{fig:framework}):"
+    "As summarized in @ref{tab:studies}, three main gaps remain in prior studies. First, published waste benchmarks do not "
+    "audit object-level leakage across training and test splits (RQ1/H1). Second, cross-dataset transfer of browser-sized "
+    "models has not been measured outside single camera boxes (RQ2/H2–H3). Third, it remains unclear whether mixing public "
+    "datasets with small on-site batches helps or hurts target adaptation, and what browser WebAssembly latency and hazardous "
+    "false-alarm rates occur in practice (RQ3/H4). Based on these gaps, we tested four hypotheses (@ref{fig:framework}):"
 )
 
 METHODS_3_1 = (
@@ -642,22 +643,19 @@ METHODS_3_4 = (
     "and (4) ran across five random seeds. We measured class-balanced accuracy alongside bin-level accuracy, calculated 95% "
     "confidence intervals from 2,000 bootstrap resamples, and compared paired predictions with McNemar's exact test @cite{mcnemar1947}. "
     "Feature extraction ran on Node.js via TensorFlow.js and transformers.js (ONNX), with statistical tests in scikit-learn and SciPy. "
-    "Ethics approval was unnecessary because all datasets contain only waste objects and no human subjects or personal data. "
-    "Generative AI tools were used solely for English language polishing and formatting assistance; all experimental design, "
-    "data analysis, and scientific conclusions are the author's own."
+    "Ethics approval was unnecessary because all datasets contain only waste objects and no human subjects or personal data."
 )
 
 METHODS_3_5_PARAS = [
     (
-        "To turn these experimental rules into a dependable field kiosk, we structured the Nong Ta Wiset web application around "
-        "five software engineering choices (@ref{tab:se_arch}). First, client-side inference follows a Strategy-pattern adapter (ai-vision.js) "
+        "To apply these findings in a working kiosk, we structured the Nong Ta Wiset web application around "
+        "five software engineering choices (@ref{tab:se_arch}). First, client-side inference uses a Strategy-pattern adapter (ai-vision.js) "
         "sharing a fixed 72% center-focus crop across interchangeable browser engines: RecycleNet-Small (6.4 MB), a retrained "
         "Waste3Bin-v2 model (6.1 MB), and INT8 CLIP ViT-B/32 (89.1 MB). The lightweight MobileNetV3-Small models (6.1–6.4 MB) "
-        "complement 89.1 MB INT8 CLIP by cutting smartphone download payloads and keeping inference near 40 ms under $4\\times$ CPU throttling. "
-        "Operators switch engines via URL query (?model=clip) or settings "
-        "without altering UI logic. Second, packaging the kiosk as an offline-first Progressive Web App (PWA) with versioned Service "
-        "Worker caching (sw.js, preserving cached CLIP weights across updates) sustains sorting when rural internet drops. "
-        "A standby Start/Stop gate (#startSystemOverlay and #stopSystemBtn) prevents idle camera drain, while real-time inference runs "
+        "are included alongside 89.1 MB INT8 CLIP to reduce smartphone download size and keep inference near 40 ms under $4\\times$ CPU throttling. "
+        "Operators switch engines via URL query (?model=clip) or settings without changing UI logic. Second, packaging the kiosk as an offline-first Progressive Web App (PWA) with versioned Service "
+        "Worker caching (sw.js, preserving cached CLIP weights across updates) keeps sorting working when rural internet drops. "
+        "A standby Start/Stop gate (#startSystemOverlay and #stopSystemBtn) avoids idle camera drain, while real-time inference runs "
         "entirely on-device; a toggleable dataset switch (enabled by default, opt-out) captures 224×224 center-cropped waste snapshots (without PII or video streams) "
         "to Firestore (dataset_samples) for offline Stage 2 linear-probe retraining."
     ),
@@ -718,14 +716,14 @@ RESULTS_4_2 = [
         "$p = 1.8\\mathrm{e}{-5}$; RealWaste $k=10$: $p = 8.0\\mathrm{e}{-8}$, $k=50$: $p = 8.8\\mathrm{e}{-17}$). Hypothesis H4 was rejected."
     ),
     (
-        "Unlike the FP32 cross-seed benchmark in @ref{tab:few_shot}, two targeted ablations using quantized INT8 CLIP embeddings on TrashNet "
-        "(four shared non-glass classes, $n = 2,026$, seeds 0–4) confirmed that these findings hold without target hyperparameter tuning or "
-        "empty-class artifacts. First, replacing the 5-class cached AlphaTrash subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
+        "Unlike the FP32 cross-seed benchmark in @ref{tab:few_shot}, two ablations using quantized INT8 CLIP embeddings on TrashNet "
+        "(four shared non-glass classes, $n = 2,026$, seeds 0–4) checked whether these results were caused by regularization choice or "
+        "unmatched classes. First, replacing the 5-class cached AlphaTrash subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
         "(74.3 ± 2.5% vs. 74.2 ± 2.4%), still 4.5 points below on-site-only training (78.8 ± 2.5%; per-seed exact McNemar median "
         "$p = 1.64\\mathrm{e}{-5}$, range $4.10\\mathrm{e}{-18}$ to 0.170), while matching at $k = 50$ when only 640 source images remain "
-        "(85.7 ± 0.9% vs. 85.9 ± 0.9%). Second, sweeping regularization $C \\in \\{0.1, 1, 10, 100\\}$ yielded flat sensitivity around "
+        "(85.7 ± 0.9% vs. 85.9 ± 0.9%). Second, sweeping regularization $C \\in \\{0.1, 1, 10, 100\\}$ showed stable accuracy around "
         "the fixed $C = 10$ choice at both $k = 10$ (75.4%, 76.7%, 78.8%, and 78.5%) and $k = 50$ (82.9%, 84.0%, 85.9%, and 86.2%, "
-        "within 0.3 points of optimum)."
+        "within 0.3 points of the highest value)."
     ),
 ]
 
@@ -763,9 +761,9 @@ RESULTS_4_3 = [
         "supporting our dual-tier routing between fixed kiosks (CLIP INT8) and smartphones (MobileNetV3 extensions)."
     ),
     (
-        "Auditing the shipped production models across full TrashNet ($n = 2,527$, containing zero true hazardous items) quantified false-alarm "
-        "behavior in deployment. Production 8-class zero-shot INT8 CLIP (logit scale 100) achieved 88.5% two-bin accuracy with 1.50% (38/2,527) "
-        "false background rejections and 6.89% (174/2,527) false hazardous calls, which motivates user confirmation dialogs on hazardous alerts. "
+        "Testing the shipped production models on full TrashNet ($n = 2,527$, containing zero hazardous items) measured false-alarm "
+        "rates in deployment. Production 8-class zero-shot INT8 CLIP (logit scale 100) achieved 88.5% two-bin accuracy with 1.50% (38/2,527) "
+        "false background rejections and 6.89% (174/2,527) false hazardous calls, so the interface requires user confirmation on hazardous alerts. "
         "In the smartphone tier, RecycleNet-Small reached 95.9% two-bin accuracy with a 4.04% (102/2,527) batteryWarning false-alarm rate, while "
         "Waste3Bin-v2 reached 93.4% bin accuracy with 0.95% (24/2,527) raw false-hazardous predictions that dropped to 0.00% (0/2,527) under "
         "the gated safety-net threshold (score >= 0.88, margin >= 0.45)."
@@ -782,65 +780,66 @@ TABLE4_ROWS = [
 
 DISCUSSION_PARAS = [
     (
-        "These numbers point to two stacked sources of accuracy inflation. First, multi-angle shots of the same item across splits "
-        "lifted MobileNetV2 accuracy by 7.1 points on AlphaTrash (supporting H1). Second, overfitting to studio lighting and box "
+        "The results show two separate causes of inflated accuracy. First, multi-angle shots of the same item across splits "
+        "raised MobileNetV2 accuracy by 7.1 points on AlphaTrash (supporting H1). Second, overfitting to studio lighting and box "
         "backgrounds caused the deployed classifier to treat real items on unseen sites as empty background 14.6–18.4% of the time, "
-        "pulling accuracy down from 96.0% to 35.5–38.6% (supporting H2). CLIP resisted that drop (supporting H3) because it grounds "
-        "predictions in visual concepts learned from 400 million web image-text pairs instead of local box colors."
+        "lowering accuracy from 96.0% to 35.5–38.6% (supporting H2). CLIP avoided most of this drop (supporting H3) because its "
+        "representations come from 400 million web image-text pairs rather than local box colors."
     ),
     (
-        "Rejecting H4 gives a clear rule for field deployments: a small batch of clean photos from the target site beats keeping "
-        "large mismatched source datasets in training. Label shift @cite{lipton2018} explains why mixing AlphaTrash hurt both "
-        "TrashNet and RealWaste. AlphaTrash labels mostly foil snack packs and foam as general waste, whereas RealWaste places "
-        "textiles and miscellaneous junk in that bin. Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered only "
-        "0.1 percentage points (74.3% vs. 74.2%, median per-seed $p = 1.64\\mathrm{e}{-5}$), confirming that visual domain and label shift "
-        "(rather than empty-class mismatch) tugged the decision boundary away from target classes even under $10\\times$ local weighting."
+        "Rejecting H4 gives a practical rule for field deployments: a small batch of clean photos from the target site performs "
+        "better than keeping large mismatched source datasets in training. Label shift @cite{lipton2018} explains why mixing AlphaTrash "
+        "reduced accuracy on both TrashNet and RealWaste. AlphaTrash labels mostly foil snack packs and foam as general waste, whereas "
+        "RealWaste places textiles and miscellaneous junk in that bin. Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered "
+        "only 0.1 percentage points (74.3% vs. 74.2%, median per-seed $p = 1.64\\mathrm{e}{-5}$), showing that visual domain and label "
+        "shift, rather than empty-class mismatch, shifted the decision boundary away from target classes even under $10\\times$ local weighting."
     ),
     (
-        "Comparing our results with earlier studies underscores how single-dataset benchmarks overstate field readiness. Prior work "
-        "reported 89–96% accuracy within single benchmarks such as TrashNet @cite{yang2016}, AlphaTrash @cite{tiyajamorn2019}, RealWaste "
-        "@cite{single2023}, and WaRP @cite{yudin2024}, whereas TrashBox @cite{kumsetty2022} and YOLO detectors @cite{promboonruang2024} "
-        "assumed server GPUs or heavy bounding-box annotation. Enforcing object-disjoint splits drops AlphaTrash linear-probe accuracy to "
-        "86.9% and exposes severe cross-site collapse (35.5–38.6%, with 14.6–18.4% empty-frame rejections), while zero-shot and 50-shot "
-        "CLIP recover competitive sorting accuracy (82.4–86.5% balanced; 93.2–93.8% bin-level) without bounding boxes."
+        "Comparing our results with earlier studies shows how single-dataset evaluations can overestimate real-world accuracy. Prior "
+        "work reported 89–96% accuracy within single benchmarks such as TrashNet @cite{yang2016}, AlphaTrash @cite{tiyajamorn2019}, "
+        "RealWaste @cite{single2023}, and WaRP @cite{yudin2024}, whereas TrashBox @cite{kumsetty2022} and YOLO detectors "
+        "@cite{promboonruang2024} assumed server GPUs or bounding-box annotation. Using object-disjoint splits drops AlphaTrash "
+        "linear-probe accuracy to 86.9% and reveals a large cross-site drop (35.5–38.6%, with 14.6–18.4% empty-frame rejections), "
+        "while zero-shot and 50-shot CLIP reach practical sorting accuracy (82.4–86.5% balanced; 93.2–93.8% bin-level) without bounding boxes."
     ),
     (
-        "In practice, we built these findings into a two-stage rollout in our browser kiosk prototype "
+        "In practice, we applied these findings in a two-stage rollout in our browser kiosk prototype "
         "(https://nongtawiset.web.app/?model=clip). Residents tap the standby Start button to launch 8-bit CLIP zero-shot sorting "
         "without pre-collected local images, giving 76.0–87.4% bin accuracy on day one, while smartphone visitors start on a lighter "
-        "offline model and can switch to CLIP in settings. While the toggleable dataset capture switch (enabled by default, opt-out) stays active, each station gathers "
-        "224×224 cropped snapshots toward the 50 verified photos per category (~250 images total) needed for offline Stage 2 "
-        "linear-probe retraining (raising bin accuracy to 93.2–93.8%)."
+        "offline model and can switch to CLIP in settings. While the toggleable dataset capture switch (enabled by default, opt-out) "
+        "stays active, each station gathers 224×224 cropped snapshots toward the 50 verified photos per category (~250 images total) "
+        "needed for offline Stage 2 linear-probe retraining (raising bin accuracy to 93.2–93.8%)."
     ),
     (
-        "These findings carry three direct implications. For ML researchers (methodological implication), object-disjoint partitioning "
-        "and cross-site tests should be required before reporting waste-sorting gains, because random splits conflate near-duplicate angles "
-        "with semantic generalization. For municipal operators (practical implication), stations can deploy immediately on day-one zero-shot "
-        "CLIP (76.0–87.4% bin accuracy) and refit local linear probes once 50 clean crops per category are gathered, strictly excluding "
-        "mismatched public sets. For software engineers (SE4AI implication), reliable unattended kiosks require dual-tier CLIP/MobileNetV3 "
-        "routing, sliding-window voting, gated safety-net margins (cutting TrashNet false hazardous calls to 0.00%), and confirmation dialogs."
+        "These findings have clear implications for researchers, municipal operators, and software developers. In waste-classification "
+        "studies, object-disjoint splits and cross-site tests should be reported alongside single-dataset scores because random splits "
+        "mix multi-angle views of the same object across folds. For municipal kiosk deployments, stations can launch immediately on "
+        "day-one zero-shot CLIP (76.0–87.4% bin accuracy) and refit a local linear probe once 50 clean crops per class are collected, "
+        "without mixing mismatched public datasets. From a software engineering perspective, unattended browser kiosks need dual-tier "
+        "CLIP and MobileNetV3 routing, sliding-window voting, gated safety-net margins (which cut TrashNet false hazardous alerts to "
+        "0.00%), and confirmation dialogs."
     ),
     (
-        "Four limits point to follow-up work. First, cross-dataset evaluation relied on public repositories rather than live photos from "
-        "Mae Chan kiosks. Second, sequential CLIP grouping ($\\tau = 0.85$) lacks a manual per-cluster audit and target-site checks on "
-        "TrashNet/RealWaste; cluster-level significance tests on real field batches and fine-tuned MobileNetV3 baselines remain next. "
-        "Third, single-item center framing leaves crowded sorting trays to future object-detector extensions @cite{promboonruang2024}. "
-        "Fourth, browser WASM latencies (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms at $4\\times$) reflect single-thread desktop Chromium 138 "
-        "over cached weights; enabling multi-threaded WASM with COOP/COEP headers, profiling physical Android tablets with live Mae Chan "
-        "field captures, and exploring SigLIP/prompt-tuning backbones @cite{zhai2023,zhou2022} come next."
+        "Four limitations remain for future work. First, cross-dataset evaluation relied on public repositories rather than live "
+        "photos from Mae Chan kiosks. Second, sequential CLIP grouping ($\\tau = 0.85$) lacks a manual per-cluster audit and "
+        "target-site checks on TrashNet and RealWaste; cluster-level significance tests on field batches and fine-tuned MobileNetV3 "
+        "baselines warrant follow-up study. Third, single-item center framing leaves crowded sorting trays to object-detector "
+        "extensions @cite{promboonruang2024}. Fourth, browser WASM latencies (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms at $4\\times$) "
+        "reflect single-thread desktop Chromium 138 over cached weights; multi-threaded WASM with COOP/COEP headers, testing on "
+        "physical Android tablets with live Mae Chan field captures, and SigLIP or prompt-tuning extensions @cite{zhai2023,zhou2022} "
+        "will be investigated next."
     ),
 ]
 
 CONCLUSION_PARA = (
-    "Single-dataset random splits make waste classifiers appear far more reliable than they are in the field, masking both "
-    "object leakage (inflating MobileNetV2 by 7.1 points on AlphaTrash) and severe domain overfitting (dropping deployed models "
-    "from 96.0% to 35.5–38.6% cross-site). Across AlphaTrash, TrashNet, and RealWaste, 8-bit zero-shot CLIP enables immediate "
-    "day-one bin sorting (76.0–87.4% bin accuracy), while fitting a local linear probe on 50 clean on-site photos per class "
-    "reaches 93.2–93.8% bin accuracy without keeping mismatched public data in training. On the systems side, pairing 89.1 MB "
+    "Single-dataset random splits make waste classifiers appear more reliable than they are in the field, hiding both "
+    "object leakage (7.1 points on AlphaTrash for MobileNetV2) and domain overfitting (dropping the deployed model "
+    "from 96.0% to 35.5–38.6% across unseen datasets). Across AlphaTrash, TrashNet, and RealWaste, 8-bit zero-shot CLIP "
+    "supports day-one bin sorting (76.0–87.4% bin accuracy), and fitting a local linear probe on 50 clean on-site photos per "
+    "class reaches 93.2–93.8% bin accuracy without mixing mismatched public data. On the engineering side, combining 89.1 MB "
     "INT8 CLIP (137.1 ms desktop WebAssembly) with lightweight MobileNetV3 fallbacks (0.00% gated false-hazardous rate on TrashNet), "
-    "toggleable crop capture (enabled by default, opt-out), and CI/CD security-rule gates makes zero-server community kiosks practical. Researchers and municipal "
-    "operators should mandate object-disjoint cross-site checks alongside staged local adaptation, advancing next to live "
-    "partner-kiosk field photo validation and multi-threaded mobile tablet benchmarking."
+    "toggleable crop capture (enabled by default, opt-out), and CI/CD security-rule gates makes browser-based community kiosks "
+    "practical without server GPUs. Future work will validate this workflow on live partner-kiosk photos and physical Android tablets."
 )
 
 ACK_PARA = (
