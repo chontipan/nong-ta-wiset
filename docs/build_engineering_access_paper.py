@@ -471,7 +471,7 @@ def render_latex_text(raw: str) -> str:
     return "".join(rendered)
 
 
-TITLE = "Cross-Dataset Evaluation and On-Site Image Requirements for Community Waste-Sorting Kiosks"
+TITLE = "Cross-Dataset Evaluation and Few-Shot CLIP Adaptation for Browser-Based Community Waste-Sorting Kiosks"
 
 ABSTRACT = (
     "Community waste-sorting kiosks often run classifiers trained on public benchmarks whose cameras and backgrounds differ "
