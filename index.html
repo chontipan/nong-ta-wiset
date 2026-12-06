@@ -180,9 +180,21 @@
                     </button>
 
                     <!-- Loading / Error Mask -->
-                    <div class="camera-loader" id="cameraLoader">
+                    <div class="camera-loader hidden" id="cameraLoader">
                         <div class="spinner"></div>
                         <p id="loaderMessage">กำลังเตรียมเปิดกล้องและโหลดโมเดล AI...</p>
+                    </div>
+
+                    <!-- Standby Start Overlay -->
+                    <div class="start-system-overlay" id="startSystemOverlay">
+                        <div class="start-system-card">
+                            <div class="start-system-icon" aria-hidden="true">♻️</div>
+                            <h3>พร้อมเริ่มสแกนแยกขยะ</h3>
+                            <p>กดปุ่มด้านล่างเพื่อเปิดกล้องและระบบ AI แยกขยะ 3 ถัง<br><small>บันทึกรูปขยะเฉพาะกรอบกลางเพื่อพัฒนา Dataset ชุมชน</small></p>
+                            <button type="button" class="btn btn-start-system" id="startSystemBtn">
+                                <i class="fa-solid fa-play"></i> เริ่มระบบทำงาน
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -190,6 +202,14 @@
                     <button class="btn btn-primary" id="snapshotBtn">
                         <i class="fa-solid fa-expand"></i> สแกนเลย <span class="kbd-hint">(Spacebar)</span>
                     </button>
+                    <button type="button" class="btn btn-stop-system hidden" id="stopSystemBtn" title="หยุดกล้องชั่วคราว">
+                        <i class="fa-solid fa-stop"></i> หยุดพักระบบ
+                    </button>
+                    <label class="dataset-toggle-pill" id="datasetCaptureLabel" title="บันทึกรูปที่สแกนเก็บเป็น Dataset ออนไลน์บน Firestore">
+                        <input type="checkbox" id="datasetCaptureToggle" checked>
+                        <span>💾 เก็บภาพ Dataset</span>
+                        <span class="dataset-count-badge hidden" id="datasetSavedCount">0</span>
+                    </label>
                 </div>
 
                 <!-- Sample Test Objects Bar (Thai Products & Packaging - 4 Bins) -->
@@ -486,9 +506,14 @@
                 <div class="card history-card">
                     <div class="card-header">
                         <h2><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการสแกน</h2>
-                        <button class="btn btn-sm btn-outline" id="exportCsvBtn">
-                            <i class="fa-solid fa-download"></i> Export CSV
-                        </button>
+                        <div class="history-header-actions">
+                            <button class="btn btn-sm btn-outline" id="exportDatasetBtn" title="ดาวน์โหลดภาพขยะที่สแกนไว้ใน Firestore (JSON)">
+                                <i class="fa-solid fa-images"></i> ดาวน์โหลดรูป Dataset
+                            </button>
+                            <button class="btn btn-sm btn-outline" id="exportCsvBtn">
+                                <i class="fa-solid fa-download"></i> Export CSV
+                            </button>
+                        </div>
                     </div>
 
                     <div class="history-list-container">

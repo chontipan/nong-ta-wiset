@@ -63,11 +63,20 @@ async function openPage(url, configureContext) {
     return { page, errors };
 }
 
-test('page loads, AI starts, no JavaScript errors', async () => {
+test('page loads in standby, start button activates AI & camera, stop button pauses cleanly', async () => {
     const { page, errors } = await openPage(`${BASE}/?kiosk=smoke-test`);
+    await page.locator('#startSystemOverlay').waitFor({ state: 'visible' });
+    assert.equal(await page.evaluate(() => document.getElementById('webcam')?.srcObject), null);
+
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('พร้อม'), null, { timeout: 120000 });
+    await page.waitForFunction(() => document.getElementById('webcam')?.srcObject?.active, null, { timeout: 30000 });
     assert.match(await page.locator('#firebaseStatusText').innerText(), /smoke-test/);
     assert.equal(await page.locator('#trainerModalBackdrop, input[type=file]').count(), 0);
+    assert.equal(await page.locator('#stopSystemBtn').isVisible(), true);
+    assert.equal(await page.locator('#datasetCaptureToggle').isChecked(), true);
+    assert.equal(await page.locator('#exportDatasetBtn').isVisible(), true);
+
     const prediction = await page.evaluate(async () => {
         const engine = new RecycleNet();
         await engine.load();
@@ -75,12 +84,17 @@ test('page loads, AI starts, no JavaScript errors', async () => {
     });
     assert.match(prediction.label, /^(cardboard|glass|metal|paper|plastic|trash)$/);
     assert.ok(prediction.score >= 1 / 6 && prediction.score <= 1);
+
+    await page.locator('#stopSystemBtn').click();
+    await page.locator('#startSystemOverlay').waitFor({ state: 'visible' });
+    assert.equal(await page.evaluate(() => document.getElementById('webcam')?.srcObject), null);
     assert.deepEqual(errors, []);
     await page.context().close();
 });
 
 test('camera watchdog reconnects a camera that stopped', async () => {
     const { page, errors } = await openPage(BASE);
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('webcam')?.srcObject?.active, null, { timeout: 30000 });
     // Simulate the camera being unplugged
     await page.evaluate(() => {
@@ -97,6 +111,7 @@ test('camera watchdog reconnects a camera that stopped', async () => {
 
 test('camera scan records only the bin confirmed by the user', async () => {
     const { page, errors } = await openPage(BASE);
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('aiStatusText').innerText.includes('พร้อม')
         && document.getElementById('webcam').readyState === 4);
     // A fake camera has no stable target class. Control only the model output for this UI test.
@@ -121,6 +136,7 @@ test('camera scan records only the bin confirmed by the user', async () => {
 
 test('uncertain scan lets the user choose a bin without rescanning', async () => {
     const { page, errors } = await openPage(BASE);
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('aiStatusText').innerText.includes('พร้อม')
         && document.getElementById('webcam').readyState === 4);
     await page.evaluate(() => {
@@ -147,7 +163,9 @@ test('stalled model download leaves the loading state while the camera stays liv
         });
         await context.route('**/models/recyclenet-small.onnx', () => {});
     });
-    await page.waitForFunction(() => document.getElementById('aiStatusText').innerText.includes('ข้อผิดพลาด'));
+    await page.locator('#startSystemBtn').click();
+    await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('ข้อผิดพลาด')
+        && document.getElementById('webcam')?.srcObject?.active, null, { timeout: 15000 });
     assert.equal(await page.locator('#webcam').evaluate(v => v.srcObject.active), true);
     assert.deepEqual(errors, []);
     await page.context().close();
@@ -186,6 +204,7 @@ test('material helper only changes predictions when glass and plastic are the un
 
 test('glass and plastic can suggest one recycling bin while hazardous stays selectable', async () => {
     const { page, errors } = await openPage(BASE);
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('aiStatusText').innerText.includes('พร้อม')
         && document.getElementById('webcam').readyState === 4);
     await page.evaluate(() => {
@@ -211,6 +230,7 @@ test('glass and plastic can suggest one recycling bin while hazardous stays sele
 test('battery scan asks for a bin and reads a known battery code locally', async () => {
     const { page } = await openPage(BASE);
     try {
+        await page.locator('#startSystemBtn').click();
         await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('พร้อม'));
         await page.waitForFunction(() => document.getElementById('webcam').readyState === 4);
         const code = await page.evaluate(async () => {
@@ -246,6 +266,7 @@ test('battery scan asks for a bin and reads a known battery code locally', async
 test('foam helper changes only confident foam scan suggestions and preserves battery warnings', async () => {
     const { page } = await openPage(BASE);
     try {
+        await page.locator('#startSystemBtn').click();
         await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('พร้อม'));
         await page.waitForFunction(() => document.getElementById('webcam').readyState === 4);
         const dialog = page.locator('#scanConfirm');
@@ -276,6 +297,7 @@ test('foam helper changes only confident foam scan suggestions and preserves bat
 
 test('AI settings modal exposes CLIP 8-bit toggle and Empty-Frame Gate controls without errors', async () => {
     const { page, errors } = await openPage(BASE);
+    await page.locator('#startSystemBtn').click();
     await page.waitForFunction(() => document.getElementById('aiStatusText')?.innerText.includes('พร้อม'));
     await page.waitForFunction(() => document.getElementById('webcam').readyState === 4);
 

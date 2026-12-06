@@ -86,6 +86,35 @@ test('retired training collection rejects client reads and image writes', async 
     await assertFails(setDoc(ref, { image: 'data:image/jpeg;base64,example' }));
 });
 
+// --- dataset_samples ---
+const sample = (extra = {}) => ({
+    imageData: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD',
+    label: 'recyclable',
+    predictedType: 'recyclable',
+    item: 'ขวดพลาสติก PET',
+    confidence: '92%',
+    model: 'CLIP-INT8',
+    kiosk: 'ตลาดแม่จัน',
+    day: '2026-12-06',
+    timestamp: serverTimestamp(),
+    ...extra,
+});
+
+test('dataset_samples: valid JPEG waste snapshot can be saved', async () => {
+    await assertSucceeds(addDoc(collection(db, 'dataset_samples'), sample()));
+});
+
+test('dataset_samples: non-JPEG, oversized, bad label, unknown field, update and delete are refused', async () => {
+    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ imageData: 'data:image/png;base64,iVBOR' })));
+    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ imageData: 'data:image/jpeg;base64,' + 'A'.repeat(80000) })));
+    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ label: 'bomb' })));
+    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ hacked: true })));
+    const ref = doc(db, 'dataset_samples', 'd1');
+    await assertSucceeds(setDoc(ref, sample()));
+    await assertFails(updateDoc(ref, { label: 'general' }));
+    await assertFails(deleteDoc(ref));
+});
+
 test('everything else is closed', async () => {
     await assertFails(setDoc(doc(db, 'secrets', 'x'), { a: 1 }));
     await assertFails(getDoc(doc(db, 'secrets', 'x')));
