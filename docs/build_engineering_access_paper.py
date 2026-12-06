@@ -372,7 +372,11 @@ def _docx_math_unicode(expr: str) -> str:
         (r"\pm", "±"),
         (r"\rightarrow", "→"),
         (r"\cdot", "·"),
+        (r"\in", "∈"),
+        (r"\approx", "≈"),
         (r"\|", "‖"),
+        (r"\{", "{"),
+        (r"\}", "}"),
     ]
     out = expr
     for src, dst in repls:
@@ -453,7 +457,8 @@ def render_latex_text(raw: str) -> str:
             rendered.append(seg)
             continue
         s = seg.replace("{}", r"\{\}")
-        s = s.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("~", r"\textasciitilde{}")
+        s = s.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("_", r"\_").replace("~", r"\textasciitilde{}")
+        s = s.replace("×", r"$\times$")
         s = re.sub(r"@cite\{([^}]+)\}", repl_cite, s)
         s = re.sub(r"@ref\{([^}]+)\}", repl_ref, s)
         s = s.replace(">=", r"$\ge$").replace("±", r"$\pm$").replace("–", "--").replace("->", r"$\rightarrow$")
@@ -644,11 +649,12 @@ METHODS_3_5_PARAS = [
         "Third, empty frames are suppressed by a background-difference gate (9.5% threshold over a 70% center ROI), and real-time "
         "webcam jitter is controlled by a dual-level temporal voting and auto-snapshot state machine in app.js. Once the active bin "
         "accumulates at least four votes within a sliding 1,800 ms / 8-frame window (tolerating up to three transient misses), a 3–2–1 "
-        "capture countdown triggers before user confirmation and a 4.5 s cooldown. In CLIP mode, RecycleNet's battery flag, local "
-        "battery-code OCR (battery-ocr.js), and CLIP's hazardous prompt provide hazardous protection, while Waste3Bin-v2 applies an "
-        "additional score >= 0.88, margin >= 0.45 override in the smartphone tier. Fourth, automated GitHub Actions CI/CD gates "
-        "(test:rules and test:smoke) validate Firestore security rules and browser UI flows before every deployment. Live browser "
-        "WebAssembly latencies are profiled in Section @ref{sec:quant} (@ref{tab:quant})."
+        "capture countdown triggers before user confirmation and a 4.5 s cooldown. Fourth, hazardous items are guarded in CLIP mode by "
+        "RecycleNet's battery flag, local battery-code OCR (battery-ocr.js), and CLIP's hazardous prompt, while Waste3Bin-v2 applies an "
+        "additional score >= 0.88, margin >= 0.45 override in the smartphone tier. Fifth, automated GitHub Actions CI/CD gates "
+        "(test:rules and test:smoke) validate Firestore security rules and browser UI flows before every deployment, and evaluation "
+        "plus WebAssembly benchmark scripts are included under scripts/ for reproducibility. Live browser WebAssembly latencies and "
+        "production false-alarm audits are reported in Section @ref{sec:quant} (@ref{tab:quant})."
     ),
 ]
 
@@ -686,14 +692,26 @@ TABLE2_ROWS = [
     ["Zero-Shot CLIP ViT-B/32", "–", "61.0 [59.7–62.4] (Bin 78.6)", "72.8 [70.2–75.2] (Bin 87.4)", "60.9 [59.6–62.2] (Bin 76.0)"],
 ]
 
-RESULTS_4_2 = (
-    "Training CLIP linear probes on small target-site batches gave fast gains (@ref{tab:few_shot}, @ref{fig:results}b). Just 10 on-site "
-    "photos per class beat zero-shot CLIP on both benchmarks. Raising that to 50 photos per class pushed balanced accuracy "
-    "to 86.5 ± 0.7% on TrashNet (93.8% bin accuracy) and 82.4 ± 1.0% on RealWaste (93.2% bin accuracy), ahead of "
-    "MobileNetV2 in every case ($p < .001$). Mixing AlphaTrash into target training hurt accuracy across every test. Scores "
-    "dropped by 2.7 to 10.0 points even with $10\\times$ local weighting (TrashNet $k=10$: $p = 1.9\\mathrm{e}{-21}$, $k=50$: "
-    "$p = 1.8\\mathrm{e}{-5}$; RealWaste $k=10$: $p = 8.0\\mathrm{e}{-8}$, $k=50$: $p = 8.8\\mathrm{e}{-17}$). Hypothesis H4 was rejected."
-)
+RESULTS_4_2 = [
+    (
+        "Training CLIP linear probes on small target-site batches gave fast gains (@ref{tab:few_shot}, @ref{fig:results}b). Just 10 on-site "
+        "photos per class beat zero-shot CLIP on both benchmarks. Raising that to 50 photos per class pushed balanced accuracy "
+        "to 86.5 ± 0.7% on TrashNet (93.8% bin accuracy) and 82.4 ± 1.0% on RealWaste (93.2% bin accuracy), ahead of "
+        "MobileNetV2 in every case ($p < .001$). Mixing AlphaTrash into target training hurt accuracy across every test. Scores "
+        "dropped by 2.7 to 10.0 points even with $10\\times$ local weighting (TrashNet $k=10$: $p = 1.9\\mathrm{e}{-21}$, $k=50$: "
+        "$p = 1.8\\mathrm{e}{-5}$; RealWaste $k=10$: $p = 8.0\\mathrm{e}{-8}$, $k=50$: $p = 8.8\\mathrm{e}{-17}$). Hypothesis H4 was rejected."
+    ),
+    (
+        "Two targeted INT8 CLIP ablations on TrashNet (four shared non-glass classes, $n = 2,026$, seeds 0–4) confirmed that these "
+        "findings hold without target hyperparameter tuning or empty-class artifacts. First, replacing the 5-class cached AlphaTrash "
+        "subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
+        "(74.3 ± 2.5% vs. 74.2 ± 2.4%), still 4.5 points below on-site-only training (78.8 ± 2.5%; per-seed exact McNemar median "
+        "$p = 1.64\\mathrm{e}{-5}$, range $4.10\\mathrm{e}{-18}$ to 0.170), while matching at $k = 50$ when only 640 source images remain "
+        "(85.7 ± 0.9% vs. 85.9 ± 0.9%). Second, sweeping regularization $C \\in \\{0.1, 1, 10, 100\\}$ yielded flat sensitivity around "
+        "the fixed $C = 10$ choice at both $k = 10$ (75.4%, 76.7%, 78.8%, and 78.5%) and $k = 50$ (82.9%, 84.0%, 85.9%, and 86.2%, "
+        "within 0.3 points of optimum)."
+    ),
+]
 
 TABLE3_ROWS = [
     ["MobileNetV2 (On-site photos only)", "64.8 ± 3.9", "75.9 ± 1.6", "61.6 ± 2.7", "73.5 ± 1.5"],
@@ -715,18 +733,28 @@ RESULTS_4_2_ERROR = (
     "four shared non-glass classes raised 50-shot INT8 CLIP balanced accuracy to 86.0% (plastic 87.8%, metal 89.9%, paper 86.1%, general 80.0%)."
 )
 
-RESULTS_4_3 = (
-    "To verify edge feasibility, we compared the 8-bit quantized CLIP ViT-B/32 visual encoder against FP32 and measured live "
-    "single-thread ONNX Runtime Web (WebAssembly) latency inside HeadlessChrome 138 on a 20-thread Intel x64 Windows host over cached "
-    "local weights (10 runs after 2 warmup passes; @ref{tab:quant}). Quantization shrank weights nearly fourfold from 352 MB to 89.1 MB, ran "
-    "in 16.0 ms per image on Node.js CPU, and kept 0.96 cosine similarity to FP32 embeddings. On the original 849-image AlphaTrash test "
-    "split (measured by top-1 accuracy rather than the 5-fold GroupKFold scores in @ref{tab:cross_domain}), accuracy dipped from 64.1% to 61.7% for zero-shot inference "
-    "and from 96.2% to 93.4% for linear probing. In unthrottled Chromium WebAssembly ($1\\times$), INT8 CLIP initialized in 449.1 ms and inferred "
-    "in 137.1 ± 1.9 ms per image (median 137.0 ms), comfortably fitting the 1,800 ms kiosk voting window, while RecycleNet-Small (6.4 MB) "
-    "and Waste3Bin-v2 (6.1 MB) ran in 8.7 ± 0.3 ms and 8.2 ± 0.1 ms. Under $4\\times$ CPU-throttled mobile emulation, INT8 CLIP slowed to "
-    "636.3 ± 15.2 ms per image (~1.6 FPS), whereas RecycleNet-Small and Waste3Bin-v2 stayed at 41.6 ± 1.5 ms and 40.1 ± 2.2 ms, directly "
-    "supporting our dual-tier routing between fixed kiosks (CLIP INT8) and smartphones (MobileNetV3 extensions)."
-)
+RESULTS_4_3 = [
+    (
+        "To verify edge feasibility, we compared the 8-bit quantized CLIP ViT-B/32 visual encoder against FP32 and measured live "
+        "single-thread ONNX Runtime Web (WebAssembly) latency inside HeadlessChrome 138 on a 20-thread Intel x64 Windows host over cached "
+        "local weights (10 runs after 2 warmup passes; @ref{tab:quant}). Quantization shrank weights nearly fourfold from 352 MB to 89.1 MB, ran "
+        "in 16.0 ms per image on Node.js CPU, and kept 0.96 cosine similarity to FP32 embeddings. On the original 849-image AlphaTrash test "
+        "split (measured by top-1 accuracy rather than the 5-fold GroupKFold scores in @ref{tab:cross_domain}), accuracy dipped from 64.1% to 61.7% for zero-shot inference "
+        "and from 96.2% to 93.4% for linear probing. In unthrottled Chromium WebAssembly ($1\\times$), INT8 CLIP initialized in 449.1 ms and inferred "
+        "in 137.1 ± 1.9 ms per image (median 137.0 ms), comfortably fitting the 1,800 ms kiosk voting window, while RecycleNet-Small (6.4 MB) "
+        "and Waste3Bin-v2 (6.1 MB) ran in 8.7 ± 0.3 ms and 8.2 ± 0.1 ms. Under $4\\times$ CPU-throttled mobile emulation, INT8 CLIP slowed to "
+        "636.3 ± 15.2 ms per image (~1.6 FPS), whereas RecycleNet-Small and Waste3Bin-v2 stayed at 41.6 ± 1.5 ms and 40.1 ± 2.2 ms, directly "
+        "supporting our dual-tier routing between fixed kiosks (CLIP INT8) and smartphones (MobileNetV3 extensions)."
+    ),
+    (
+        "Auditing the shipped production models across full TrashNet ($n = 2,527$, containing zero true hazardous items) quantified false-alarm "
+        "behavior in deployment. Production 8-class zero-shot INT8 CLIP (logit scale 100) achieved 88.5% two-bin accuracy with 1.50% (38/2,527) "
+        "false background rejections and 6.89% (174/2,527) false hazardous calls, which motivates user confirmation dialogs on hazardous alerts. "
+        "In the smartphone tier, RecycleNet-Small reached 95.9% two-bin accuracy with a 4.04% (102/2,527) batteryWarning false-alarm rate, while "
+        "Waste3Bin-v2 reached 93.4% bin accuracy with 0.95% (24/2,527) raw false-hazardous predictions that dropped to 0.00% (0/2,527) under "
+        "the gated safety-net threshold (score >= 0.88, margin >= 0.45)."
+    ),
+]
 
 TABLE4_ROWS = [
     ["CLIP ViT-B/32 (FP32, Node.js)", "352 MB", "– (Cosine 1.00 Ref.)", "–", "–", "64.1% / 96.2%"],
@@ -748,9 +776,9 @@ DISCUSSION_PARAS = [
         "Rejecting H4 gives a clear rule for field deployments: a small batch of clean photos from the target site beats keeping "
         "large mismatched source datasets in training. Label shift @cite{lipton2018} explains why mixing AlphaTrash hurt both "
         "TrashNet and RealWaste. AlphaTrash labels mostly foil snack packs and foam as general waste, whereas RealWaste places "
-        "textiles and miscellaneous junk in that bin; on TrashNet, AlphaTrash additionally introduces an Organic class absent from "
-        "the target label space, compounding class-set mismatch at $k = 10$. Even after $10\\times$ local weighting, thousands of source "
-        "photos tugged the decision boundary away from target-site classes."
+        "textiles and miscellaneous junk in that bin. Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered only "
+        "0.1 percentage points (74.3% vs. 74.2%, median per-seed $p = 1.64\\mathrm{e}{-5}$), confirming that visual domain and label shift "
+        "(rather than empty-class mismatch) tugged the decision boundary away from target classes even under $10\\times$ local weighting."
     ),
     (
         "In practice, we built these findings into a two-stage rollout in our browser kiosk prototype "
@@ -761,15 +789,13 @@ DISCUSSION_PARAS = [
         "linear-probe retraining (raising bin accuracy to 93.2–93.8%)."
     ),
     (
-        "Six limits point to follow-up work. First, our cross-dataset tests used public repositories rather than live photos from "
-        "Mae Chan kiosks. Second, sequential CLIP grouping ($\\tau = 0.85$) lacks per-cluster human audit and target-site checks on "
-        "TrashNet/RealWaste. Third, the three shared benchmarks omit hazardous waste, and Stage 2 hyperparameter $C$ plus fine-tuned "
-        "MobileNetV3 remain untested alongside frozen linear probes. Fourth, single-item center framing leaves crowded trays to future "
-        "detectors @cite{promboonruang2024}. Fifth, our McNemar tests treat image predictions across seeds/folds as paired samples; "
-        "cluster-level tests on independent field batches would tighten statistical inference. Sixth, WASM latencies (8.2–137.1 ms "
-        "at $1\\times$; 40.1–636.3 ms at $4\\times$) reflect single-thread desktop Chromium 138 over cached weights; multi-threaded "
-        "WASM with COOP/COEP headers, physical low-end Android tablets, live Mae Chan field photos, and SigLIP/prompt-tuning "
-        "extensions @cite{zhai2023,zhou2022} come next."
+        "Four limits point to follow-up work. First, cross-dataset evaluation relied on public repositories rather than live photos from "
+        "Mae Chan kiosks. Second, sequential CLIP grouping ($\\tau = 0.85$) lacks a manual per-cluster audit and target-site checks on "
+        "TrashNet/RealWaste; cluster-level significance tests on real field batches and fine-tuned MobileNetV3 baselines remain next. "
+        "Third, single-item center framing leaves crowded sorting trays to future object-detector extensions @cite{promboonruang2024}. "
+        "Fourth, browser WASM latencies (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms at $4\\times$) reflect single-thread desktop Chromium 138 "
+        "over cached weights; enabling multi-threaded WASM with COOP/COEP headers, profiling physical Android tablets with live Mae Chan "
+        "field captures, and exploring SigLIP/prompt-tuning backbones @cite{zhai2023,zhou2022} come next."
     ),
 ]
 
@@ -1096,7 +1122,8 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
     )
 
     add_h2("4.2 Few-Shot On-Site Adaptation and Source-Data Mixing (H3–H4)")
-    add_p(RESULTS_4_2, first_indent=0.75)
+    for para in RESULTS_4_2:
+        add_p(para, first_indent=0.75)
 
     add_table(
         "Table 4. Few-shot balanced accuracy (%, 5-seed mean ± SD) with on-site photos alone vs. source mixing.",
@@ -1111,7 +1138,8 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
     add_figure(FIG3_SRC, "Fig. 3. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
 
     add_h2("4.3 Quantized Edge Footprint and Browser Latency")
-    add_p(RESULTS_4_3, first_indent=0.75)
+    for para in RESULTS_4_3:
+        add_p(para, first_indent=0.75)
 
     add_table(
         "Table 5. Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and $4\\times$ CPU-throttled mobile emulation.",
@@ -1235,6 +1263,8 @@ def build_latex():
     )
     m35_tex = "\n\n".join(render_latex_text(p) for p in METHODS_3_5_PARAS)
     r41_tex = "\n\n".join(render_latex_text(p) for p in RESULTS_4_1)
+    r42_tex = "\n\n".join(render_latex_text(p) for p in RESULTS_4_2)
+    r43_tex = "\n\n".join(render_latex_text(p) for p in RESULTS_4_3)
     disc_tex = "\n\n".join(render_latex_text(p) for p in DISCUSSION_PARAS)
 
     tex = rf"""% Ready-to-compile IEEEtran draft structured for Engineering Access (Mahasarakham University).
@@ -1371,7 +1401,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \end{{table*}}
 
 \subsection{{Few-Shot On-Site Adaptation and Source-Data Mixing (H3--H4)}}
-{render_latex_text(RESULTS_4_2)}
+{r42_tex}
 
 \begin{{table*}}[t]
 \centering
@@ -1406,7 +1436,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \end{{figure*}}
 
 \subsection{{Quantized Edge Footprint and Browser Latency}}\label{{sec:quant}}
-{render_latex_text(RESULTS_4_3)}
+{r43_tex}
 
 \begin{{table*}}[t]
 \centering
