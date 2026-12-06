@@ -846,7 +846,8 @@ CONCLUSION_PARA = (
 ACK_PARA = (
     "We thank the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets. This work was supported by the "
     "Social Innovation Driving Unit (SID), Upper Northern Region 2, Institute for Innovation and Technology Transfer, University "
-    "of Phayao, and the National Innovation Agency (Public Organization), in collaboration with Mae Chan Municipality, Chiang Rai."
+    "of Phayao, and the National Innovation Agency (Public Organization) under Project No. UPTM_PTM 69/010, in collaboration with "
+    "Mae Chan Municipality, Chiang Rai."
 )
 
 BIO_PARA = (
