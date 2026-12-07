@@ -17,8 +17,6 @@ FIG_ARCH_SRC = DOCS_DIR / "fig_architecture_en.jpg"
 FIG2_SRC = DOCS_DIR / "fig2_results_en.jpg"
 FIG3_SRC = DOCS_DIR / "fig3_confusion_en.jpg"
 OUT_DOCX = DOCS_DIR / "paper_nongtawiset_engineering_access.docx"
-OUT_BLIND_DOCX = DOCS_DIR / "paper_nongtawiset_engineering_access_blind.docx"
-OUT_TITLE_DOCX = DOCS_DIR / "paper_nongtawiset_engineering_access_title_page.docx"
 OUT_TEX = LATEX_DIR / "main.tex"
 OUT_BIB = LATEX_DIR / "references.bib"
 
@@ -346,7 +344,7 @@ def format_ieee_nums(nums):
     return ", ".join(f"[{n}]" for n in nums)
 
 
-def render_docx_text(raw: str, blind: bool = False) -> str:
+def render_docx_text(raw: str) -> str:
     def repl_cite(m):
         keys = [k.strip() for k in m.group(1).split(",")]
         return format_ieee_nums([REF_NUM[k] for k in keys])
@@ -356,13 +354,6 @@ def render_docx_text(raw: str, blind: bool = False) -> str:
 
     s = re.sub(r"@cite\{([^}]+)\}", repl_cite, raw)
     s = re.sub(r"@ref\{([^}]+)\}", repl_ref, s)
-    if blind:
-        s = s.replace("https://nongtawiset.web.app/?model=clip", "[Anonymized URL]")
-        s = s.replace("Nong Ta Wiset", "[Anonymized Kiosk System]")
-        s = s.replace("Waste Hom Boon project", "[Anonymized Community Waste Project]")
-        s = s.replace("live photos from Mae Chan kiosks", "live photos from partner municipal kiosks")
-        s = s.replace("live Mae Chan field photos", "live partner-kiosk field photos")
-        s = s.replace("live Mae Chan field captures", "live partner-kiosk field captures")
     return s
 
 
@@ -400,9 +391,9 @@ def _add_math_piece(p, token_str: str, size_pt=12, bold=False, italic=False, sub
             run.font.subscript = True
 
 
-def add_formatted_runs(p, raw: str, size_pt=12, bold=False, italic=False, color_rgb=(0, 0, 0), blind=False):
+def add_formatted_runs(p, raw: str, size_pt=12, bold=False, italic=False, color_rgb=(0, 0, 0)):
     """Render @cite/@ref markers and italicize math variables / bold vectors wrapped in $...$ cleanly for Word."""
-    resolved = render_docx_text(raw, blind=blind)
+    resolved = render_docx_text(raw)
     parts = re.split(r"(\$[^$]+\$)", resolved)
     for part in parts:
         if not part:
@@ -902,7 +893,7 @@ def append_page_field(paragraph, size_pt=11):
     run._r.append(r_end)
 
 
-def build_docx(out_path=OUT_DOCX, blind: bool = False):
+def build_docx(out_path=OUT_DOCX):
     doc = Document()
 
     for section in doc.sections:
@@ -935,7 +926,7 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
             p.paragraph_format.left_indent = Cm(left_indent)
         if first_indent:
             p.paragraph_format.first_line_indent = Cm(first_indent)
-        add_formatted_runs(p, text, size_pt=size, bold=bold, italic=italic, blind=blind)
+        add_formatted_runs(p, text, size_pt=size, bold=bold, italic=italic)
         return p
 
     def add_h1(text, page_break=False):
@@ -1017,7 +1008,7 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.line_spacing = 1.05
             p.paragraph_format.keep_with_next = True
-            add_formatted_runs(p, h, size_pt=8, bold=True, blind=blind)
+            add_formatted_runs(p, h, size_pt=8, bold=True)
 
         for i, row in enumerate(rows):
             set_row_cant_split(table.rows[i + 1])
@@ -1031,7 +1022,7 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
                 p.paragraph_format.line_spacing = 1.05
                 # Keep every row attached to the next row / caption so tables stay intact on one page
                 p.paragraph_format.keep_with_next = True
-                add_formatted_runs(p, val, size_pt=8, bold=is_hl, blind=blind)
+                add_formatted_runs(p, val, size_pt=8, bold=is_hl)
 
         # Caption placed immediately below table (centered) per Engineering Access guidelines
         add_p(caption, bold=True, size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -1052,24 +1043,20 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
     # --- Header / Title Block (Engineering Access Guidelines) ---
     add_p(TITLE, bold=True, size=15, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
 
-    if not blind:
-        p_auth = doc.add_paragraph()
-        p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_auth.paragraph_format.space_after = Pt(3)
-        # Presenting author underlined per Engineering Access guidelines
-        r_a = p_auth.add_run("Chontipan Plengvittaya")
-        set_run_font(r_a, size_pt=12, bold=True, underline=True)
-        r_s = p_auth.add_run("1,*")
-        r_s.font.superscript = True
-        set_run_font(r_s, size_pt=10, bold=True)
+    p_auth = doc.add_paragraph()
+    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_auth.paragraph_format.space_after = Pt(3)
+    # Presenting author underlined per Engineering Access guidelines
+    r_a = p_auth.add_run("Chontipan Plengvittaya")
+    set_run_font(r_a, size_pt=12, bold=True, underline=True)
+    r_s = p_auth.add_run("1,*")
+    r_s.font.superscript = True
+    set_run_font(r_s, size_pt=10, bold=True)
 
-        add_p("1School of Information and Communication Technology, University of Phayao, Phayao 56000, Thailand",
-              italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=2)
-        add_p("*Corresponding author: chontipan.pl@up.ac.th, Tel: +66-83-039-9884, Fax: -",
-              italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
-    else:
-        add_p("[Double-Blind Review Copy: Author Information Removed]",
-              italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
+    add_p("1School of Information and Communication Technology, University of Phayao, Phayao 56000, Thailand",
+          italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=2)
+    add_p("*Corresponding author: chontipan.pl@up.ac.th, Tel: +66-83-039-9884, Fax: -",
+          italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
 
     # --- Abstract ---
     add_h1("Abstract")
@@ -1194,10 +1181,7 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
     add_p(CONCLUSION_PARA, first_indent=0.75)
 
     add_h1("Acknowledgements")
-    if blind:
-        add_p("We thank the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets. Funding agencies and municipal partners are [Anonymized for double-blind review].", first_indent=0.75)
-    else:
-        add_p(ACK_PARA, first_indent=0.75)
+    add_p(ACK_PARA, first_indent=0.75)
 
     # --- References (IEEE Numbered [1]..[22]) ---
     add_h1("References")
@@ -1205,61 +1189,10 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
         add_p(f"[{i}] {ieee_entry}", size=11, align=WD_ALIGN_PARAGRAPH.LEFT,
               space_after=4, left_indent=0.9, first_indent=-0.9)
 
-    if not blind:
-        add_h1("Biographies")
-        add_p(BIO_PARA, first_indent=0.75)
+    add_h1("Biographies")
+    add_p(BIO_PARA, first_indent=0.75)
 
     doc.save(str(out_path))
-
-
-def build_title_page_docx():
-    doc = Document()
-    for section in doc.sections:
-        section.page_width = Cm(21.0)
-        section.page_height = Cm(29.7)
-        section.top_margin = Cm(2.54)
-        section.bottom_margin = Cm(2.54)
-        section.left_margin = Cm(2.54)
-        section.right_margin = Cm(2.54)
-
-    normal = doc.styles["Normal"]
-    normal.font.name = FONT_NAME
-    normal.font.size = Pt(12)
-
-    def add_tp(text, bold=False, italic=False, size=12, align=WD_ALIGN_PARAGRAPH.LEFT, space_after=6, first_indent=0.0):
-        p = doc.add_paragraph()
-        p.alignment = align
-        p.paragraph_format.line_spacing = 1.15
-        p.paragraph_format.space_after = Pt(space_after)
-        if first_indent:
-            p.paragraph_format.first_line_indent = Cm(first_indent)
-        add_formatted_runs(p, text, size_pt=size, bold=bold, italic=italic)
-        return p
-
-    add_tp("TITLE PAGE (FOR DOUBLE-BLIND SUBMISSION)", bold=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
-    add_tp(TITLE, bold=True, size=15, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
-
-    p_auth = doc.add_paragraph()
-    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_auth.paragraph_format.space_after = Pt(4)
-    r_a = p_auth.add_run("Chontipan Plengvittaya")
-    set_run_font(r_a, size_pt=12, bold=True, underline=True)
-    r_s = p_auth.add_run("1,*")
-    r_s.font.superscript = True
-    set_run_font(r_s, size_pt=10, bold=True)
-
-    add_tp("1School of Information and Communication Technology, University of Phayao, Phayao 56000, Thailand",
-           italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=3)
-    add_tp("*Corresponding author: chontipan.pl@up.ac.th, Tel: +66-83-039-9884, Fax: -",
-           italic=True, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
-
-    add_tp("Acknowledgements", bold=True, size=13, space_after=4)
-    add_tp(ACK_PARA, space_after=10, first_indent=0.75)
-
-    add_tp("Author Biography", bold=True, size=13, space_after=4)
-    add_tp(BIO_PARA, space_after=8, first_indent=0.75)
-
-    doc.save(str(OUT_TITLE_DOCX))
 
 
 # ==============================================================================
@@ -1519,16 +1452,12 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 
 if __name__ == "__main__":
-    build_docx(OUT_DOCX, blind=False)
-    build_docx(OUT_BLIND_DOCX, blind=True)
-    build_title_page_docx()
+    build_docx(OUT_DOCX)
     build_latex()
     plain_abs = re.sub(r"[\$\\]", " ", ABSTRACT)
     # Count words matching original whitespace tokens stripped of formatting markers
     abs_words = len(ABSTRACT.replace("$", "").replace("\\ge", ">=").split())
     print(f"OUT_DOCX:       {OUT_DOCX} ({OUT_DOCX.stat().st_size / 1024:.1f} KB)")
-    print(f"OUT_BLIND_DOCX: {OUT_BLIND_DOCX} ({OUT_BLIND_DOCX.stat().st_size / 1024:.1f} KB)")
-    print(f"OUT_TITLE_DOCX: {OUT_TITLE_DOCX} ({OUT_TITLE_DOCX.stat().st_size / 1024:.1f} KB)")
     print(f"OUT_TEX:        {OUT_TEX} ({OUT_TEX.stat().st_size / 1024:.1f} KB)")
     print(f"OUT_BIB:        {OUT_BIB} ({OUT_BIB.stat().st_size / 1024:.1f} KB)")
     print(f"ABSTRACT_WORDS: {abs_words} | KEYWORDS: {len(KEYWORDS)} | REFS: {len(REFS)}")
