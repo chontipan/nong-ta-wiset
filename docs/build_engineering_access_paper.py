@@ -660,7 +660,7 @@ METHODS_3_5_PARAS = [
         "Hazardous routing combines RecycleNet's battery flag, local battery-code OCR, and CLIP's hazardous prompt in kiosk mode, "
         "plus a gated Waste3Bin-v2 override (score >= 0.88, margin >= 0.45) on smartphones. Automated GitHub Actions CI/CD checks "
         "(test:rules and test:smoke) verify Firestore security rules and browser flows before deployment, and all evaluation "
-        "and WebAssembly benchmark scripts reside under scripts/. Browser WebAssembly latencies and production false-alarm "
+        "and WebAssembly benchmark scripts reside under scripts/ in the public repository (https://github.com/chontipan/nong-ta-wiset). Browser WebAssembly latencies and production false-alarm "
         "rates appear in Section 4-C (@ref{tab:quant})."
     ),
 ]
@@ -712,8 +712,8 @@ RESULTS_4_2 = [
     ),
     (
         "To check whether regularization or unmatched classes caused the mixing drop in @ref{tab:few_shot}, we ran two "
-        "additional checks on TrashNet (four shared non-glass classes, $n = 2,026$, seeds 0–4) using quantized INT8 CLIP "
-        "embeddings and a balanced 800-image AlphaTrash sample (160 images per class). Dropping AlphaTrash's unmatched "
+        "additional checks on TrashNet (four shared non-glass classes, $n = 2,026$, seeds 0–4) using the deployed quantized INT8 CLIP "
+        "embeddings (rather than FP32, to match the shipped kiosk encoder) and a balanced 800-image AlphaTrash sample (160 images per class). Dropping AlphaTrash's unmatched "
         "Organic class ($n = 640$ remaining) barely changed the $k = 10$ mixed score (74.3 ± 2.5% vs. 74.2 ± 2.4%) and "
         "stayed 4.5 points behind on-site-only training (78.8 ± 2.5%; median per-seed McNemar $p = 1.64\\mathrm{e}{-5}$, "
         "range $4.10\\mathrm{e}{-18}$ to 0.170). At $k = 50$, that smaller 640-image mix nearly caught up to on-site-only "
@@ -831,7 +831,7 @@ ACK_PARA = (
     "This work is partly supported by the Social Innovation Driving Unit (SID) for Upper Northern Region 2, "
     "Innovation and Technology Transfer Institute, University of Phayao, Thailand, under grant UPITI-SID69.010. "
     "The author used an AI-based writing assistant for language editing; all content remains the author's responsibility. "
-    "We also thank the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets."
+    "The author also thanks the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets."
 )
 
 BIO_PARA = (
