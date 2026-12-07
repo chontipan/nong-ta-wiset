@@ -190,7 +190,22 @@
                         <div class="start-system-card">
                             <div class="start-system-icon" aria-hidden="true">♻️</div>
                             <h3>พร้อมเริ่มสแกนแยกขยะ</h3>
-                            <p>กดปุ่มด้านล่างเพื่อเปิดกล้องและระบบ AI แยกขยะ 3 ถัง<br><small>บันทึกรูปขยะเฉพาะกรอบกลางเพื่อพัฒนา Dataset ชุมชน</small></p>
+                            <p>กดปุ่มด้านล่างเพื่อเปิดกล้องและระบบ AI แยกขยะ 3 ถัง</p>
+                            <div class="start-privacy-notice" role="note" aria-label="แจ้งเตือนการเก็บภาพขยะก่อนสแกน">
+                                <div class="start-privacy-title">
+                                    <i class="fa-solid fa-camera"></i> แจ้งให้ทราบก่อนเริ่มสแกน
+                                </div>
+                                <p class="start-privacy-desc">
+                                    ระบบจะบันทึก <strong>เฉพาะภาพครอปชิ้นขยะตรงกรอบกลาง</strong> เพื่อนำไปพัฒนาความแม่นยำของ AI ชุมชน (ไม่บันทึกใบหน้าหรือข้อมูลส่วนบุคคล)
+                                </p>
+                                <label class="start-consent-toggle" for="startDatasetConsentToggle">
+                                    <input type="checkbox" id="startDatasetConsentToggle" checked>
+                                    <span>ยินยอมให้เก็บภาพชิ้นขยะเพื่อพัฒนา AI (ปิดได้ทุกเมื่อ)</span>
+                                </label>
+                                <button type="button" class="start-pdpa-link" id="openPdpaFromStartBtn">
+                                    <i class="fa-solid fa-shield-halved"></i> อ่านนโยบายความเป็นส่วนตัว (PDPA)
+                                </button>
+                            </div>
                             <button type="button" class="btn btn-start-system" id="startSystemBtn">
                                 <i class="fa-solid fa-play"></i> เริ่มระบบทำงาน
                             </button>

@@ -538,7 +538,7 @@ body {
 
 .start-system-card {
     text-align: center;
-    max-width: 380px;
+    max-width: 440px;
     color: #f8fafc;
     display: flex;
     flex-direction: column;
@@ -563,6 +563,74 @@ body {
     font-size: 0.92rem;
     color: #cbd5e1;
     line-height: 1.45;
+}
+
+.start-privacy-notice {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.start-privacy-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #6ee7b7;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.start-privacy-desc {
+    font-size: 0.82rem !important;
+    color: #e2e8f0 !important;
+    line-height: 1.45 !important;
+    margin: 0;
+}
+
+.start-consent-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f8fafc;
+    cursor: pointer;
+    user-select: none;
+    margin-top: 0.1rem;
+}
+
+.start-consent-toggle input[type="checkbox"] {
+    accent-color: #10b981;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.start-pdpa-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #93c5fd;
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.start-pdpa-link:hover {
+    color: #bfdbfe;
 }
 
 .btn-start-system {

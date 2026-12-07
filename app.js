@@ -322,8 +322,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const startSystemBtn = document.getElementById('startSystemBtn');
     const stopSystemBtn = document.getElementById('stopSystemBtn');
     const datasetCaptureToggle = document.getElementById('datasetCaptureToggle');
+    const startDatasetConsentToggle = document.getElementById('startDatasetConsentToggle');
+    const openPdpaFromStartBtn = document.getElementById('openPdpaFromStartBtn');
     const datasetSavedCountEl = document.getElementById('datasetSavedCount');
     const exportDatasetBtn = document.getElementById('exportDatasetBtn');
+
+    function syncDatasetCaptureState(enabled, persist = true) {
+        isDatasetCaptureEnabled = !!enabled;
+        if (datasetCaptureToggle) datasetCaptureToggle.checked = isDatasetCaptureEnabled;
+        if (startDatasetConsentToggle) startDatasetConsentToggle.checked = isDatasetCaptureEnabled;
+        if (persist) {
+            try {
+                localStorage.setItem('ecoscan_save_dataset', isDatasetCaptureEnabled ? '1' : '0');
+            } catch (err) { /* ignore */ }
+        }
+    }
 
     const snapshotBtn = document.getElementById('snapshotBtn');
     const resetStatsBtn = document.getElementById('resetStatsBtn');
@@ -1898,8 +1911,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const savedDatasetFlag = localStorage.getItem('ecoscan_save_dataset');
-            isDatasetCaptureEnabled = savedDatasetFlag !== '0';
-            if (datasetCaptureToggle) datasetCaptureToggle.checked = isDatasetCaptureEnabled;
+            syncDatasetCaptureState(savedDatasetFlag !== '0', false);
 
 
 
@@ -2118,10 +2130,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (stopSystemBtn) stopSystemBtn.addEventListener('click', stopSystem);
     if (datasetCaptureToggle) {
         datasetCaptureToggle.addEventListener('change', (e) => {
-            isDatasetCaptureEnabled = !!e.target.checked;
-            try {
-                localStorage.setItem('ecoscan_save_dataset', isDatasetCaptureEnabled ? '1' : '0');
-            } catch (err) { /* ignore */ }
+            syncDatasetCaptureState(e.target.checked, true);
+        });
+    }
+    if (startDatasetConsentToggle) {
+        startDatasetConsentToggle.addEventListener('change', (e) => {
+            syncDatasetCaptureState(e.target.checked, true);
         });
     }
     if (exportDatasetBtn) exportDatasetBtn.addEventListener('click', exportDatasetJSON);
@@ -3434,6 +3448,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (openPdpaBtn && pdpaModalBackdrop) {
         openPdpaBtn.addEventListener('click', () => pdpaModalBackdrop.classList.remove('hidden'));
+    }
+    if (openPdpaFromStartBtn && pdpaModalBackdrop) {
+        openPdpaFromStartBtn.addEventListener('click', () => pdpaModalBackdrop.classList.remove('hidden'));
     }
     if (closePdpaBtn && pdpaModalBackdrop) {
         closePdpaBtn.addEventListener('click', () => pdpaModalBackdrop.classList.add('hidden'));
