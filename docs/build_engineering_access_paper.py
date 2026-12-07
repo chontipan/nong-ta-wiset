@@ -58,6 +58,19 @@ REFS = [
 }""",
     ),
     (
+        "plengvittaya2026",
+        'C. Plengvittaya, D. Sanpote, N. Harnsamut, C. Porkaew, S. Inmanee, S. Chantiratikul, and E. Saklaw, "Hombun Greenfund: A conceptual framework for empowering rural communities towards net zero via AIoT and waste-to-energy," in Proc. IEEE 14th Region 10 Humanitarian Technol. Conf. (R10-HTC), 2026, pp. 1-6. [Online]. Available: https://doi.org/10.1109/R10-HTC69656.2026.11814094',
+        """@inproceedings{plengvittaya2026,
+  author    = {Plengvittaya, Chontipan and Sanpote, Davit and Harnsamut, Nattapon and Porkaew, Chaow and Inmanee, Sujittra and Chantiratikul, Saksun and Saklaw, Eakkapong},
+  title     = {{Hombun Greenfund}: A conceptual framework for empowering rural communities towards net zero via {AIoT} and waste-to-energy},
+  booktitle = {2026 IEEE 14th Region 10 Humanitarian Technology Conference (R10-HTC)},
+  pages     = {1--6},
+  year      = {2026},
+  doi       = {10.1109/R10-HTC69656.2026.11814094},
+  url       = {https://doi.org/10.1109/R10-HTC69656.2026.11814094}
+}""",
+    ),
+    (
         "liu2016",
         'W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.-Y. Fu, and A. C. Berg, "SSD: Single shot multibox detector," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2016, pp. 21-37. [Online]. Available: https://doi.org/10.1007/978-3-319-46448-0_2',
         """@inproceedings{liu2016,
@@ -464,7 +477,7 @@ INTRO_PARAS = [
         "Community sorting points target that 6.27-million-tonne gap, provided residents can tell which bin matches an unfamiliar package at drop-off."
     ),
     (
-        "Nong Ta Wiset (developed for the Waste Hom Boon project) runs waste classification inside a standard browser without a GPU server. "
+        "Nong Ta Wiset (developed under the Hombun Greenfund / Waste Hom Boon framework @cite{plengvittaya2026}) runs waste classification inside a standard browser without a GPU server. "
         "An early SSD-MobileNet @cite{liu2016} build using Microsoft COCO @cite{lin2014} weights fired on just 13.5% of the "
         "849-image AlphaTrash test folder and chose the right bin on 7.1%, because COCO omits most household trash categories. Retraining a "
         "classifier on AlphaTrash @cite{tiyajamorn2019} pushed test accuracy up to 96.0%. That high number, however, turned "
@@ -1177,6 +1190,7 @@ def build_docx(out_path=OUT_DOCX):
 # LaTeX (Official Engineering Access V.2 Template + Overleaf ZIP) Builder
 # ==============================================================================
 _ITALIC_CONTAINERS = [
+    "Proc. IEEE 14th Region 10 Humanitarian Technol. Conf. (R10-HTC)",
     "Proc. IEEE Int. Conf. Cybern. Intell. Syst. (CIS) and IEEE Conf. Robot., Autom. Mechatronics (RAM)",
     "Ext. Abstr. CHI Conf. Hum. Factors Comput. Syst.",
     "Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)",

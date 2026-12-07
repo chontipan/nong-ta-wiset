@@ -61,7 +61,7 @@ $^*$Corresponding Email: \url{chontipan.pl@up.ac.th}
 \section{Introduction}
 Thailand generated 27.20 million tonnes of municipal solid waste in 2024 (\textasciitilde{}74,500 tonnes/day), of which 10.51 million tonnes entered recycling or utilization and 6.27 million tonnes were disposed of improperly \cite{pcd2025}. Community sorting points target that 6.27-million-tonne gap, provided residents can tell which bin matches an unfamiliar package at drop-off.
 
-Nong Ta Wiset (developed for the Waste Hom Boon project) runs waste classification inside a standard browser without a GPU server. An early SSD-MobileNet \cite{liu2016} build using Microsoft COCO \cite{lin2014} weights fired on just 13.5\% of the 849-image AlphaTrash test folder and chose the right bin on 7.1\%, because COCO omits most household trash categories. Retraining a classifier on AlphaTrash \cite{tiyajamorn2019} pushed test accuracy up to 96.0\%. That high number, however, turned out to be misleading for two reasons. First, the train and test folders share rotated shots of the same physical objects taken inside one camera box. Second, once the weights are moved to a different station, camera and background differences cause sharp accuracy loss from dataset bias and domain shift \cite{torralba2011,taori2020}. For low-cost browser kiosks without GPUs, we test a two-stage workflow starting with 8-bit zero-shot CLIP on day one followed by offline linear-probe adaptation on small on-site image batches, alongside WebAssembly latency and hazardous safety-net false-alarm measurements.
+Nong Ta Wiset (developed under the Hombun Greenfund / Waste Hom Boon framework \cite{plengvittaya2026}) runs waste classification inside a standard browser without a GPU server. An early SSD-MobileNet \cite{liu2016} build using Microsoft COCO \cite{lin2014} weights fired on just 13.5\% of the 849-image AlphaTrash test folder and chose the right bin on 7.1\%, because COCO omits most household trash categories. Retraining a classifier on AlphaTrash \cite{tiyajamorn2019} pushed test accuracy up to 96.0\%. That high number, however, turned out to be misleading for two reasons. First, the train and test folders share rotated shots of the same physical objects taken inside one camera box. Second, once the weights are moved to a different station, camera and background differences cause sharp accuracy loss from dataset bias and domain shift \cite{torralba2011,taori2020}. For low-cost browser kiosks without GPUs, we test a two-stage workflow starting with 8-bit zero-shot CLIP on day one followed by offline linear-probe adaptation on small on-site image batches, alongside WebAssembly latency and hazardous safety-net false-alarm measurements.
 
 This paper investigates three questions:
 \begin{itemize}
@@ -293,6 +293,9 @@ This work is partly supported by the Social Innovation Driving Unit (SID) for Up
 \setlength{\parskip}{0pt}
 \bibitem{pcd2025}
 Pollution Control Department, \textit{Thailand State of Pollution Report 2024}. Bangkok, Thailand: Ministry of Natural Resources and Environment, 2025. [Online]. Available: \url{https://www.pcd.go.th}
+
+\bibitem{plengvittaya2026}
+C. Plengvittaya, D. Sanpote, N. Harnsamut, C. Porkaew, S. Inmanee, S. Chantiratikul, and E. Saklaw, "Hombun Greenfund: A conceptual framework for empowering rural communities towards net zero via AIoT and waste-to-energy," in \textit{Proc. IEEE 14th Region 10 Humanitarian Technol. Conf. (R10-HTC)}, 2026, pp. 1-6. doi: 10.1109/R10-HTC69656.2026.11814094.
 
 \bibitem{liu2016}
 W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.-Y. Fu, and A. C. Berg, "SSD: Single shot multibox detector," in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2016, pp. 21-37. doi: 10.1007/978-3-319-46448-0\_2.
