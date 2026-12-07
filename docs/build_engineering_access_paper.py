@@ -822,7 +822,7 @@ DISCUSSION_PARAS = [
         "and sequential CLIP clusters ($\\tau = 0.85$) were neither manually audited per cluster nor computed on TrashNet and "
         "RealWaste, leaving cluster-level significance tests on field batches and fine-tuned MobileNetV3 baselines for future "
         "work. Single-item center framing also leaves crowded sorting trays to object detectors @cite{promboonruang2024}. "
-        "Finally, our WebAssembly timings (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms at "
+        "Finally, our WebAssembly timings (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms "
         "at $4\\times$) were measured in single-thread desktop Chromium 138 over cached weights; we plan to test multi-threaded "
         "WASM with COOP/COEP headers, physical Android tablets with live Mae Chan field captures, and SigLIP or prompt tuning "
         "@cite{zhai2023,zhou2022} next."
@@ -1531,6 +1531,9 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 {render_latex_text(ACK_PARA)}
 
 \begin{{thebibliography}}{{99}}
+\small
+\setlength{{\itemsep}}{{1.5pt}}
+\setlength{{\parskip}}{{0pt}}
 {bibitems_tex}
 \end{{thebibliography}}
 
