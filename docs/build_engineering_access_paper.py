@@ -561,7 +561,11 @@ RESEARCH_GAPS = (
 METHODS_3_1 = (
     "We aligned three public benchmarks totaling 12,970 waste images to span distinct capture environments: AlphaTrash "
     "(5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and "
-    "RealWaste (4,752 photos from an Australian sorting facility). All dataset labels were merged into five waste classes: "
+    "RealWaste (4,752 photos from an Australian sorting facility). AlphaTrash provides our Thai source-box baseline for "
+    "auditing multi-angle object leakage, TrashNet offers a standard clean-background benchmark, and RealWaste tests "
+    "deformed, soiled items under facility lighting; WaRP and TrashBox (@ref{tab:studies}) were excluded because WaRP "
+    "frames overlapping conveyor piles rather than single items and TrashBox mixes web-scraped photos unrelated to a "
+    "fixed station camera. All dataset labels were merged into five waste classes: "
     "plastic, metal, paper/cardboard, organic (food scraps and plants), and general waste (TrashNet trash, RealWaste textiles, "
     "and miscellaneous items). "
     "Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching "
@@ -1380,7 +1384,7 @@ This paper investigates three questions:
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.86\textwidth]{{Figure/fig1_framework_en.jpg}}
+\includegraphics[width=0.84\textwidth]{{Figure/fig1_framework_en.jpg}}
 \caption{{Conceptual research framework linking experimental factors, hypotheses H1--H4, and two-stage kiosk rollout.}}
 \label{{fig:framework}}
 \end{{figure}}
@@ -1391,7 +1395,7 @@ This paper investigates three questions:
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.86\textwidth]{{Figure/fig_datasets_en.jpg}}
+\includegraphics[width=0.84\textwidth]{{Figure/fig_datasets_en.jpg}}
 \caption{{Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.}}
 \label{{fig:datasets}}
 \end{{figure}}
@@ -1432,7 +1436,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{{Figure/fig_architecture_en.jpg}}
+\includegraphics[width=0.84\textwidth]{{Figure/fig_architecture_en.jpg}}
 \caption{{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}}
 \label{{fig:architecture}}
 \end{{figure}}
@@ -1480,7 +1484,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{{Figure/fig2_results_en.jpg}}
+\includegraphics[width=0.84\textwidth]{{Figure/fig2_results_en.jpg}}
 \caption{{(a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
 \label{{fig:results}}
 \end{{figure}}
@@ -1489,7 +1493,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{{Figure/fig3_confusion_en.jpg}}
+\includegraphics[width=0.84\textwidth]{{Figure/fig3_confusion_en.jpg}}
 \caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}}
 \label{{fig:confusion}}
 \end{{figure}}
@@ -1524,7 +1528,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{thebibliography}}{{99}}
 \small
-\setlength{{\itemsep}}{{1.5pt}}
+\setlength{{\itemsep}}{{0.5pt}}
 \setlength{{\parskip}}{{0pt}}
 {bibitems_tex}
 \end{{thebibliography}}
