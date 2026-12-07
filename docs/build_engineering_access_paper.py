@@ -13,6 +13,7 @@ LATEX_DIR = DOCS_DIR / "engineering_access_latex"
 LATEX_DIR.mkdir(parents=True, exist_ok=True)
 
 FIG1_SRC = DOCS_DIR / "fig1_framework_en.jpg"
+FIG_ARCH_SRC = DOCS_DIR / "fig_architecture_en.jpg"
 FIG2_SRC = DOCS_DIR / "fig2_results_en.jpg"
 FIG3_SRC = DOCS_DIR / "fig3_confusion_en.jpg"
 OUT_DOCX = DOCS_DIR / "paper_nongtawiset_engineering_access.docx"
@@ -28,8 +29,9 @@ DOCX_REF_MAP = {
     "tab:few_shot": "Table 4",
     "tab:quant": "Table 5",
     "fig:framework": "Fig. 1",
-    "fig:results": "Fig. 2",
-    "fig:confusion": "Fig. 3",
+    "fig:architecture": "Fig. 2",
+    "fig:results": "Fig. 3",
+    "fig:confusion": "Fig. 4",
     "eq:cosine_group": "(1)",
     "sec:quant": "4.3",
 }
@@ -649,7 +651,7 @@ METHODS_3_4 = (
 
 METHODS_3_5_PARAS = [
     (
-        "The Nong Ta Wiset web application implements these findings across five software subsystems (@ref{tab:se_arch}). "
+        "The Nong Ta Wiset web application implements these findings across five software subsystems (@ref{tab:se_arch}, @ref{fig:architecture}). "
         "Client-side inference runs behind a Strategy-pattern adapter (ai-vision.js) applying a fixed 72% center-focus crop "
         "across three browser backends: RecycleNet-Small (6.4 MB), a retrained Waste3Bin-v2 classifier (6.1 MB), and INT8 "
         "CLIP ViT-B/32 (89.1 MB). Keeping the 6.1–6.4 MB MobileNetV3-Small models alongside 89.1 MB INT8 CLIP lowers mobile "
@@ -1148,6 +1150,11 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
         TABLE_SE_ROWS,
     )
 
+    add_figure(
+        FIG_ARCH_SRC,
+        "Fig. 2. System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.",
+    )
+
     # --- 4. Results ---
     add_h1("4. Results")
     add_h2("4.1 Object Leakage and Cross-Dataset Degradation (H1–H3)")
@@ -1172,10 +1179,10 @@ def build_docx(out_path=OUT_DOCX, blind: bool = False):
         note="Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$)."
     )
 
-    add_figure(FIG2_SRC, "Fig. 2. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
+    add_figure(FIG2_SRC, "Fig. 3. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
 
     add_p(RESULTS_4_2_ERROR, first_indent=0.75)
-    add_figure(FIG3_SRC, "Fig. 3. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
+    add_figure(FIG3_SRC, "Fig. 4. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
 
     add_h2("4.3 Quantized Edge Footprint and Browser Latency")
     for para in RESULTS_4_3:
@@ -1270,6 +1277,7 @@ def build_title_page_docx():
 # ==============================================================================
 def build_latex():
     shutil.copy2(FIG1_SRC, LATEX_DIR / FIG1_SRC.name)
+    shutil.copy2(FIG_ARCH_SRC, LATEX_DIR / FIG_ARCH_SRC.name)
     shutil.copy2(FIG2_SRC, LATEX_DIR / FIG2_SRC.name)
     if FIG3_SRC.exists():
         shutil.copy2(FIG3_SRC, LATEX_DIR / FIG3_SRC.name)
@@ -1419,6 +1427,13 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \caption{{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}}
 \label{{tab:se_arch}}
 \end{{table*}}
+
+\begin{{figure*}}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{{fig_architecture_en.jpg}}
+\caption{{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}}
+\label{{fig:architecture}}
+\end{{figure*}}
 
 \section{{Results}}
 \subsection{{Object Leakage and Cross-Dataset Degradation (H1--H3)}}
