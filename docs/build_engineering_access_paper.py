@@ -655,7 +655,7 @@ METHODS_3_5_PARAS = [
         "Client-side inference runs behind a Strategy-pattern adapter (ai-vision.js) applying a fixed 72% center-focus crop "
         "across three browser backends: RecycleNet-Small (6.4 MB), a retrained Waste3Bin-v2 classifier (6.1 MB), and INT8 "
         "CLIP ViT-B/32 (89.1 MB). Keeping the 6.1–6.4 MB MobileNetV3-Small models alongside 89.1 MB INT8 CLIP lowers mobile "
-        "download size and holds latency near 40 ms under $4\\times$ CPU throttling, while URL parameters (?model=clip) or "
+        "download size and CPU latency on smartphones, while URL parameters (?model=clip) or "
         "in-app settings switch backends without altering UI code. Packaging the kiosk as an offline-first Progressive Web "
         "App (PWA) with versioned Service Worker caching (sw.js, retaining cached CLIP weights across updates) keeps sorting "
         "available during rural network outages. A standby Start/Stop gate (#startSystemOverlay and #stopSystemBtn) prevents "
@@ -802,49 +802,41 @@ DISCUSSION_PARAS = [
     ),
     (
         "Relative to earlier waste-sorting studies reporting 89–96% within-dataset accuracy on TrashNet @cite{yang2016}, "
-        "AlphaTrash @cite{tiyajamorn2019}, RealWaste @cite{single2023}, and WaRP @cite{yudin2024}, or server-side GPU and "
+        "AlphaTrash @cite{tiyajamorn2019}, RealWaste @cite{single2023}, and WaRP @cite{yudin2024}, or server-GPU and "
         "bounding-box pipelines in TrashBox @cite{kumsetty2022} and YOLOv5 @cite{promboonruang2024}, enforcing object-disjoint "
-        "splits lowered AlphaTrash linear-probe accuracy to 86.9% and exposed a 35.5–38.6% cross-site floor with 14.6–18.4% "
-        "false empty-frame rejections. Zero-shot and 50-shot CLIP probes closed that gap to 82.4–86.5% balanced accuracy "
-        "(93.2–93.8% bin accuracy) without bounding-box labels or server GPUs."
+        "and cross-site splits cut single-box classifier accuracy by more than half. Zero-shot and 50-shot CLIP probes recovered "
+        "82.4–86.5% balanced accuracy (93.2–93.8% bin accuracy) without bounding-box annotation or server GPUs."
     ),
     (
-        "The Nong Ta Wiset prototype (https://nongtawiset.web.app/?model=clip) implements this two-stage cycle directly in "
-        "the browser. Tapping the standby Start button launches 8-bit zero-shot CLIP immediately with no prior local dataset "
-        "(76.0–87.4% day-one bin accuracy), while smartphone users default to the 6.1–6.4 MB MobileNetV3 models and can switch "
-        "to CLIP in settings. Leaving the toggleable dataset capture switch active (enabled by default, opt-out) accumulates "
-        "224×224 cropped snapshots toward the ~250 verified images (50 per class) needed for offline Stage 2 linear-probe "
-        "retraining (93.2–93.8% bin accuracy)."
+        "These results translate into concrete practices across three roles. Benchmark authors should report object-disjoint "
+        "splits and at least one unseen dataset alongside single-site scores so multi-angle photo overlap does not mask "
+        "overfitting. Municipal operators can deploy the Nong Ta Wiset two-stage cycle (https://nongtawiset.web.app/?model=clip), "
+        "launching on day-one zero-shot CLIP (76.0–87.4% bin accuracy) and refitting an offline local linear probe once 50 clean "
+        "crops per class accumulate via toggleable capture, without mixing mismatched public datasets. Software engineers "
+        "building unattended browser kiosks benefit from dual-tier CLIP and MobileNetV3 routing, sliding-window frame voting, "
+        "gated safety-net margins (0.00% false hazardous alerts on TrashNet), and explicit confirmation on hazardous calls."
     ),
     (
-        "For benchmark authors, reporting object-disjoint splits and at least one unseen dataset alongside single-site "
-        "accuracy prevents multi-angle photo overlap from masking overfitting. Municipal kiosk operators can deploy day-one "
-        "zero-shot CLIP and refit a local linear probe once 50 clean crops per class accumulate, omitting mismatched public "
-        "datasets from retraining. On the implementation side, unattended browser kiosks benefit from dual-tier CLIP and "
-        "MobileNetV3 routing, sliding-window frame voting, gated safety-net margins (reducing TrashNet false hazardous alerts "
-        "to 0.00%), and confirmation prompts on hazardous calls."
-    ),
-    (
-        "Four constraints bound the current results. Cross-dataset evaluation used public repositories rather than live "
-        "photos from Mae Chan kiosks. Sequential CLIP clustering ($\\tau = 0.85$) was not manually audited cluster by cluster "
-        "or applied to TrashNet and RealWaste, leaving cluster-level significance testing on field batches and fine-tuned "
-        "MobileNetV3 comparisons for follow-up work. Single-item center framing does not handle crowded sorting trays, where "
-        "object detectors @cite{promboonruang2024} remain necessary. Finally, the measured WebAssembly latencies (8.2–137.1 ms "
-        "at $1\\times$; 40.1–636.3 ms at $4\\times$) come from single-thread desktop Chromium 138 over cached weights; "
-        "multi-threaded WASM with COOP/COEP headers, physical Android tablet benchmarks using live Mae Chan field captures, "
-        "and SigLIP or prompt-tuning extensions @cite{zhai2023,zhou2022} remain next steps."
+        "Four constraints bound the current results. Cross-dataset evaluation relied on public repositories rather than "
+        "on-station kiosk photos, and sequential CLIP clustering ($\\tau = 0.85$) was not manually audited cluster by cluster "
+        "or applied to TrashNet and RealWaste, leaving cluster-level significance tests on field batches and fine-tuned "
+        "MobileNetV3 comparisons for follow-up work. Single-item center framing also leaves crowded sorting trays to object "
+        "detectors @cite{promboonruang2024}. Measured WebAssembly latencies (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms at "
+        "$4\\times$) reflect single-thread desktop Chromium 138 over cached weights; multi-threaded WASM with COOP/COEP headers, "
+        "physical Android tablet benchmarks using live Mae Chan field captures, and SigLIP or prompt-tuning extensions "
+        "@cite{zhai2023,zhou2022} remain next steps."
     ),
 ]
 
 CONCLUSION_PARA = (
-    "Single-dataset random splits make waste classifiers appear more reliable than they are in the field, hiding both "
-    "object leakage (7.1 points on AlphaTrash for MobileNetV2) and domain overfitting (dropping the deployed model "
-    "from 96.0% to 35.5–38.6% across unseen datasets). Across AlphaTrash, TrashNet, and RealWaste, 8-bit zero-shot CLIP "
-    "supports day-one bin sorting (76.0–87.4% bin accuracy), and fitting a local linear probe on 50 clean on-site photos per "
-    "class reaches 93.2–93.8% bin accuracy without mixing mismatched public data. On the engineering side, combining 89.1 MB "
-    "INT8 CLIP (137.1 ms desktop WebAssembly) with lightweight MobileNetV3 fallbacks (0.00% gated false-hazardous rate on TrashNet), "
-    "toggleable crop capture (enabled by default, opt-out), and CI/CD security-rule gates makes browser-based community kiosks "
-    "practical without server GPUs. Future work will validate this workflow on live partner-kiosk photos and physical Android tablets."
+    "Single-dataset random splits overstate field readiness in waste classification by hiding object leakage (7.1 percentage "
+    "points on AlphaTrash for MobileNetV2) and cross-site overfitting (dropping the deployed model from 96.0% to 35.5–38.6%). "
+    "Across AlphaTrash, TrashNet, and RealWaste, 8-bit zero-shot CLIP enables day-one bin sorting (76.0–87.4% bin accuracy), "
+    "and an offline linear probe fitted on 50 local images per class reaches 93.2–93.8% bin accuracy while outperforming "
+    "source-mixed training in every setting. Pairing 89.1 MB INT8 CLIP (137.1 ms desktop WebAssembly) with lightweight "
+    "MobileNetV3 fallbacks, temporal voting, gated hazardous safety-nets, and CI/CD security checks demonstrates a practical "
+    "browser-only architecture for community kiosks without server GPUs. Future work will validate this pipeline on live "
+    "partner-kiosk captures and physical Android tablets."
 )
 
 ACK_PARA = (
