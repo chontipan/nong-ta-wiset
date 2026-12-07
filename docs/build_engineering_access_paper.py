@@ -294,6 +294,21 @@ REFS = [
 }""",
     ),
     (
+        "mewada2025",
+        'D. Mewada, E. M. Grua, C. Eising, P. Denny, P. Van de Ven, and A. Scanlan, "Zero-shot learning for sustainable municipal waste classification," Recycling, vol. 10, no. 4, p. 144, 2025. [Online]. Available: https://doi.org/10.3390/recycling10040144',
+        """@article{mewada2025,
+  author  = {Mewada, Dishant and Grua, Eoin Martino and Eising, Ciaran and Denny, Patrick and Van de Ven, Pepijn and Scanlan, Anthony},
+  title   = {Zero-shot learning for sustainable municipal waste classification},
+  journal = {Recycling},
+  volume  = {10},
+  number  = {4},
+  pages   = {144},
+  year    = {2025},
+  doi     = {10.3390/recycling10040144},
+  url     = {https://doi.org/10.3390/recycling10040144}
+}""",
+    ),
+    (
         "zhou2022",
         'K. Zhou, J. Yang, C. C. Loy, and Z. Liu, "Learning to prompt for vision-language models," Int. J. Comput. Vis., vol. 130, no. 9, pp. 2337-2348, 2022. [Online]. Available: https://doi.org/10.1007/s11263-022-01653-1',
         """@article{zhou2022,
@@ -334,6 +349,36 @@ REFS = [
   year    = {1947},
   doi     = {10.1007/BF02295996},
   url     = {https://doi.org/10.1007/BF02295996}
+}""",
+    ),
+    (
+        "martinez2022",
+        'S. Martínez-Fernández, J. Bogner, X. Franch, M. Oriol, J. Siebert, A. Trendowicz, A. M. Vollmer, and S. Wagner, "Software engineering for AI-based systems: A survey," ACM Trans. Softw. Eng. Methodol., vol. 31, no. 2, pp. 1-59, 2022. [Online]. Available: https://doi.org/10.1145/3487043',
+        """@article{martinez2022,
+  author  = {Mart{\\'\\i}nez-Fern{\\'a}ndez, Silverio and Bogner, Justus and Franch, Xavier and Oriol, Marc and Siebert, Julien and Trendowicz, Adam and Vollmer, Anna Maria and Wagner, Stefan},
+  title   = {Software engineering for {AI}-based systems: A survey},
+  journal = {ACM Transactions on Software Engineering and Methodology},
+  volume  = {31},
+  number  = {2},
+  pages   = {1--59},
+  year    = {2022},
+  doi     = {10.1145/3487043},
+  url     = {https://doi.org/10.1145/3487043}
+}""",
+    ),
+    (
+        "washizaki2022",
+        'H. Washizaki, F. Khomh, Y.-G. Gueheneuc, H. Takeuchi, N. Natori, T. Doi, and S. Okuda, "Software-engineering design patterns for machine learning applications," Computer, vol. 55, no. 3, pp. 30-39, 2022. [Online]. Available: https://doi.org/10.1109/MC.2021.3137227',
+        """@article{washizaki2022,
+  author  = {Washizaki, Hironori and Khomh, Foutse and Gueheneuc, Yann-Gael and Takeuchi, Hironori and Natori, Naotake and Doi, Takuo and Okuda, Satoshi},
+  title   = {Software-engineering design patterns for machine learning applications},
+  journal = {Computer},
+  volume  = {55},
+  number  = {3},
+  pages   = {30--39},
+  year    = {2022},
+  doi     = {10.1109/MC.2021.3137227},
+  url     = {https://doi.org/10.1109/MC.2021.3137227}
 }""",
     ),
 ]
@@ -547,7 +592,8 @@ RELATED_PARAS = [
         "Running inside standard kiosk browsers without GPUs also restricts backbone size. MobileNetV2 @cite{sandler2018} "
         "and MobileNetV3 @cite{howard2019} run quickly on CPU and power tools such as Teachable Machine @cite{carney2020}, "
         "yet ImageNet-trained CNN features tend to overfit studio lighting and box edges. Vision-language encoders such as CLIP @cite{radford2021} and SigLIP @cite{zhai2023} align visual features with "
-        "text descriptions learned from web-scale image-text pairs. Adapting a frozen encoder via linear probing or prompt "
+        "text descriptions learned from web-scale image-text pairs. Recent work has also applied zero-shot vision-language "
+        "models such as OpenCLIP to municipal waste classification on TrashNet @cite{mewada2025}. Adapting a frozen encoder via linear probing or prompt "
         "tuning instead of full fine-tuning @cite{zhou2022} reduces overfitting on 10–50 local images per class, whereas "
         "combining mismatched public datasets during adaptation risks label shift @cite{lipton2018} whenever sites assign "
         "items to different waste categories."
@@ -652,7 +698,8 @@ METHODS_3_4 = (
 
 METHODS_3_5_PARAS = [
     (
-        "The Nong Ta Wiset web application implements these findings across five software subsystems (@ref{tab:se_arch}, @ref{fig:architecture}). "
+        "Following software engineering practices and design patterns for AI-based systems @cite{martinez2022,washizaki2022}, "
+        "the Nong Ta Wiset web application implements these findings across five software subsystems (@ref{tab:se_arch}, @ref{fig:architecture}). "
         "Client-side inference runs behind a Strategy-pattern inference adapter applying a fixed 72% center-focus crop "
         "across three browser backends: RecycleNet-Small (6.4 MB), a retrained Waste3Bin-v2 classifier (6.1 MB), and INT8 "
         "CLIP ViT-B/32 (89.1 MB). Keeping the 6.1–6.4 MB MobileNetV3-Small models alongside 89.1 MB INT8 CLIP lowers mobile "
@@ -1217,6 +1264,7 @@ _ITALIC_CONTAINERS = [
     "Proc. 31st Conf. Open Innovations Assoc. (FRUCT)",
     "Report on Thailand Municipal Solid Waste Disposal Facilities 2023",
     "Thailand State of Pollution Report 2024",
+    "ACM Trans. Softw. Eng. Methodol.",
     "Proc. Eur. Conf. Comput. Vis. (ECCV)",
     "Adv. Neural Inf. Process. Syst. (NeurIPS)",
     "Proc. Int. Conf. Mach. Learn. (ICML)",
@@ -1225,6 +1273,7 @@ _ITALIC_CONTAINERS = [
     "Eng. Access",
     "Information",
     "Psychometrika",
+    "Recycling",
 ]
 
 
@@ -1247,6 +1296,8 @@ def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
         esc = container.replace("&", r"\&").replace("_", r"\_")
         if esc in txt and rf"\textit{{{esc}}}" not in txt:
             txt = txt.replace(esc, rf"\textit{{{esc}}}", 1)
+    if ", Computer, vol." in txt:
+        txt = txt.replace(", Computer, vol.", r", \textit{Computer}, vol.", 1)
     for idx, url in enumerate(urls):
         txt = txt.replace(f"@@URL{idx}@@", rf"\url{{{url}}}")
     return rf"\bibitem{{{key}}}" + "\n" + txt
