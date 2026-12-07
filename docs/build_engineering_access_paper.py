@@ -512,6 +512,14 @@ INTRO_RQS = [
     ("RQ3 (On-Site Data & Mixing)", "How well does a CLIP linear probe perform with 10 or 50 local images per class, and does mixing AlphaTrash improve or reduce accuracy?"),
 ]
 
+INTRO_CONTRIBUTIONS = (
+    "This study makes three contributions. We quantify object-level leakage on AlphaTrash (997 object clusters) and "
+    "cross-dataset accuracy loss on unseen TrashNet and RealWaste sets. We show that a two-stage CLIP ViT-B/32 workflow "
+    "(day-one zero-shot sorting followed by a 50-shot local linear probe) outperforms MobileNetV2 and rejects "
+    "source-dataset mixing across all tested regimes. We also provide a reproducible browser-only kiosk architecture "
+    "with Chromium 138 WebAssembly latency measurements, production hazardous false-alarm audits, and automated CI/CD gates."
+)
+
 RELATED_PARAS = [
     (
         "Existing waste benchmarks vary in camera hardware, background, and region: TrashNet @cite{yang2016} provides 2,527 "
@@ -1077,6 +1085,7 @@ def build_docx(out_path=OUT_DOCX):
           first_indent=0.75, space_after=3)
     for tag, body in INTRO_RQS:
         add_p(f"• {tag}: {body}", left_indent=1.0, space_after=2)
+    add_p(INTRO_CONTRIBUTIONS, first_indent=0.75)
 
     # --- 2. Related Work and Research Hypotheses ---
     add_h1("2. Related Work and Research Hypotheses")
@@ -1273,6 +1282,8 @@ In this study, we answer three research questions:
 \begin{{itemize}}
 {rqs_tex}
 \end{{itemize}}
+
+{render_latex_text(INTRO_CONTRIBUTIONS)}
 
 \section{{Related Work and Research Hypotheses}}
 {rel_tex}

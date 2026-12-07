@@ -44,6 +44,8 @@ In this study, we answer three research questions:
   \item \textbf{RQ3 (On-Site Data \& Mixing)}: How well does a CLIP linear probe perform with 10 or 50 local images per class, and does mixing AlphaTrash improve or reduce accuracy?
 \end{itemize}
 
+This study makes three contributions. We quantify object-level leakage on AlphaTrash (997 object clusters) and cross-dataset accuracy loss on unseen TrashNet and RealWaste sets. We show that a two-stage CLIP ViT-B/32 workflow (day-one zero-shot sorting followed by a 50-shot local linear probe) outperforms MobileNetV2 and rejects source-dataset mixing across all tested regimes. We also provide a reproducible browser-only kiosk architecture with Chromium 138 WebAssembly latency measurements, production hazardous false-alarm audits, and automated CI/CD gates.
+
 \section{Related Work and Research Hypotheses}
 Existing waste benchmarks vary in camera hardware, background, and region: TrashNet \cite{yang2016} provides 2,527 items on white paper across six categories, TrashBox \cite{kumsetty2022} spans 17,785 web and field photos including e-waste and medical waste, RealWaste \cite{single2023} contains 4,752 sorting-facility photos across nine Australian classes, WaRP \cite{yudin2024} holds over 10,000 industrial conveyor-belt frames, and AlphaTrash \cite{tiyajamorn2019} captures 5,691 Thai waste photos in five classes inside a Raspberry Pi camera box. Although those studies report 89--96\% accuracy on single datasets, none checked whether rotated shots of the same piece appeared in both train and test splits or tested transfer to an unseen station (Table~\ref{tab:studies}).
 
