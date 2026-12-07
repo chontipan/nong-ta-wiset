@@ -18,6 +18,7 @@ LATEX_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 FIG1_SRC = DOCS_DIR / "fig1_framework_en.jpg"
 FIG_DATASETS_SRC = DOCS_DIR / "fig_datasets_en.jpg"
+FIG_PIPELINE_SRC = DOCS_DIR / "fig_pipeline_en.jpg"
 FIG_ARCH_SRC = DOCS_DIR / "fig_architecture_en.jpg"
 FIG2_SRC = DOCS_DIR / "fig2_results_en.jpg"
 FIG3_SRC = DOCS_DIR / "fig3_confusion_en.jpg"
@@ -34,9 +35,10 @@ DOCX_REF_MAP = {
     "tab:quant": "Table 5",
     "fig:framework": "Fig. 1",
     "fig:datasets": "Fig. 2",
-    "fig:architecture": "Fig. 3",
-    "fig:results": "Fig. 4",
-    "fig:confusion": "Fig. 5",
+    "fig:pipeline": "Fig. 3",
+    "fig:architecture": "Fig. 4",
+    "fig:results": "Fig. 5",
+    "fig:confusion": "Fig. 6",
     "eq:cosine_group": "(1)",
 }
 
@@ -628,7 +630,7 @@ METHODS_3_3_ITEMS = [
 ]
 
 METHODS_3_4 = (
-    "TrashNet and RealWaste served as unseen target stations under four regimes: (1) training on all AlphaTrash photos, "
+    "TrashNet and RealWaste served as unseen target stations under four regimes (@ref{fig:pipeline}): (1) training on all AlphaTrash photos, "
     "(2) zero-shot CLIP, (3) on-site photos only with $k = 10$ or $50$ samples per class, and (4) AlphaTrash combined with $k$ on-site "
     "photos weighted $10\\times$ higher so the 5,691 AlphaTrash images would not swamp 50–250 local images when testing H4. "
     "Five random seeds were evaluated for regimes (3) and (4), reporting class-balanced accuracy (to prevent majority classes "
@@ -1118,6 +1120,10 @@ def build_docx(out_path=OUT_DOCX):
 
     add_h2("D. Cross-Dataset Protocol, Statistical Testing, and Ethics")
     add_p(METHODS_3_4, first_indent=0.75)
+    add_figure(
+        FIG_PIPELINE_SRC,
+        "Fig. 3. Overview of the experimental pipeline and model evaluation design, from multi-dataset object-disjoint partitioning and 224×224 preprocessing through frozen MobileNetV2 and CLIP ViT-B/32 encoders, four adaptation regimes, and five-class to two-bin output mapping.",
+    )
 
     add_h2("E. Software Architecture and Deployment Engineering")
     for para in METHODS_3_5_PARAS:
@@ -1131,7 +1137,7 @@ def build_docx(out_path=OUT_DOCX):
 
     add_figure(
         FIG_ARCH_SRC,
-        "Fig. 3. System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.",
+        "Fig. 4. System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.",
     )
 
     # --- 4. Results ---
@@ -1158,10 +1164,10 @@ def build_docx(out_path=OUT_DOCX):
         note="Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$)."
     )
 
-    add_figure(FIG2_SRC, "Fig. 4. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
+    add_figure(FIG2_SRC, "Fig. 5. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
 
     add_p(RESULTS_4_2_ERROR, first_indent=0.75)
-    add_figure(FIG3_SRC, "Fig. 5. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
+    add_figure(FIG3_SRC, "Fig. 6. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
 
     add_h2("C. Quantized Edge Footprint and Browser Latency")
     for para in RESULTS_4_3:
@@ -1249,13 +1255,13 @@ def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
 
 def build_latex():
     # Clean legacy root copies if present so Figure/ is the canonical location
-    for old_name in ("main.tex", FIG1_SRC.name, FIG_DATASETS_SRC.name, FIG_ARCH_SRC.name, FIG2_SRC.name, FIG3_SRC.name):
+    for old_name in ("main.tex", FIG1_SRC.name, FIG_DATASETS_SRC.name, FIG_PIPELINE_SRC.name, FIG_ARCH_SRC.name, FIG2_SRC.name, FIG3_SRC.name):
         old_p = LATEX_DIR / old_name
         if old_p.exists():
             old_p.unlink()
 
     fig_files = []
-    for src in (FIG1_SRC, FIG_DATASETS_SRC, FIG_ARCH_SRC, FIG2_SRC, FIG3_SRC):
+    for src in (FIG1_SRC, FIG_DATASETS_SRC, FIG_PIPELINE_SRC, FIG_ARCH_SRC, FIG2_SRC, FIG3_SRC):
         if src.exists():
             dst = LATEX_FIG_DIR / src.name
             shutil.copy2(src, dst)
@@ -1312,6 +1318,10 @@ def build_latex():
 \setlength{{\emergencystretch}}{{1.5em}}
 \renewcommand{{\topfraction}}{{0.85}}
 \renewcommand{{\textfraction}}{{0.10}}
+\renewcommand{{\floatpagefraction}}{{0.85}}
+\setlength{{\textfloatsep}}{{12pt plus 2pt minus 2pt}}
+\setlength{{\intextsep}}{{12pt plus 2pt minus 2pt}}
+\setlength{{\floatsep}}{{12pt plus 2pt minus 2pt}}
 
 %%% ====================================================================
 %%% Header settings (Official Engineering Access V.2 Style)
@@ -1427,6 +1437,13 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \subsection{{\normalfont\textit{{Cross-Dataset Protocol, Statistical Testing, and Ethics}}}}
 {render_latex_text(METHODS_3_4)}
 
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{{Figure/fig_pipeline_en.jpg}}
+\caption{{Overview of the experimental pipeline and model evaluation design, from multi-dataset object-disjoint partitioning and $224\times224$ preprocessing through frozen MobileNetV2 and CLIP ViT-B/32 encoders, four adaptation regimes, and five-class to two-bin output mapping.}}
+\label{{fig:pipeline}}
+\end{{figure}}
+
 \subsection{{\normalfont\textit{{Software Architecture and Deployment Engineering}}}}
 {m35_tex}
 
@@ -1496,7 +1513,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.84\textwidth]{{Figure/fig2_results_en.jpg}}
+\includegraphics[width=0.74\textwidth]{{Figure/fig2_results_en.jpg}}
 \caption{{(a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
 \label{{fig:results}}
 \end{{figure}}
@@ -1505,7 +1522,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.84\textwidth]{{Figure/fig3_confusion_en.jpg}}
+\includegraphics[width=0.74\textwidth]{{Figure/fig3_confusion_en.jpg}}
 \caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2{{,}}277$, including glass).}}
 \label{{fig:confusion}}
 \end{{figure}}
@@ -1541,7 +1558,8 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \begin{{thebibliography}}{{99}}
 \small
 \raggedright
-\setlength{{\itemsep}}{{1.5pt}}
+\setlength{{\itemsep}}{{1pt}}
+\setlength{{\parsep}}{{0pt}}
 \setlength{{\parskip}}{{0pt}}
 {bibitems_tex}
 \end{{thebibliography}}
