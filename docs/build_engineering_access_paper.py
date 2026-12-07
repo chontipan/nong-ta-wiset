@@ -551,30 +551,33 @@ HYPOTHESES = [
 ]
 
 RESEARCH_GAPS = (
-    "@ref{tab:studies} highlights three unaddressed gaps in the waste-classification literature: object-level leakage "
-    "across random splits is not audited (RQ1/H1), cross-dataset transfer of browser-sized models outside single camera "
-    "boxes is not measured (RQ2/H2–H3), and the effect of mixing public source data with small target-site batches, "
-    "together with browser WebAssembly latency and hazardous false-alarm rates, remains untested (RQ3/H4). To evaluate "
-    "these factors, we formulated four hypotheses (@ref{fig:framework}):"
+    "As summarized in @ref{tab:studies}, prior waste-sorting studies leave three practical questions open. None audited "
+    "same-object leakage across random splits (RQ1), measured how browser-sized models transfer outside one camera box "
+    "(RQ2), or tested whether mixing public datasets helps small local batches alongside browser WebAssembly speed and "
+    "hazardous false-alarm checks (RQ3). We test four hypotheses (@ref{fig:framework}):"
 )
 
-METHODS_3_1 = (
-    "We aligned three public benchmarks totaling 12,970 waste images to span distinct capture environments: AlphaTrash "
-    "(5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and "
-    "RealWaste (4,752 photos from an Australian sorting facility). AlphaTrash provides our Thai source-box baseline for "
-    "auditing multi-angle object leakage, TrashNet offers a standard clean-background benchmark, and RealWaste tests "
-    "deformed, soiled items under facility lighting; WaRP and TrashBox (@ref{tab:studies}) were excluded because WaRP "
-    "frames overlapping conveyor piles rather than single items and TrashBox mixes web-scraped photos unrelated to a "
-    "fixed station camera. All dataset labels were merged into five waste classes: "
-    "plastic, metal, paper/cardboard, organic (food scraps and plants), and general waste (TrashNet trash, RealWaste textiles, "
-    "and miscellaneous items). "
-    "Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching "
-    "labels, leaving five shared classes on AlphaTrash (5,691 images) and RealWaste (4,752 images) and four shared non-glass "
-    "classes on TrashNet ($n = 2,026$ images, which has no organic class). For bin-level routing, glass remained included "
-    "with plastic, metal, and paper under the recycling bin, while organic and general items mapped to the general bin. "
-    "Representative samples across all three benchmarks (@ref{fig:datasets}) illustrate both the camera-background domain shift "
-    "and the category-composition mismatch in the general-waste class."
-)
+METHODS_3_1_PARAS = [
+    (
+        "We evaluated three public benchmarks totaling 12,970 waste images from distinct capture setups: AlphaTrash "
+        "(5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and "
+        "RealWaste (4,752 photos from an Australian sorting facility). AlphaTrash serves as our Thai source-box baseline "
+        "for auditing multi-angle object leakage, TrashNet provides a clean-background reference, and RealWaste tests "
+        "deformed, soiled items under facility lighting. WaRP and TrashBox (@ref{tab:studies}) were left out because WaRP "
+        "frames overlapping conveyor piles rather than single items and TrashBox mixes web-scraped photos unrelated to a "
+        "fixed station camera."
+    ),
+    (
+        "To compare across datasets, we mapped native labels into five shared material classes: plastic, metal, "
+        "paper/cardboard, organic (food scraps and plants), and general waste (TrashNet trash, RealWaste textiles, and "
+        "miscellaneous items). Because AlphaTrash has no glass class, we excluded glass when computing class-balanced "
+        "accuracy so every model was scored on shared labels: five classes on AlphaTrash (5,691 images) and RealWaste "
+        "(4,752 images), and four non-glass classes on TrashNet ($n = 2,026$, which has no organic class). When scoring "
+        "bin-level accuracy, we kept glass in the test set: plastic, metal, paper, and glass route to the recycling bin, "
+        "whereas organic and general waste route to the general bin. Sample images in @ref{fig:datasets} show both the "
+        "background shift across cameras and the different items grouped under general waste."
+    ),
+]
 
 METHODS_3_2 = (
     "Inspecting the AlphaTrash folders turned up 439 files suffixed with '- Copy', and even after excluding copy filenames, "
@@ -705,14 +708,15 @@ RESULTS_4_2 = [
         "$k=50$: $p = 8.8\\mathrm{e}{-17}$), rejecting H4."
     ),
     (
-        "Unlike the FP32 cross-seed benchmark in @ref{tab:few_shot}, two ablations using quantized INT8 CLIP embeddings on TrashNet "
-        "(four shared non-glass classes, $n = 2,026$, seeds 0–4) checked whether these results were caused by regularization choice or "
-        "unmatched classes. First, replacing the 5-class cached AlphaTrash subset ($n = 800$) with a class-set-matched 4-class subset ($n = 640$, dropping Organic) at $k = 10$ recovered only 0.1 points "
-        "(74.3 ± 2.5% vs. 74.2 ± 2.4%), still 4.5 points below on-site-only training (78.8 ± 2.5%; per-seed exact McNemar median "
-        "$p = 1.64\\mathrm{e}{-5}$, range $4.10\\mathrm{e}{-18}$ to 0.170), while matching at $k = 50$ when only 640 source images remain "
-        "(85.7 ± 0.9% vs. 85.9 ± 0.9%). Second, sweeping regularization $C \\in \\{0.1, 1, 10, 100\\}$ showed stable accuracy around "
-        "the fixed $C = 10$ choice at both $k = 10$ (75.4%, 76.7%, 78.8%, and 78.5%) and $k = 50$ (82.9%, 84.0%, 85.9%, and 86.2%, "
-        "within 0.3 points of the highest value)."
+        "To check whether regularization or unmatched classes caused the mixing drop in @ref{tab:few_shot}, we ran two "
+        "additional checks on TrashNet (four shared non-glass classes, $n = 2,026$, seeds 0–4) using quantized INT8 CLIP "
+        "embeddings and a balanced 800-image AlphaTrash sample (160 images per class). Dropping AlphaTrash's unmatched "
+        "Organic class ($n = 640$ remaining) barely changed the $k = 10$ mixed score (74.3 ± 2.5% vs. 74.2 ± 2.4%) and "
+        "stayed 4.5 points behind on-site-only training (78.8 ± 2.5%; median per-seed McNemar $p = 1.64\\mathrm{e}{-5}$, "
+        "range $4.10\\mathrm{e}{-18}$ to 0.170). At $k = 50$, that smaller 640-image mix nearly caught up to on-site-only "
+        "training (85.7 ± 0.9% vs. 85.9 ± 0.9%). Varying regularization $C \\in \\{0.1, 1, 10, 100\\}$ also changed little "
+        "around our fixed $C = 10$ setting at $k = 10$ (75.4%, 76.7%, 78.8%, 78.5%) and $k = 50$ (82.9%, 84.0%, 85.9%, "
+        "86.2%, within 0.3 points of the highest score)."
     ),
 ]
 
@@ -723,17 +727,17 @@ TABLE3_ROWS = [
 ]
 
 RESULTS_4_2_ERROR = (
-    "To diagnose class-level errors on the quantized INT8 CLIP encoder deployed in the kiosk, @ref{fig:confusion} plots "
-    "row-normalized confusion matrices on two held-out sets. Under zero-shot inference on a balanced five-class AlphaTrash "
-    "diagnostic subset ($n = 200$, 40 images per class; @ref{fig:confusion}a), INT8 CLIP scored 46.5% balanced accuracy (lower than "
-    "its 61.0% balanced accuracy across all 5,691 images in @ref{tab:cross_domain} and 61.7% top-1 accuracy on the 849-image split "
-    "in @ref{tab:quant}) because studio box lighting pulled metal (17.5%) into plastic (23/40 items) and organic items (10.0%) "
-    "into general waste (32/40 items). On TrashNet evaluated across all five present material categories including glass "
-    "(50-shot INT8 CLIP probe, held-out $n = 2,277$), the five-seed mean balanced accuracy reached 82.6 ± 0.2% (paper 86.2%, "
-    "glass 84.4%, metal 84.3%, plastic 80.6%, general waste 77.7%), while the representative seed-42 matrix plotted in "
-    "@ref{fig:confusion}b scored 82.4% (paper 83.3%, glass 86.7%, metal 81.4%, plastic 81.2%, general waste 79.3%; with "
-    "128 of 947 paper items predicted as general waste and 47 of 432 plastic items as glass). Removing glass to match the "
-    "four shared non-glass classes raised 50-shot INT8 CLIP balanced accuracy to 86.0% (plastic 87.8%, metal 89.9%, paper 86.1%, general 80.0%)."
+    "@ref{fig:confusion} shows class-level errors for the deployed INT8 CLIP encoder on two held-out sets. On a "
+    "balanced 200-image AlphaTrash test subset (40 per class; @ref{fig:confusion}a), zero-shot INT8 CLIP scored 46.5% "
+    "balanced accuracy, below its full-dataset score (61.0% in @ref{tab:cross_domain}; 61.7% top-1 on the 849-image "
+    "test split in @ref{tab:quant}). Inside the camera box, shiny reflections caused 23 of 40 metal items to be "
+    "predicted as plastic (17.5% metal recall), while 32 of 40 organic items fell into general waste (10.0% organic "
+    "recall). On TrashNet across all five material classes including glass (50-shot INT8 CLIP, $n = 2,277$ held-out "
+    "images), five-seed balanced accuracy averaged 82.6 ± 0.2% (paper 86.2%, glass 84.4%, metal 84.3%, plastic 80.6%, "
+    "general 77.7%). In the seed-42 matrix (@ref{fig:confusion}b, 82.4% balanced accuracy: paper 83.3%, glass 86.7%, "
+    "metal 81.4%, plastic 81.2%, general 79.3%), the main confusions were 128 of 947 paper items labeled as general "
+    "waste and 47 of 432 plastic items labeled as glass. Excluding glass to match the four shared classes raised "
+    "50-shot INT8 CLIP to 86.0% (plastic 87.8%, metal 89.9%, paper 86.1%, general 80.0%)."
 )
 
 RESULTS_4_3 = [
@@ -1093,7 +1097,8 @@ def build_docx(out_path=OUT_DOCX):
     # --- 3. Materials and Methods ---
     add_h1("3. Materials and Methods")
     add_h2("3.1 Datasets and Shared Five-Class Mapping")
-    add_p(METHODS_3_1, first_indent=0.75)
+    for para in METHODS_3_1_PARAS:
+        add_p(para, first_indent=0.75)
     add_figure(
         FIG_DATASETS_SRC,
         "Fig. 2. Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.",
@@ -1280,6 +1285,7 @@ def build_latex():
         rf"  \item \textbf{{{htag}}}: {render_latex_text(hb)}"
         for htag, hb in HYPOTHESES
     )
+    m31_tex = "\n\n".join(render_latex_text(p) for p in METHODS_3_1_PARAS)
     m33_items_tex = "\n\n".join(render_latex_text(p) for p in METHODS_3_3_ITEMS)
     m35_tex = "\n\n".join(render_latex_text(p) for p in METHODS_3_5_PARAS)
     r41_tex = "\n\n".join(render_latex_text(p) for p in RESULTS_4_1)
@@ -1391,7 +1397,7 @@ This paper investigates three questions:
 
 \section{{Materials and Methods}}
 \subsection{{Datasets and Shared Five-Class Mapping}}
-{render_latex_text(METHODS_3_1)}
+{m31_tex}
 
 \begin{{figure}}[htbp]
 \centering
