@@ -577,8 +577,9 @@ RESEARCH_GAPS = (
 )
 
 METHODS_3_1 = (
-    "We aligned three public benchmarks totaling 12,970 waste images: AlphaTrash (5,691 images), TrashNet (2,527 images), "
-    "and RealWaste (4,752 images). Labels were mapped onto a five-class taxonomy: plastic, metal, paper (including cardboard), "
+    "We aligned three public benchmarks totaling 12,970 waste images to span distinct capture environments: AlphaTrash "
+    "(5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and "
+    "RealWaste (4,752 photos from an Australian sorting facility). Labels were mapped onto a five-class taxonomy: plastic, metal, paper (including cardboard), "
     "organic (food scraps and plants), and general waste (TrashNet trash plus RealWaste textiles and miscellaneous items). "
     "Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching "
     "labels, leaving five shared classes on AlphaTrash (5,691 images) and RealWaste (4,752 images) and four shared non-glass "
@@ -602,7 +603,7 @@ METHODS_3_2_POST = (
 
 METHODS_3_3_INTRO = (
     "We kept our comparison focused on models that can run locally inside low-cost kiosk browsers without a GPU. "
-    "Four model rows appear side by side in @ref{tab:cross_domain} and @ref{fig:results}a:"
+    "Four model rows appear in @ref{tab:cross_domain}, with the three cross-validated feature extractors plotted in @ref{fig:results}a:"
 )
 
 METHODS_3_3_ITEMS = [
@@ -638,7 +639,8 @@ METHODS_3_4 = (
     "TrashNet and RealWaste served as unseen target stations under four regimes: (1) training on all AlphaTrash photos, "
     "(2) zero-shot CLIP, (3) on-site photos only with $k = 10$ or $50$ samples per class, and (4) AlphaTrash combined with $k$ on-site "
     "photos weighted $10\\times$ higher so the 5,691 AlphaTrash images would not swamp 50–250 local images when testing H4. "
-    "Five random seeds were evaluated for regimes (3) and (4), reporting class-balanced accuracy and bin-level accuracy with "
+    "Five random seeds were evaluated for regimes (3) and (4), reporting class-balanced accuracy (to prevent majority classes "
+    "from dominating imbalanced benchmarks) and bin-level accuracy with "
     "2,000-resample bootstrap 95% confidence intervals and exact McNemar tests @cite{mcnemar1947} on paired predictions. "
     "Embeddings were extracted in Node.js via TensorFlow.js and transformers.js (ONNX), with model fitting and significance "
     "tests run in scikit-learn and SciPy; no human subjects or personal data appear in any dataset, so institutional ethics "
