@@ -614,8 +614,7 @@ METHODS_3_4 = (
     "from dominating imbalanced benchmarks) and bin-level accuracy with "
     "2,000-resample bootstrap 95% confidence intervals and exact McNemar tests @cite{mcnemar1947} on paired predictions. "
     "Embeddings were extracted in Node.js via TensorFlow.js and transformers.js (ONNX), with model fitting and significance "
-    "tests run in scikit-learn and SciPy; no human subjects or personal data appear in any dataset, so institutional ethics "
-    "approval was not required."
+    "tests run in scikit-learn and SciPy; no human subjects or personal data appear in any dataset."
 )
 
 METHODS_3_5_PARAS = [
