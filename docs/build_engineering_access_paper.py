@@ -477,7 +477,7 @@ INTRO_PARAS = [
         "Community sorting points target that 6.27-million-tonne gap, provided residents can tell which bin matches an unfamiliar package at drop-off."
     ),
     (
-        "Nong Ta Wiset (developed under the Hombun Greenfund / Waste Hom Boon framework @cite{plengvittaya2026}) runs waste classification inside a standard browser without a GPU server. "
+        "Nong Ta Wiset (developed under the Hombun Greenfund framework @cite{plengvittaya2026}) runs waste classification inside a standard browser without a GPU server. "
         "An early SSD-MobileNet @cite{liu2016} build using Microsoft COCO @cite{lin2014} weights fired on just 13.5% of the "
         "849-image AlphaTrash test folder and chose the right bin on 7.1%, because COCO omits most household trash categories. Retraining a "
         "classifier on AlphaTrash @cite{tiyajamorn2019} pushed test accuracy up to 96.0%. That high number, however, turned "
