@@ -38,7 +38,6 @@ DOCX_REF_MAP = {
     "fig:results": "Fig. 4",
     "fig:confusion": "Fig. 5",
     "eq:cosine_group": "(1)",
-    "sec:quant": "4.3",
 }
 
 FONT_NAME = "Times New Roman"
@@ -59,7 +58,7 @@ REFS = [
     ),
     (
         "plengvittaya2026",
-        'C. Plengvittaya, D. Sanpote, N. Harnsamut, C. Porkaew, S. Inmanee, S. Chantiratikul, and E. Saklaw, "Hombun Greenfund: A conceptual framework for empowering rural communities towards net zero via AIoT and waste-to-energy," in Proc. IEEE 14th Region 10 Humanitarian Technol. Conf. (R10-HTC), 2026, pp. 1-6. [Online]. Available: https://doi.org/10.1109/R10-HTC69656.2026.11814094',
+        'C. Plengvittaya et al., "Hombun Greenfund: A conceptual framework for empowering rural communities towards net zero via AIoT and waste-to-energy," in Proc. IEEE 14th Region 10 Humanitarian Technol. Conf. (R10-HTC), 2026, pp. 1-6, doi: 10.1109/R10-HTC69656.2026.11814094.',
         """@inproceedings{plengvittaya2026,
   author    = {Plengvittaya, Chontipan and Sanpote, Davit and Harnsamut, Nattapon and Porkaew, Chaow and Inmanee, Sujittra and Chantiratikul, Saksun and Saklaw, Eakkapong},
   title     = {{Hombun Greenfund}: A conceptual framework for empowering rural communities towards net zero via {AIoT} and waste-to-energy},
@@ -72,7 +71,7 @@ REFS = [
     ),
     (
         "liu2016",
-        'W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.-Y. Fu, and A. C. Berg, "SSD: Single shot multibox detector," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2016, pp. 21-37. [Online]. Available: https://doi.org/10.1007/978-3-319-46448-0_2',
+        'W. Liu et al., "SSD: Single shot multibox detector," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2016, pp. 21-37, doi: 10.1007/978-3-319-46448-0_2.',
         """@inproceedings{liu2016,
   author    = {Liu, Wei and Anguelov, Dragomir and Erhan, Dumitru and Szegedy, Christian and Reed, Scott and Fu, Cheng-Yang and Berg, Alexander C.},
   title     = {{SSD}: Single shot multibox detector},
@@ -86,7 +85,7 @@ REFS = [
     ),
     (
         "lin2014",
-        'T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Dollár, and C. L. Zitnick, "Microsoft COCO: Common objects in context," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2014, pp. 740-755. [Online]. Available: https://doi.org/10.1007/978-3-319-10602-1_48',
+        'T.-Y. Lin et al., "Microsoft COCO: Common objects in context," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2014, pp. 740-755, doi: 10.1007/978-3-319-10602-1_48.',
         """@inproceedings{lin2014,
   author    = {Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\\'a}r, Piotr and Zitnick, C. Lawrence},
   title     = {Microsoft {COCO}: Common objects in context},
@@ -100,7 +99,7 @@ REFS = [
     ),
     (
         "tiyajamorn2019",
-        'P. Tiyajamorn, P. Lorprasertkul, R. Assabumrungrat, W. Poomarin, and R. Chancharoen, "Automatic trash classification using convolutional neural network machine learning," in Proc. IEEE Int. Conf. Cybern. Intell. Syst. (CIS) and IEEE Conf. Robot., Autom. Mechatronics (RAM), 2019, pp. 71-76. [Online]. Available: https://doi.org/10.1109/CIS-RAM47153.2019.9095775',
+        'P. Tiyajamorn, P. Lorprasertkul, R. Assabumrungrat, W. Poomarin, and R. Chancharoen, "Automatic trash classification using convolutional neural network machine learning," in Proc. IEEE Int. Conf. Cybern. Intell. Syst. (CIS) and IEEE Conf. Robot., Autom. Mechatronics (RAM), 2019, pp. 71-76, doi: 10.1109/CIS-RAM47153.2019.9095775.',
         """@inproceedings{tiyajamorn2019,
   author    = {Tiyajamorn, Pongsathorn and Lorprasertkul, Patsorn and Assabumrungrat, Rawin and Poomarin, Wanchat and Chancharoen, Ratchatin},
   title     = {Automatic trash classification using convolutional neural network machine learning},
@@ -113,7 +112,7 @@ REFS = [
     ),
     (
         "torralba2011",
-        'A. Torralba and A. A. Efros, "Unbiased look at dataset bias," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2011, pp. 1521-1528. [Online]. Available: https://doi.org/10.1109/CVPR.2011.5995347',
+        'A. Torralba and A. A. Efros, "Unbiased look at dataset bias," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2011, pp. 1521-1528, doi: 10.1109/CVPR.2011.5995347.',
         """@inproceedings{torralba2011,
   author    = {Torralba, Antonio and Efros, Alexei A.},
   title     = {Unbiased look at dataset bias},
@@ -151,7 +150,7 @@ REFS = [
     ),
     (
         "kumsetty2022",
-        'N. V. Kumsetty, A. B. Nekkare, and S. Kamath, "TrashBox: Trash detection and classification using quantum transfer learning," in Proc. 31st Conf. Open Innovations Assoc. (FRUCT), 2022, pp. 125-130. [Online]. Available: https://doi.org/10.23919/FRUCT54823.2022.9770922',
+        'N. V. Kumsetty, A. B. Nekkare, and S. Kamath, "TrashBox: Trash detection and classification using quantum transfer learning," in Proc. 31st Conf. Open Innovations Assoc. (FRUCT), 2022, pp. 125-130, doi: 10.23919/FRUCT54823.2022.9770922.',
         """@inproceedings{kumsetty2022,
   author    = {Kumsetty, Nikhil Venkat and Nekkare, Amogh Bhat and Kamath, Sowmya},
   title     = {{TrashBox}: Trash detection and classification using quantum transfer learning},
@@ -164,7 +163,7 @@ REFS = [
     ),
     (
         "single2023",
-        'S. Single, S. Iranmanesh, and R. Raad, "RealWaste: A novel real-life data set for landfill waste classification using deep learning," Information, vol. 14, no. 12, p. 633, 2023. [Online]. Available: https://doi.org/10.3390/info14120633',
+        'S. Single, S. Iranmanesh, and R. Raad, "RealWaste: A novel real-life data set for landfill waste classification using deep learning," Information, vol. 14, no. 12, p. 633, 2023, doi: 10.3390/info14120633.',
         """@article{single2023,
   author  = {Single, Sam and Iranmanesh, Saeid and Raad, Raad},
   title   = {{RealWaste}: A novel real-life data set for landfill waste classification using deep learning},
@@ -179,7 +178,7 @@ REFS = [
     ),
     (
         "yudin2024",
-        'D. Yudin, N. Zakharenko, A. Smetanin, R. Filonov, M. Kichik, V. Kuznetsov, D. Larichev, E. Gudov, S. Budennyy, and A. Panov, "Hierarchical waste detection with weakly supervised segmentation in images from recycling plants," Eng. Appl. Artif. Intell., vol. 128, p. 107542, 2024. [Online]. Available: https://doi.org/10.1016/j.engappai.2023.107542',
+        'D. Yudin et al., "Hierarchical waste detection with weakly supervised segmentation in images from recycling plants," Eng. Appl. Artif. Intell., vol. 128, p. 107542, 2024, doi: 10.1016/j.engappai.2023.107542.',
         """@article{yudin2024,
   author  = {Yudin, Dmitry and Zakharenko, Nikita and Smetanin, Artem and Filonov, Roman and Kichik, Margarita and Kuznetsov, Vladislav and Larichev, Dmitry and Gudov, Evgeny and Budennyy, Semen and Panov, Aleksandr},
   title   = {Hierarchical waste detection with weakly supervised segmentation in images from recycling plants},
@@ -193,7 +192,7 @@ REFS = [
     ),
     (
         "promboonruang2024",
-        'S. Promboonruang, T. Boonrod, and Y. Ratchatawetchakul, "Efficient waste detection and classification based on YOLOv5 models," Eng. Access, vol. 10, no. 1, pp. 51-58, 2024. [Online]. Available: https://doi.org/10.14456/mijet.2024.7',
+        'S. Promboonruang, T. Boonrod, and Y. Ratchatawetchakul, "Efficient waste detection and classification based on YOLOv5 models," Eng. Access, vol. 10, no. 1, pp. 51-58, 2024, doi: 10.14456/mijet.2024.7.',
         """@article{promboonruang2024,
   author  = {Promboonruang, Suksun and Boonrod, Thummarat and Ratchatawetchakul, Yongyut},
   title   = {Efficient waste detection and classification based on {YOLOv5} models},
@@ -208,7 +207,7 @@ REFS = [
     ),
     (
         "sandler2018",
-        'M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, "MobileNetV2: Inverted residuals and linear bottlenecks," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2018, pp. 4510-4520. [Online]. Available: https://doi.org/10.1109/CVPR.2018.00474',
+        'M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, "MobileNetV2: Inverted residuals and linear bottlenecks," in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), 2018, pp. 4510-4520, doi: 10.1109/CVPR.2018.00474.',
         """@inproceedings{sandler2018,
   author    = {Sandler, Mark and Howard, Andrew and Zhu, Menglong and Zhmoginov, Andrey and Chen, Liang-Chieh},
   title     = {{MobileNetV2}: Inverted residuals and linear bottlenecks},
@@ -221,7 +220,7 @@ REFS = [
     ),
     (
         "howard2019",
-        'A. Howard, M. Sandler, G. Chu, L.-C. Chen, B. Chen, M. Tan, W. Wang, Y. Zhu, R. Pang, V. Vasudevan, Q. V. Le, and H. Adam, "Searching for MobileNetV3," in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), 2019, pp. 1314-1324. [Online]. Available: https://doi.org/10.1109/ICCV.2019.00140',
+        'A. Howard et al., "Searching for MobileNetV3," in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), 2019, pp. 1314-1324, doi: 10.1109/ICCV.2019.00140.',
         """@inproceedings{howard2019,
   author    = {Howard, Andrew and Sandler, Mark and Chu, Grace and Chen, Liang-Chieh and Chen, Bo and Tan, Mingxing and Wang, Weijun and Zhu, Yukun and Pang, Ruoming and Vasudevan, Vijay and Le, Quoc V. and Adam, Hartwig},
   title     = {Searching for {MobileNetV3}},
@@ -234,7 +233,7 @@ REFS = [
     ),
     (
         "carney2020",
-        'M. Carney, B. Webster, I. Alvarado, K. Phillips, N. Howell, J. Griffith, J. Jongejan, A. Pitaru, and A. Chen, "Teachable Machine: Approachable web-based tool for exploring machine learning classification," in Ext. Abstr. CHI Conf. Hum. Factors Comput. Syst., 2020, pp. 1-8. [Online]. Available: https://doi.org/10.1145/3334480.3382839',
+        'M. Carney et al., "Teachable Machine: Approachable web-based tool for exploring machine learning classification," in Ext. Abstr. CHI Conf. Hum. Factors Comput. Syst., 2020, pp. 1-8, doi: 10.1145/3334480.3382839.',
         """@inproceedings{carney2020,
   author    = {Carney, Michelle and Webster, Barron and Alvarado, Irene and Phillips, Kyle and Howell, Noura and Griffith, Jordan and Jongejan, Jonas and Pitaru, Amit and Chen, Alexander},
   title     = {{Teachable Machine}: Approachable web-based tool for exploring machine learning classification},
@@ -247,7 +246,7 @@ REFS = [
     ),
     (
         "radford2021",
-        'A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark, G. Krueger, and I. Sutskever, "Learning transferable visual models from natural language supervision," in Proc. Int. Conf. Mach. Learn. (ICML), vol. 139, 2021, pp. 8748-8763. [Online]. Available: https://proceedings.mlr.press/v139/radford21a.html',
+        'A. Radford et al., "Learning transferable visual models from natural language supervision," in Proc. Int. Conf. Mach. Learn. (ICML), vol. 139, 2021, pp. 8748-8763. [Online]. Available: https://proceedings.mlr.press/v139/radford21a.html',
         """@inproceedings{radford2021,
   author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
   title     = {Learning transferable visual models from natural language supervision},
@@ -260,7 +259,7 @@ REFS = [
     ),
     (
         "mewada2025",
-        'D. Mewada, E. M. Grua, C. Eising, P. Denny, P. Van de Ven, and A. Scanlan, "Zero-shot learning for sustainable municipal waste classification," Recycling, vol. 10, no. 4, p. 144, 2025. [Online]. Available: https://doi.org/10.3390/recycling10040144',
+        'D. Mewada, E. M. Grua, C. Eising, P. Denny, P. Van de Ven, and A. Scanlan, "Zero-shot learning for sustainable municipal waste classification," Recycling, vol. 10, no. 4, p. 144, 2025, doi: 10.3390/recycling10040144.',
         """@article{mewada2025,
   author  = {Mewada, Dishant and Grua, Eoin Martino and Eising, Ciaran and Denny, Patrick and Van de Ven, Pepijn and Scanlan, Anthony},
   title   = {Zero-shot learning for sustainable municipal waste classification},
@@ -275,7 +274,7 @@ REFS = [
     ),
     (
         "mcnemar1947",
-        'Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947. [Online]. Available: https://doi.org/10.1007/BF02295996',
+        'Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947, doi: 10.1007/BF02295996.',
         """@article{mcnemar1947,
   author  = {McNemar, Quinn},
   title   = {Note on the sampling error of the difference between correlated proportions or percentages},
@@ -290,7 +289,7 @@ REFS = [
     ),
     (
         "martinez2022",
-        'S. Martínez-Fernández, J. Bogner, X. Franch, M. Oriol, J. Siebert, A. Trendowicz, A. M. Vollmer, and S. Wagner, "Software engineering for AI-based systems: A survey," ACM Trans. Softw. Eng. Methodol., vol. 31, no. 2, pp. 1-59, 2022. [Online]. Available: https://doi.org/10.1145/3487043',
+        'S. Martínez-Fernández et al., "Software engineering for AI-based systems: A survey," ACM Trans. Softw. Eng. Methodol., vol. 31, no. 2, pp. 1-59, 2022, doi: 10.1145/3487043.',
         """@article{martinez2022,
   author  = {Mart{\\'\\i}nez-Fern{\\'a}ndez, Silverio and Bogner, Justus and Franch, Xavier and Oriol, Marc and Siebert, Julien and Trendowicz, Adam and Vollmer, Anna Maria and Wagner, Stefan},
   title   = {Software engineering for {AI}-based systems: A survey},
@@ -305,7 +304,7 @@ REFS = [
     ),
     (
         "washizaki2022",
-        'H. Washizaki, F. Khomh, Y.-G. Gueheneuc, H. Takeuchi, N. Natori, T. Doi, and S. Okuda, "Software-engineering design patterns for machine learning applications," Computer, vol. 55, no. 3, pp. 30-39, 2022. [Online]. Available: https://doi.org/10.1109/MC.2021.3137227',
+        'H. Washizaki et al., "Software-engineering design patterns for machine learning applications," Computer, vol. 55, no. 3, pp. 30-39, 2022, doi: 10.1109/MC.2021.3137227.',
         """@article{washizaki2022,
   author  = {Washizaki, Hironori and Khomh, Foutse and Gueheneuc, Yann-Gael and Takeuchi, Hironori and Natori, Naotake and Doi, Takuo and Okuda, Satoshi},
   title   = {Software-engineering design patterns for machine learning applications},
@@ -658,7 +657,7 @@ METHODS_3_5_PARAS = [
         "plus a gated Waste3Bin-v2 override (score >= 0.88, margin >= 0.45) on smartphones. Automated GitHub Actions CI/CD checks "
         "(test:rules and test:smoke) verify Firestore security rules and browser flows before deployment, and all evaluation "
         "and WebAssembly benchmark scripts reside under scripts/. Browser WebAssembly latencies and production false-alarm "
-        "rates appear in Section @ref{sec:quant} (@ref{tab:quant})."
+        "rates appear in Section 4-C (@ref{tab:quant})."
     ),
 ]
 
@@ -933,7 +932,7 @@ def build_docx(out_path=OUT_DOCX):
         return p
 
     def add_h2(text):
-        return add_p(text, bold=True, size=12, align=WD_ALIGN_PARAGRAPH.LEFT,
+        return add_p(text, bold=False, italic=True, size=12, align=WD_ALIGN_PARAGRAPH.LEFT,
                      space_before=8, space_after=3, keep_with_next=True)
 
     def add_equation(num="1"):
@@ -976,8 +975,10 @@ def build_docx(out_path=OUT_DOCX):
         return p
 
     def add_table(caption, headers, rows, note=None):
-        # Single blank line above table per Engineering Access guidelines
-        add_p("", size=10, space_before=0, space_after=4, keep_with_next=True)
+        # Single blank line above table caption per Engineering Access V.2 guidelines
+        add_p("", size=10, space_before=0, space_after=2, keep_with_next=True)
+        add_p(caption, bold=True, size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
+              space_before=2, space_after=3, keep_with_next=True)
         table = doc.add_table(rows=1 + len(rows), cols=len(headers))
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.style = "Table Grid"
@@ -1016,15 +1017,14 @@ def build_docx(out_path=OUT_DOCX):
                 p = cell.paragraphs[0]
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 p.paragraph_format.line_spacing = 1.05
-                # Keep every row attached to the next row / caption so tables stay intact on one page
-                p.paragraph_format.keep_with_next = True
+                # Keep rows attached to next row / note so tables stay intact on one page
+                p.paragraph_format.keep_with_next = (i < len(rows) - 1) or bool(note)
                 add_formatted_runs(p, val, size_pt=8, bold=is_hl)
 
-        # Caption placed immediately below table (centered) per Engineering Access guidelines
-        add_p(caption, bold=True, size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
-              space_before=3, space_after=(2 if note else 8), keep_with_next=bool(note))
         if note:
-            add_p(note, size=9, align=WD_ALIGN_PARAGRAPH.LEFT, space_before=1, space_after=8)
+            add_p(note, size=9, align=WD_ALIGN_PARAGRAPH.LEFT, space_before=2, space_after=8)
+        else:
+            add_p("", size=6, space_before=0, space_after=4)
 
     def add_figure(img_path, caption):
         p = doc.add_paragraph()
@@ -1042,9 +1042,9 @@ def build_docx(out_path=OUT_DOCX):
     p_auth = doc.add_paragraph()
     p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_auth.paragraph_format.space_after = Pt(3)
-    # Presenting author underlined per Engineering Access guidelines
+    # Bold only (no underline) per Engineering Access V.2 template
     r_a = p_auth.add_run("Chontipan Plengvittaya")
-    set_run_font(r_a, size_pt=12, bold=True, underline=True)
+    set_run_font(r_a, size_pt=12, bold=True, underline=False)
     r_s = p_auth.add_run("1,*")
     r_s.font.superscript = True
     set_run_font(r_s, size_pt=10, bold=True)
@@ -1096,7 +1096,7 @@ def build_docx(out_path=OUT_DOCX):
 
     # --- 3. Materials and Methods ---
     add_h1("3. Materials and Methods")
-    add_h2("3.1 Datasets and Shared Five-Class Mapping")
+    add_h2("A. Datasets and Shared Five-Class Mapping")
     for para in METHODS_3_1_PARAS:
         add_p(para, first_indent=0.75)
     add_figure(
@@ -1104,20 +1104,20 @@ def build_docx(out_path=OUT_DOCX):
         "Fig. 2. Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.",
     )
 
-    add_h2("3.2 Duplicate Detection and Object-Disjoint Partitioning")
+    add_h2("B. Duplicate Detection and Object-Disjoint Partitioning")
     add_p(METHODS_3_2, first_indent=0.75, space_after=2)
     add_equation("1")
     add_p(METHODS_3_2_POST, first_indent=0.0)
 
-    add_h2("3.3 Compared Models, Rationale, and Hyperparameters")
+    add_h2("C. Compared Models, Rationale, and Hyperparameters")
     add_p(METHODS_3_3_INTRO, first_indent=0.75)
     for item in METHODS_3_3_ITEMS:
         add_p(item, left_indent=0.6, space_after=4)
 
-    add_h2("3.4 Cross-Dataset Protocol, Statistical Testing, and Ethics")
+    add_h2("D. Cross-Dataset Protocol, Statistical Testing, and Ethics")
     add_p(METHODS_3_4, first_indent=0.75)
 
-    add_h2("3.5 Software Architecture and Deployment Engineering")
+    add_h2("E. Software Architecture and Deployment Engineering")
     for para in METHODS_3_5_PARAS:
         add_p(para, first_indent=0.75)
 
@@ -1134,7 +1134,7 @@ def build_docx(out_path=OUT_DOCX):
 
     # --- 4. Results ---
     add_h1("4. Results")
-    add_h2("4.1 Object Leakage and Cross-Dataset Degradation (H1–H3)")
+    add_h2("A. Object Leakage and Cross-Dataset Degradation (H1–H3)")
     for para in RESULTS_4_1:
         add_p(para, first_indent=0.75)
 
@@ -1145,7 +1145,7 @@ def build_docx(out_path=OUT_DOCX):
         note="Note: *Deployed application scored 96.0% on the original 849-image AlphaTrash test split; CI from 2,000 bootstrap resamples."
     )
 
-    add_h2("4.2 Few-Shot On-Site Adaptation and Source-Data Mixing (H3–H4)")
+    add_h2("B. Few-Shot On-Site Adaptation and Source-Data Mixing (H3–H4)")
     for para in RESULTS_4_2:
         add_p(para, first_indent=0.75)
 
@@ -1161,7 +1161,7 @@ def build_docx(out_path=OUT_DOCX):
     add_p(RESULTS_4_2_ERROR, first_indent=0.75)
     add_figure(FIG3_SRC, "Fig. 5. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
 
-    add_h2("4.3 Quantized Edge Footprint and Browser Latency")
+    add_h2("C. Quantized Edge Footprint and Browser Latency")
     for para in RESULTS_4_3:
         add_p(para, first_indent=0.75)
 
@@ -1188,9 +1188,6 @@ def build_docx(out_path=OUT_DOCX):
     for i, (_, ieee_entry, _) in enumerate(REFS, start=1):
         add_p(f"[{i}] {ieee_entry}", size=11, align=WD_ALIGN_PARAGRAPH.LEFT,
               space_after=4, left_indent=0.9, first_indent=-0.9)
-
-    add_h1("Biographies")
-    add_p(BIO_PARA, first_indent=0.75)
 
     doc.save(str(out_path))
 
@@ -1304,9 +1301,9 @@ def build_latex():
 \usepackage{{booktabs}}
 \usepackage{{array}}
 \usepackage{{cite}}
-\usepackage[normalem]{{ulem}}
 \usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{{hyperref}}
 \usepackage{{times}}
+\renewcommand{{\thesubsection}}{{\normalfont\textit{{\Alph{{subsection}}.}}}}
 
 %%% ====================================================================
 %%% Header settings (Official Engineering Access V.2 Style)
@@ -1323,9 +1320,9 @@ def build_latex():
 \section*{{{render_latex_text(TITLE)}}}
 \end{{center}}
 
-%%% Author Name (presenting author underlined per Engineering Access guidelines)
+%%% Author Name
 \begin{{center}}
-\textbf{{\uline{{Chontipan Plengvittaya}}$^{{1,*}}$}}
+\textbf{{Chontipan Plengvittaya$^{{1,*}}$}}
 \end{{center}}
 
 %%% Affiliation and address
@@ -1368,6 +1365,8 @@ This paper investigates three questions:
 
 \begin{{table}}[htbp]
 \centering
+\caption{{Comparison of image-based waste classification studies and evaluation gaps.}}
+\label{{tab:studies}}
 \footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{llllll}}
@@ -1378,8 +1377,6 @@ This paper investigates three questions:
 \bottomrule
 \end{{tabular}}%
 }}
-\caption{{Comparison of image-based waste classification studies and evaluation gaps.}}
-\label{{tab:studies}}
 \begin{{flushleft}}\footnotesize Note: MNV2 = MobileNetV2; H-YC = Hierarchical YOLO-based classifier; INT8 = 8-bit integer quantization.\end{{flushleft}}
 \end{{table}}
 
@@ -1396,7 +1393,7 @@ This paper investigates three questions:
 \end{{figure}}
 
 \section{{Materials and Methods}}
-\subsection{{Datasets and Shared Five-Class Mapping}}
+\subsection{{\normalfont\textit{{Datasets and Shared Five-Class Mapping}}}}
 {m31_tex}
 
 \begin{{figure}}[htbp]
@@ -1406,26 +1403,28 @@ This paper investigates three questions:
 \label{{fig:datasets}}
 \end{{figure}}
 
-\subsection{{Duplicate Detection and Object-Disjoint Partitioning}}
+\subsection{{\normalfont\textit{{Duplicate Detection and Object-Disjoint Partitioning}}}}
 {render_latex_text(METHODS_3_2)}
 \begin{{equation}}\label{{eq:cosine_group}}
 s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \|\mathbf{{e}}_{{i+1}}\|_2}} \ge \tau, \quad \tau = 0.85
 \end{{equation}}
 \noindent {render_latex_text(METHODS_3_2_POST)}
 
-\subsection{{Compared Models, Rationale, and Hyperparameters}}
+\subsection{{\normalfont\textit{{Compared Models, Rationale, and Hyperparameters}}}}
 {render_latex_text(METHODS_3_3_INTRO)}
 
 {m33_items_tex}
 
-\subsection{{Cross-Dataset Protocol, Statistical Testing, and Ethics}}
+\subsection{{\normalfont\textit{{Cross-Dataset Protocol, Statistical Testing, and Ethics}}}}
 {render_latex_text(METHODS_3_4)}
 
-\subsection{{Software Architecture and Deployment Engineering}}
+\subsection{{\normalfont\textit{{Software Architecture and Deployment Engineering}}}}
 {m35_tex}
 
 \begin{{table}}[htbp]
 \centering
+\caption{{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}}
+\label{{tab:se_arch}}
 \footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lll}}
@@ -1436,8 +1435,6 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \bottomrule
 \end{{tabular}}%
 }}
-\caption{{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}}
-\label{{tab:se_arch}}
 \end{{table}}
 
 \begin{{figure}}[htbp]
@@ -1448,11 +1445,13 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \end{{figure}}
 
 \section{{Results}}
-\subsection{{Object Leakage and Cross-Dataset Degradation (H1--H3)}}
+\subsection{{\normalfont\textit{{Object Leakage and Cross-Dataset Degradation (H1--H3)}}}}
 {r41_tex}
 
 \begin{{table}}[htbp]
 \centering
+\caption{{Balanced accuracy (\%) [95\% CI] and bin-level accuracy for FP32 feature extractors across splits and unseen sites (5 shared classes on AlphaTrash/RealWaste; 4 shared non-glass classes on TrashNet).}}
+\label{{tab:cross_domain}}
 \footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lllll}}
@@ -1463,16 +1462,16 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \bottomrule
 \end{{tabular}}%
 }}
-\caption{{Balanced accuracy (\%) [95\% CI] and bin-level accuracy for FP32 feature extractors across splits and unseen sites (5 shared classes on AlphaTrash/RealWaste; 4 shared non-glass classes on TrashNet).}}
-\label{{tab:cross_domain}}
 \begin{{flushleft}}\footnotesize Note: *Deployed application scored 96.0\% on the original 849-image AlphaTrash test split; CI from 2,000 bootstrap resamples.\end{{flushleft}}
 \end{{table}}
 
-\subsection{{Few-Shot On-Site Adaptation and Source-Data Mixing (H3--H4)}}
+\subsection{{\normalfont\textit{{Few-Shot On-Site Adaptation and Source-Data Mixing (H3--H4)}}}}
 {r42_tex}
 
 \begin{{table}}[htbp]
 \centering
+\caption{{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) for FP32 models using on-site photos alone vs.\ source mixing (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
+\label{{tab:few_shot}}
 \footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lllll}}
@@ -1483,8 +1482,6 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \bottomrule
 \end{{tabular}}%
 }}
-\caption{{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) for FP32 models using on-site photos alone vs.\ source mixing (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
-\label{{tab:few_shot}}
 \begin{{flushleft}}\footnotesize Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$).\end{{flushleft}}
 \end{{table}}
 
@@ -1504,11 +1501,13 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \label{{fig:confusion}}
 \end{{figure}}
 
-\subsection{{Quantized Edge Footprint and Browser Latency}}\label{{sec:quant}}
+\subsection{{\normalfont\textit{{Quantized Edge Footprint and Browser Latency}}}}
 {r43_tex}
 
 \begin{{table}}[htbp]
 \centering
+\caption{{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and $4\times$ CPU-throttled mobile emulation.}}
+\label{{tab:quant}}
 \footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{llllll}}
@@ -1519,8 +1518,6 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \bottomrule
 \end{{tabular}}%
 }}
-\caption{{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and $4\times$ CPU-throttled mobile emulation.}}
-\label{{tab:quant}}
 \end{{table}}
 
 \section{{Discussion}}
@@ -1534,13 +1531,10 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{thebibliography}}{{99}}
 \small
-\setlength{{\itemsep}}{{0.5pt}}
+\setlength{{\itemsep}}{{1.5pt}}
 \setlength{{\parskip}}{{0pt}}
 {bibitems_tex}
 \end{{thebibliography}}
-
-\section*{{Biographies}}
-{render_latex_text(BIO_PARA)}
 
 \end{{document}}
 """
