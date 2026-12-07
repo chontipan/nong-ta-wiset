@@ -17,14 +17,14 @@ def build_fig1():
     ax.text(
         50, 47.6,
         "Conceptual Research Framework and Hypotheses (H1–H4)",
-        ha="center", va="center", fontsize=14, fontweight="bold", color="#111827",
+        ha="center", va="center", fontsize=14, fontweight="bold", color="#000000",
     )
 
-    # Column header pills
+    # Column header pills (grayscale B&W)
     headers = [
-        (14.5, 43.3, "Independent Factors", "#0F766E"),
-        (50.0, 43.3, "Experimental Protocol & Hypotheses", "#1D4ED8"),
-        (84.5, 43.3, "Outcomes & 2-Stage Deployment", "#047857"),
+        (14.5, 43.3, "Independent Factors", "#222222"),
+        (50.0, 43.3, "Experimental Protocol & Hypotheses", "#222222"),
+        (84.5, 43.3, "Outcomes & 2-Stage Deployment", "#222222"),
     ]
     for x, y, label, col in headers:
         ax.text(
@@ -33,34 +33,34 @@ def build_fig1():
             bbox=dict(boxstyle="round,pad=0.35", facecolor=col, edgecolor="none"),
         )
 
-    def draw_box(x, y, w, h, title, body, fc, ec, title_size=10.2, body_size=8.7):
+    def draw_box(x, y, w, h, title, body, fc, ec, title_size=10.2, body_size=8.7, lw=1.6):
         patch = FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2",
-            facecolor=fc, edgecolor=ec, linewidth=1.8,
+            facecolor=fc, edgecolor=ec, linewidth=lw,
         )
         ax.add_patch(patch)
         ax.text(
             x + w / 2, y + h * 0.72 if "\n" not in body else y + h - 2.6,
             title, ha="center", va="center", fontsize=title_size,
-            fontweight="bold", color="#111827",
+            fontweight="bold", color="#000000",
         )
         ax.text(
             x + w / 2, y + h * 0.32 if "\n" not in body else y + (h - 3.6) / 2,
             body, ha="center", va="center", fontsize=body_size,
-            color="#1F2937", linespacing=1.42,
+            color="#111111", linespacing=1.42,
         )
 
-    # Left column: 4 Independent Factor boxes
+    # Left column: 4 Independent Factor boxes (white fill, crisp black border)
     left_boxes = [
-        (31.8, "1. AlphaTrash Split Method", "Random vs. Object-Disjoint (997 objects)", "#FEF9E7", "#D97706"),
-        (21.7, "2. Cross-Dataset Shift", "AlphaTrash -> TrashNet / RealWaste", "#FEF2F2", "#DC2626"),
-        (11.6, "3. Visual Backbone", "MobileNetV2 (1,280d) vs. CLIP (512d)", "#EFF6FF", "#2563EB"),
-        (1.5,  "4. On-Site Photos & Mixing", "k = 0, 10, 50/class (Local vs. Mix 10x)", "#ECFDF5", "#0D9488"),
+        (31.8, "1. AlphaTrash Split Method", "Random vs. Object-Disjoint (997 objects)", "#FFFFFF", "#111111"),
+        (21.7, "2. Cross-Dataset Shift", "AlphaTrash -> TrashNet / RealWaste", "#FFFFFF", "#111111"),
+        (11.6, "3. Visual Backbone", "MobileNetV2 (1,280d) vs. CLIP (512d)", "#FFFFFF", "#111111"),
+        (1.5,  "4. On-Site Photos & Mixing", "k = 0, 10, 50/class (Local vs. Mix 10x)", "#FFFFFF", "#111111"),
     ]
     for y, title, body, fc, ec in left_boxes:
-        draw_box(1.5, y, 26.5, 8.2, title, body, fc, ec)
+        draw_box(1.5, y, 26.5, 8.2, title, body, fc, ec, lw=1.5)
 
-    # Center column: 2 large protocol boxes
+    # Center column: 2 large protocol boxes (light gray fill, black border)
     draw_box(
         34.0, 21.7, 32.0, 18.3,
         "Cross-Domain Evaluation Pipeline",
@@ -68,7 +68,7 @@ def build_fig1():
         "• Unseen target sites (TrashNet 2,527 / RealWaste 4,752)\n"
         "• Few-Shot Linear Probe (5 seeds, Local vs. 10x Mix)\n"
         "• 8-bit ONNX Quantization (89.1 MB, 137.1 ms WASM)",
-        "#F8FAFC", "#334155", title_size=10.4, body_size=7.8,
+        "#F3F4F6", "#111111", title_size=10.4, body_size=7.8, lw=1.6,
     )
     draw_box(
         34.0, 1.5, 32.0, 18.3,
@@ -76,10 +76,10 @@ def build_fig1():
         "H1: Object-disjoint < Random | H2: Cross-site drop\n"
         "H3: CLIP > MobileNetV2 | H4: Mixing AlphaTrash helps*\n"
         "Bootstrap 95% CI (2,000 resamples) · McNemar (p < .001)",
-        "#FFF7ED", "#EA580C", title_size=10.4, body_size=7.8,
+        "#F3F4F6", "#111111", title_size=10.4, body_size=7.8, lw=1.6,
     )
 
-    # Right column: 2 outcome boxes
+    # Right column: 2 outcome boxes (white fill, thicker black border)
     draw_box(
         70.8, 21.7, 27.7, 18.3,
         "Dependent Outcome Metrics",
@@ -87,7 +87,7 @@ def build_fig1():
         "• Bin-Level Accuracy (Recyclable vs. General)\n"
         "• 50-shot CLIP reaches 93.2–93.8% bin acc.\n"
         "• *H4 Rejected: Mixing drops 2.7–10.0 pts",
-        "#ECFDF5", "#059669", title_size=10.4, body_size=8.1,
+        "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
     draw_box(
         70.8, 1.5, 27.7, 18.3,
@@ -96,11 +96,11 @@ def build_fig1():
         "76.0–87.4% bin accuracy on Day 1\n"
         "Stage 2: Collect 50 on-site photos/class\n"
         "Fit local linear probe only (93.2–93.8%)",
-        "#ECFDF5", "#059669", title_size=10.4, body_size=8.1,
+        "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
 
-    # Arrows + H1–H4 badges
-    arrow_kw = dict(arrowstyle="-|>,head_length=0.55,head_width=0.32", color="#1E293B", lw=1.6)
+    # Arrows + H1–H4 badges (B&W)
+    arrow_kw = dict(arrowstyle="-|>,head_length=0.55,head_width=0.32", color="#000000", lw=1.6)
     links = [
         ((28.5, 35.9), (33.6, 35.9), "H1", (31.0, 38.0)),
         ((28.5, 25.8), (33.6, 25.8), "H2", (31.0, 27.9)),
@@ -111,8 +111,8 @@ def build_fig1():
         ax.annotate("", xy=p1, xytext=p0, arrowprops=arrow_kw)
         ax.text(
             bx, by, htag, ha="center", va="center", fontsize=8.8, fontweight="bold",
-            color="#92400E",
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF3C7", edgecolor="#D97706", lw=1.0),
+            color="#000000",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#E5E7EB", edgecolor="#111111", lw=1.0),
         )
 
     ax.annotate("", xy=(70.4, 30.8), xytext=(66.5, 30.8), arrowprops=arrow_kw)
@@ -211,31 +211,31 @@ def build_fig_architecture():
     ax.text(
         50, 53.8,
         "System Overview and Software Architecture of the Browser-Based Waste-Sorting Kiosk",
-        ha="center", va="center", fontsize=13.5, fontweight="bold", color="#111827",
+        ha="center", va="center", fontsize=13.5, fontweight="bold", color="#000000",
     )
 
-    # Outer PWA Edge Container (Top)
+    # Outer PWA Edge Container (Top) - white fill, dashed black border
     pwa_box = FancyBboxPatch(
         (1.5, 19.5), 97.0, 31.2, boxstyle="round,pad=0.35,rounding_size=1.2",
-        facecolor="#F8FAFC", edgecolor="#0F766E", linewidth=1.8, linestyle="--",
+        facecolor="#FFFFFF", edgecolor="#111111", linewidth=1.8, linestyle="--",
     )
     ax.add_patch(pwa_box)
     ax.text(
         3.2, 48.8,
         "Client-Side Offline-First PWA (Browser WebAssembly, Zero Server GPU)",
-        ha="left", va="center", fontsize=10.2, fontweight="bold", color="#0F766E",
+        ha="left", va="center", fontsize=10.2, fontweight="bold", color="#000000",
     )
     ax.text(
         96.8, 48.8,
         "  Service Worker (sw.js): Caches UI & ONNX Weights Offline  ",
         ha="right", va="center", fontsize=8.0, fontweight="bold", color="white",
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="#0F766E", edgecolor="none"),
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#222222", edgecolor="none"),
     )
 
-    def draw_card(x, y, w, h, title, lines, fc, ec, title_col="#111827", title_size=9.6, body_size=8.0):
+    def draw_card(x, y, w, h, title, lines, fc, ec, title_col="#000000", title_size=9.6, body_size=8.0, lw=1.5):
         patch = FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0.32,rounding_size=1.0",
-            facecolor=fc, edgecolor=ec, linewidth=1.6,
+            facecolor=fc, edgecolor=ec, linewidth=lw,
         )
         ax.add_patch(patch)
         ax.text(
@@ -244,7 +244,7 @@ def build_fig_architecture():
         )
         ax.text(
             x + w / 2, y + (h - 3.6) / 2, "\n".join(lines),
-            ha="center", va="center", fontsize=body_size, color="#1F2937", linespacing=1.42,
+            ha="center", va="center", fontsize=body_size, color="#111111", linespacing=1.42,
         )
 
     # Stage 1: Capture & Gate (Left inside PWA)
@@ -259,22 +259,22 @@ def build_fig_architecture():
             "  (9.5% threshold, 70% ROI)",
             "• All live video stays on-device",
         ],
-        "#FEF9E7", "#D97706", title_size=9.5, body_size=7.9,
+        "#F5F5F5", "#111111", title_size=9.5, body_size=7.9, lw=1.6,
     )
 
     # Stage 2: Strategy Inference Adapter (Center inside PWA)
     strat_outer = FancyBboxPatch(
         (33.8, 22.0), 32.0, 23.8, boxstyle="round,pad=0.32,rounding_size=1.0",
-        facecolor="#EFF6FF", edgecolor="#2563EB", linewidth=1.6,
+        facecolor="#F5F5F5", edgecolor="#111111", linewidth=1.6,
     )
     ax.add_patch(strat_outer)
     ax.text(
         49.8, 43.7, "2. Strategy Inference Adapter (ai-vision.js)",
-        ha="center", va="center", fontsize=9.4, fontweight="bold", color="#1E3A8A",
+        ha="center", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     ax.text(
         49.8, 40.9, "Runtime Backend Switch (?model=clip or Settings)",
-        ha="center", va="center", fontsize=7.8, style="italic", color="#1D4ED8",
+        ha="center", va="center", fontsize=7.8, style="italic", color="#222222",
     )
     draw_card(
         35.4, 31.2, 28.8, 8.0,
@@ -283,7 +283,7 @@ def build_fig_architecture():
             "89.1 MB ONNX · 137.1 ms WASM (1x)",
             "Stage 1 Zero-Shot / Stage 2 Linear Probe",
         ],
-        "#FFFFFF", "#2563EB", title_col="#1D4ED8", title_size=8.5, body_size=7.6,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
     draw_card(
         35.4, 23.2, 28.8, 6.8,
@@ -292,7 +292,7 @@ def build_fig_architecture():
             "RecycleNet (6.4 MB) / Waste3Bin-v2 (6.1 MB)",
             "~40 ms WASM under 4x CPU throttling",
         ],
-        "#FFFFFF", "#0284C7", title_col="#0369A1", title_size=8.4, body_size=7.5,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.4, body_size=7.5, lw=1.3,
     )
 
     # Stage 3: Temporal Voting & Hazardous Safety-Net (Right inside PWA)
@@ -308,18 +308,18 @@ def build_fig_architecture():
             "  (score >= 0.88, margin >= 0.45)",
             "• Resident Bin Guidance & Confirm",
         ],
-        "#ECFDF5", "#059669", title_size=9.5, body_size=7.7,
+        "#F5F5F5", "#111111", title_size=9.5, body_size=7.7, lw=1.6,
     )
 
     # Bottom-Left: Cloud Sync & Stage 2 Offline Retraining
     stage2_outer = FancyBboxPatch(
         (1.5, 1.8), 56.5, 14.2, boxstyle="round,pad=0.35,rounding_size=1.0",
-        facecolor="#F5F3FF", edgecolor="#6D28D9", linewidth=1.6,
+        facecolor="#F5F5F5", edgecolor="#111111", linewidth=1.6,
     )
     ax.add_patch(stage2_outer)
     ax.text(
         3.2, 14.2, "Stage 2 Offline Adaptation Loop (Toggleable Opt-Out Capture)",
-        ha="left", va="center", fontsize=9.4, fontweight="bold", color="#5B21B6",
+        ha="left", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     draw_card(
         3.2, 3.0, 22.5, 9.4,
@@ -328,7 +328,7 @@ def build_fig_architecture():
             "224x224 center-cropped waste",
             "snapshots only (no PII / video)",
         ],
-        "#FFFFFF", "#7C3AED", title_col="#5B21B6", title_size=8.5, body_size=7.6,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
     draw_card(
         30.2, 3.0, 26.2, 9.4,
@@ -337,18 +337,18 @@ def build_fig_architecture():
             "50 verified local photos / class",
             "Bin accuracy: 76-87% -> 93.2-93.8%",
         ],
-        "#FFFFFF", "#7C3AED", title_col="#5B21B6", title_size=8.5, body_size=7.6,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
 
     # Bottom-Right: Automated CI/CD Quality Gate
     cicd_outer = FancyBboxPatch(
         (61.5, 1.8), 37.0, 14.2, boxstyle="round,pad=0.35,rounding_size=1.0",
-        facecolor="#FFF7ED", edgecolor="#EA580C", linewidth=1.6,
+        facecolor="#F5F5F5", edgecolor="#111111", linewidth=1.6,
     )
     ax.add_patch(cicd_outer)
     ax.text(
         80.0, 14.2, "Automated CI/CD Quality Gate (GitHub Actions)",
-        ha="center", va="center", fontsize=9.4, fontweight="bold", color="#C2410C",
+        ha="center", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     draw_card(
         63.2, 3.0, 15.6, 9.4,
@@ -357,7 +357,7 @@ def build_fig_architecture():
             "test:rules (Firestore)",
             "test:smoke (Browser UI)",
         ],
-        "#FFFFFF", "#EA580C", title_col="#C2410C", title_size=8.4, body_size=7.6,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.4, body_size=7.6, lw=1.3,
     )
     draw_card(
         81.6, 3.0, 15.2, 9.4,
@@ -366,33 +366,32 @@ def build_fig_architecture():
             "Versioned PWA build",
             "Reproducible scripts/",
         ],
-        "#FFFFFF", "#EA580C", title_col="#C2410C", title_size=8.4, body_size=7.6,
+        "#FFFFFF", "#333333", title_col="#000000", title_size=8.4, body_size=7.6, lw=1.3,
     )
 
-    # Arrows
-    akw = dict(arrowstyle="-|>,head_length=0.52,head_width=0.30", color="#1E293B", lw=1.6)
-    akw_p = dict(arrowstyle="-|>,head_length=0.52,head_width=0.30", color="#6D28D9", lw=1.6)
-    akw_o = dict(arrowstyle="-|>,head_length=0.52,head_width=0.30", color="#EA580C", lw=1.6)
+    # Arrows (pure black B&W, dashed for feedback/deploy loops)
+    akw = dict(arrowstyle="-|>,head_length=0.52,head_width=0.30", color="#000000", lw=1.6)
+    akw_loop = dict(arrowstyle="-|>,head_length=0.52,head_width=0.30", color="#000000", lw=1.6, linestyle="--")
 
     # Inside PWA horizontal flow
     ax.annotate("", xy=(33.4, 33.9), xytext=(29.9, 33.9), arrowprops=akw)
     ax.annotate("", xy=(69.6, 33.9), xytext=(66.2, 33.9), arrowprops=akw)
 
     # Capture -> Firestore (downward)
-    ax.annotate("", xy=(14.5, 16.4), xytext=(14.5, 21.6), arrowprops=akw_p)
-    ax.text(15.4, 18.0, "Opt-out 224x224 crop", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#5B21B6")
+    ax.annotate("", xy=(14.5, 16.4), xytext=(14.5, 21.6), arrowprops=akw_loop)
+    ax.text(15.4, 18.0, "Opt-out 224x224 crop", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#000000")
 
     # Firestore -> Offline Retraining
-    ax.annotate("", xy=(29.8, 7.7), xytext=(26.1, 7.7), arrowprops=akw_p)
+    ax.annotate("", xy=(29.8, 7.7), xytext=(26.1, 7.7), arrowprops=akw)
 
     # Offline Retraining -> Strategy Adapter (upward feedback loop)
-    ax.annotate("", xy=(45.5, 21.6), xytext=(45.5, 16.4), arrowprops=akw_p)
-    ax.text(46.4, 18.0, "Updated probe head", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#5B21B6")
+    ax.annotate("", xy=(45.5, 21.6), xytext=(45.5, 16.4), arrowprops=akw_loop)
+    ax.text(46.4, 18.0, "Updated probe head", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#000000")
 
     # CI/CD Checks -> Firebase Hosting -> PWA
-    ax.annotate("", xy=(81.2, 7.7), xytext=(79.2, 7.7), arrowprops=akw_o)
-    ax.annotate("", xy=(89.2, 19.2), xytext=(89.2, 16.4), arrowprops=akw_o)
-    ax.text(88.2, 18.0, "Verified deploy", ha="right", va="center", fontsize=7.5, fontweight="bold", color="#C2410C")
+    ax.annotate("", xy=(81.2, 7.7), xytext=(79.2, 7.7), arrowprops=akw)
+    ax.annotate("", xy=(89.2, 19.2), xytext=(89.2, 16.4), arrowprops=akw_loop)
+    ax.text(88.2, 18.0, "Verified deploy", ha="right", va="center", fontsize=7.5, fontweight="bold", color="#000000")
 
     out = DOCS_DIR / "fig_architecture_en.jpg"
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
