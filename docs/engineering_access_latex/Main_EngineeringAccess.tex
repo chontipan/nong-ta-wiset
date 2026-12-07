@@ -59,9 +59,9 @@ $^*$Corresponding Email: \url{chontipan.pl@up.ac.th}
 \vspace{0.25cm}
 
 \section{Introduction}
-Municipal solid waste in Thailand reached 27.20 million tonnes in 2024 compared with 26.95 million tonnes in 2023, averaging roughly 74,500 tonnes daily \cite{pcd2025}. In 2023, 9.31 million tonnes were recovered through separation, whereas 7.47 million tonnes went to improper disposal \cite{pcd2024}. Strict source sorting at community bins can reduce this load; Mae Chan Municipality in Chiang Rai lowered daily waste collection from 16 tonnes to 6 tonnes after enforcing separation rules \cite{bangkokbiz2020}, though sorting accuracy still depends on residents identifying the correct bin quickly.
+Municipal solid waste in Thailand reached 27.20 million tonnes in 2024, averaging roughly 74,500 tonnes daily, with 10.51 million tonnes utilized or recycled and 6.27 million tonnes going to improper disposal \cite{pcd2025}. Effective source separation at community bins can reduce this load, though sorting accuracy still depends on residents identifying the correct bin quickly.
 
-Nong Ta Wiset was built under the Waste Hom Boon project as a browser-based sorting kiosk that performs inference on-device with minimal cloud reliance. An initial prototype using SSD-MobileNet \cite{liu2016} trained on Microsoft COCO \cite{lin2014} lacked waste classes, selecting the right bin on 7.1\% of the 849-image AlphaTrash test split and producing any detection on only 13.5\%. Retraining on AlphaTrash \cite{tiyajamorn2019} raised test accuracy to 96.0\%, yet single-dataset test scores can hide two problems: training and test folders come from the same camera box with near-duplicate rotated shots of the same physical piece across splits, and moving the trained weights to a different station triggers dataset bias and domain shift \cite{torralba2011,recht2019,taori2020}. For low-cost browser kiosks without GPUs, we test a two-stage workflow starting with 8-bit zero-shot CLIP on day one followed by offline linear-probe adaptation on small on-site image batches, alongside WebAssembly latency and hazardous safety-net false-alarm measurements.
+Nong Ta Wiset was built under the Waste Hom Boon project as a browser-based sorting kiosk that performs inference on-device with minimal cloud reliance. An initial prototype using SSD-MobileNet \cite{liu2016} trained on Microsoft COCO \cite{lin2014} lacked waste classes, selecting the right bin on 7.1\% of the 849-image AlphaTrash test split and producing any detection on only 13.5\%. Retraining on AlphaTrash \cite{tiyajamorn2019} raised test accuracy to 96.0\%, yet single-dataset test scores can hide two problems: training and test folders come from the same camera box with near-duplicate rotated shots of the same physical piece across splits, and moving the trained weights to a different station triggers dataset bias and domain shift \cite{torralba2011,taori2020}. For low-cost browser kiosks without GPUs, we test a two-stage workflow starting with 8-bit zero-shot CLIP on day one followed by offline linear-probe adaptation on small on-site image batches, alongside WebAssembly latency and hazardous safety-net false-alarm measurements.
 
 In this study, we answer three research questions:
 \begin{itemize}
@@ -77,7 +77,7 @@ Existing waste benchmarks vary in camera hardware, background, and region: Trash
 
 Object detectors like YOLOv5 are often used on conveyor belts or mixed waste piles where items overlap. Promboonruang et al. \cite{promboonruang2024} tested YOLOv5s, YOLOv5m, and YOLOv5x on 2,295 images in four classes and reached up to 0.41 mAP. However, detector models need manual bounding-box labels over thousands of local images and are seldom tested outside one collection site. At a community kiosk where a resident holds one item inside a center guide frame, single-item classification skips bounding-box labeling. Pairing single-item framing with a pre-trained vision-language encoder allows day-one zero-shot sorting as well as direct cross-site and 8-bit quantized evaluation.
 
-Running inside standard kiosk browsers without GPUs also restricts backbone size. MobileNetV2 \cite{sandler2018} and MobileNetV3 \cite{howard2019} run quickly on CPU and power tools such as Teachable Machine \cite{carney2020}, yet ImageNet-trained CNN features tend to overfit studio lighting and box edges. Vision-language encoders such as CLIP \cite{radford2021} and SigLIP \cite{zhai2023} align visual features with text descriptions learned from web-scale image-text pairs. Recent work has also applied zero-shot vision-language models such as OpenCLIP to municipal waste classification on TrashNet \cite{mewada2025}. Adapting a frozen encoder via linear probing or prompt tuning instead of full fine-tuning \cite{zhou2022} reduces overfitting on 10--50 local images per class, whereas combining mismatched public datasets during adaptation risks label shift \cite{lipton2018} whenever sites assign items to different waste categories.
+Running inside standard kiosk browsers without GPUs also restricts backbone size. MobileNetV2 \cite{sandler2018} and MobileNetV3 \cite{howard2019} run quickly on CPU and power tools such as Teachable Machine \cite{carney2020}, yet ImageNet-trained CNN features tend to overfit studio lighting and box edges. Vision-language encoders such as CLIP \cite{radford2021} align visual features with text descriptions learned from web-scale image-text pairs. Recent work has also applied zero-shot vision-language models such as OpenCLIP to municipal waste classification on TrashNet \cite{mewada2025}. Adapting a frozen encoder via linear probing instead of full fine-tuning reduces overfitting on 10--50 local images per class, whereas combining mismatched public datasets during adaptation introduces category-composition mismatch whenever sites assign different items to the same waste category.
 
 \begin{table}[htbp]
 \centering
@@ -266,13 +266,13 @@ Waste3Bin-v2 (Chrome WASM) & 6.1 MB & 8.2 $\pm$ 0.1 (med 8.2) & 40.1 $\pm$ 2.2 (
 \section{Discussion}
 Two separate mechanisms inflated the original AlphaTrash score. Multi-angle captures of identical items across random splits added 7.1 percentage points to MobileNetV2 balanced accuracy (supporting H1), while reliance on enclosed box lighting and background color caused the deployed classifier to drop from 96.0\% to 35.5--38.6\% on unseen sites and reject 14.6--18.4\% of real waste items as empty frames (supporting H2). CLIP avoided most of this drop (supporting H3) because its visual encoder was trained on 400 million web image-text pairs rather than one sorting box.
 
-Rejecting H4 shows that 50 clean target-site photos per class outperform keeping 5,691 mismatched AlphaTrash photos in the training set. Label shift \cite{lipton2018} accounts for this gap because AlphaTrash general waste consists mainly of foil snack wrappers and foam trays, whereas RealWaste general waste holds textiles and mixed landfill debris. Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered only 0.1 percentage points (74.3\% vs. 74.2\%, median per-seed $p = 1.64\mathrm{e}{-5}$), showing that visual domain shift and category-definition differences, rather than empty-class imbalance, pulled the linear boundary away from target classes even under $10\times$ local weighting.
+Rejecting H4 shows that 50 clean target-site photos per class outperform keeping 5,691 mismatched AlphaTrash photos in the training set. Category-composition mismatch accounts for this gap because AlphaTrash general waste consists mainly of foil snack wrappers and foam trays, whereas RealWaste general waste holds textiles and mixed landfill debris. Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered only 0.1 percentage points (74.3\% vs. 74.2\%, median per-seed $p = 1.64\mathrm{e}{-5}$), showing that visual domain shift and category-definition differences, rather than empty-class imbalance, pulled the linear boundary away from target classes even under $10\times$ local weighting.
 
 Relative to earlier waste-sorting studies reporting 89--96\% within-dataset accuracy on TrashNet \cite{yang2016}, AlphaTrash \cite{tiyajamorn2019}, RealWaste \cite{single2023}, and WaRP \cite{yudin2024}, or server-GPU and bounding-box pipelines in TrashBox \cite{kumsetty2022} and YOLOv5 \cite{promboonruang2024}, enforcing object-disjoint and cross-site splits cut single-box classifier accuracy by more than half. In contrast, zero-shot and 50-shot CLIP probes reached 82.4--86.5\% balanced accuracy (93.2--93.8\% bin accuracy) without bounding-box labels or server GPUs.
 
 In waste-classification benchmarks, reporting object-disjoint splits together with at least one unseen dataset prevents multi-angle overlap from masking overfitting. For municipal stations, the Nong Ta Wiset prototype (\url{https://nongtawiset.web.app/?model=clip}) runs day-one zero-shot CLIP (76.0--87.4\% bin accuracy), collects 50 clean crops per class via toggleable capture, and refits a local linear probe offline without mixing mismatched public datasets. For browser kiosk engineering, dual-tier CLIP and MobileNetV3 routing, sliding-window voting, gated safety-net margins (0.00\% false hazardous alerts on TrashNet), and explicit hazardous confirmation dialogs keep unattended sorting reliable.
 
-Four limitations remain. Cross-dataset tests relied on public repositories rather than on-station kiosk photos, and sequential CLIP clusters ($\tau = 0.85$) were neither manually audited per cluster nor computed on TrashNet and RealWaste, leaving cluster-level significance tests on field batches and fine-tuned MobileNetV3 baselines for future work. Single-item center framing also leaves crowded sorting trays to object detectors \cite{promboonruang2024}. Finally, our WebAssembly timings (8.2--137.1 ms at $1\times$; 40.1--636.3 ms at $4\times$) were measured in single-thread desktop Chromium 138 over cached weights; we plan to test multi-threaded WASM with COOP/COEP headers, physical Android tablets with live Mae Chan field captures, and SigLIP or prompt tuning \cite{zhai2023,zhou2022} next.
+Four limitations remain. Cross-dataset tests relied on public repositories rather than on-station kiosk photos, and sequential CLIP clusters ($\tau = 0.85$) were neither manually audited per cluster nor computed on TrashNet and RealWaste, leaving cluster-level significance tests on field batches and fine-tuned MobileNetV3 baselines for future work. Single-item center framing also leaves crowded sorting trays to object detectors \cite{promboonruang2024}. Finally, our WebAssembly timings (8.2--137.1 ms at $1\times$; 40.1--636.3 ms at $4\times$) were measured in single-thread desktop Chromium 138 over cached weights; we plan to test multi-threaded WASM with COOP/COEP headers and physical Android tablets with live Mae Chan field captures next.
 
 \section{Conclusion}
 In waste classification, single-dataset random splits can make models look more accurate than they are in practice by masking object leakage (7.1 percentage points on AlphaTrash for MobileNetV2) and cross-site overfitting (dropping the deployed app from 96.0\% to 35.5--38.6\%). Across AlphaTrash, TrashNet, and RealWaste, 8-bit zero-shot CLIP supports day-one sorting (76.0--87.4\% bin accuracy), and a local linear probe trained on 50 on-site photos per class reaches 93.2--93.8\% bin accuracy while beating source-mixed training in every test. On the software side, combining 89.1 MB INT8 CLIP (137.1 ms desktop WebAssembly) with lightweight MobileNetV3 fallbacks, temporal voting, gated hazardous checks, and CI/CD security tests makes browser-only community kiosks workable without server GPUs. Next, we will test this workflow on live partner-kiosk captures and physical Android tablets.
@@ -287,12 +287,6 @@ This work is partly supported by the Social Innovation Driving Unit (SID) for Up
 \bibitem{pcd2025}
 Pollution Control Department, \textit{Thailand State of Pollution Report 2024}. Bangkok, Thailand: Ministry of Natural Resources and Environment, 2025. [Online]. Available: \url{https://www.pcd.go.th}
 
-\bibitem{pcd2024}
-Pollution Control Department, \textit{Report on Thailand Municipal Solid Waste Disposal Facilities 2023}. Bangkok, Thailand: Ministry of Natural Resources and Environment, 2024. [Online]. Available: \url{https://www.pcd.go.th}
-
-\bibitem{bangkokbiz2020}
-Bangkok Biz News, "Mae Chan waste model: Sort properly, discard accurately, collect everything," Jul. 1, 2020. [Online]. Available: \url{https://www.bangkokbiznews.com/health/887506}
-
 \bibitem{liu2016}
 W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.-Y. Fu, and A. C. Berg, "SSD: Single shot multibox detector," in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2016, pp. 21-37. doi: 10.1007/978-3-319-46448-0\_2.
 
@@ -304,9 +298,6 @@ P. Tiyajamorn, P. Lorprasertkul, R. Assabumrungrat, W. Poomarin, and R. Chanchar
 
 \bibitem{torralba2011}
 A. Torralba and A. A. Efros, "Unbiased look at dataset bias," in \textit{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2011, pp. 1521-1528. doi: 10.1109/CVPR.2011.5995347.
-
-\bibitem{recht2019}
-B. Recht, R. Roelofs, L. Schmidt, and V. Shankar, "Do ImageNet classifiers generalize to ImageNet?," in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, vol. 97, 2019, pp. 5389-5400. [Online]. Available: \url{https://proceedings.mlr.press/v97/recht19a.html}
 
 \bibitem{taori2020}
 R. Taori, A. Dave, V. Shankar, N. Carlini, B. Recht, and L. Schmidt, "Measuring robustness to natural distribution shifts in image classification," in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 33, 2020, pp. 18583-18599. [Online]. Available: \url{https://arxiv.org/abs/2007.00644}
@@ -338,17 +329,8 @@ M. Carney, B. Webster, I. Alvarado, K. Phillips, N. Howell, J. Griffith, J. Jong
 \bibitem{radford2021}
 A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark, G. Krueger, and I. Sutskever, "Learning transferable visual models from natural language supervision," in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, vol. 139, 2021, pp. 8748-8763. [Online]. Available: \url{https://proceedings.mlr.press/v139/radford21a.html}
 
-\bibitem{zhai2023}
-X. Zhai, B. Mustafa, A. Kolesnikov, and L. Beyer, "Sigmoid loss for language image pre-training," in \textit{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023, pp. 11975-11986. doi: 10.1109/ICCV51070.2023.01100.
-
 \bibitem{mewada2025}
 D. Mewada, E. M. Grua, C. Eising, P. Denny, P. Van de Ven, and A. Scanlan, "Zero-shot learning for sustainable municipal waste classification," \textit{Recycling}, vol. 10, no. 4, p. 144, 2025. doi: 10.3390/recycling10040144.
-
-\bibitem{zhou2022}
-K. Zhou, J. Yang, C. C. Loy, and Z. Liu, "Learning to prompt for vision-language models," \textit{Int. J. Comput. Vis.}, vol. 130, no. 9, pp. 2337-2348, 2022. doi: 10.1007/s11263-022-01653-1.
-
-\bibitem{lipton2018}
-Z. Lipton, Y.-X. Wang, and A. Smola, "Detecting and correcting for label shift with black box predictors," in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, vol. 80, 2018, pp. 3122-3130. [Online]. Available: \url{https://proceedings.mlr.press/v80/lipton18a.html}
 
 \bibitem{mcnemar1947}
 Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," \textit{Psychometrika}, vol. 12, no. 2, pp. 153-157, 1947. doi: 10.1007/BF02295996.
@@ -357,7 +339,7 @@ Q. McNemar, "Note on the sampling error of the difference between correlated pro
 S. Martínez-Fernández, J. Bogner, X. Franch, M. Oriol, J. Siebert, A. Trendowicz, A. M. Vollmer, and S. Wagner, "Software engineering for AI-based systems: A survey," \textit{ACM Trans. Softw. Eng. Methodol.}, vol. 31, no. 2, pp. 1-59, 2022. doi: 10.1145/3487043.
 
 \bibitem{washizaki2022}
-H. Washizaki, F. Khomh, Y.-G. Gueheneuc, H. Takeuchi, N. Natori, T. Doi, and S. Okuda, "Software-engineering design patterns for machine learning applications," Computer, vol. 55, no. 3, pp. 30-39, 2022. doi: 10.1109/MC.2021.3137227.
+H. Washizaki, F. Khomh, Y.-G. Gueheneuc, H. Takeuchi, N. Natori, T. Doi, and S. Okuda, "Software-engineering design patterns for machine learning applications," \textit{Computer}, vol. 55, no. 3, pp. 30-39, 2022. doi: 10.1109/MC.2021.3137227.
 \end{thebibliography}
 
 \section*{Biographies}

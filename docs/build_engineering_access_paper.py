@@ -56,30 +56,6 @@ REFS = [
 }""",
     ),
     (
-        "pcd2024",
-        "Pollution Control Department, Report on Thailand Municipal Solid Waste Disposal Facilities 2023. Bangkok, Thailand: Ministry of Natural Resources and Environment, 2024. [Online]. Available: https://www.pcd.go.th",
-        """@techreport{pcd2024,
-  author      = {{Pollution Control Department}},
-  title       = {Report on Thailand Municipal Solid Waste Disposal Facilities 2023},
-  institution = {Ministry of Natural Resources and Environment},
-  address     = {Bangkok, Thailand},
-  year        = {2024},
-  url         = {https://www.pcd.go.th}
-}""",
-    ),
-    (
-        "bangkokbiz2020",
-        'Bangkok Biz News, "Mae Chan waste model: Sort properly, discard accurately, collect everything," Jul. 1, 2020. [Online]. Available: https://www.bangkokbiznews.com/health/887506',
-        """@misc{bangkokbiz2020,
-  author = {{Bangkok Biz News}},
-  title  = {Mae {Chan} waste model: Sort properly, discard accurately, collect everything},
-  year   = {2020},
-  month  = {Jul.},
-  day    = {1},
-  url    = {https://www.bangkokbiznews.com/health/887506}
-}""",
-    ),
-    (
         "liu2016",
         'W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.-Y. Fu, and A. C. Berg, "SSD: Single shot multibox detector," in Proc. Eur. Conf. Comput. Vis. (ECCV), 2016, pp. 21-37. [Online]. Available: https://doi.org/10.1007/978-3-319-46448-0_2',
         """@inproceedings{liu2016,
@@ -131,19 +107,6 @@ REFS = [
   year      = {2011},
   doi       = {10.1109/CVPR.2011.5995347},
   url       = {https://doi.org/10.1109/CVPR.2011.5995347}
-}""",
-    ),
-    (
-        "recht2019",
-        'B. Recht, R. Roelofs, L. Schmidt, and V. Shankar, "Do ImageNet classifiers generalize to ImageNet?," in Proc. Int. Conf. Mach. Learn. (ICML), vol. 97, 2019, pp. 5389-5400. [Online]. Available: https://proceedings.mlr.press/v97/recht19a.html',
-        """@inproceedings{recht2019,
-  author    = {Recht, Benjamin and Roelofs, Rebecca and Schmidt, Ludwig and Shankar, Vaishaal},
-  title     = {Do {ImageNet} classifiers generalize to {ImageNet}?},
-  booktitle = {Proc. 36th Int. Conf. Mach. Learn. (ICML)},
-  volume    = {97},
-  pages     = {5389--5400},
-  year      = {2019},
-  url       = {https://proceedings.mlr.press/v97/recht19a.html}
 }""",
     ),
     (
@@ -281,19 +244,6 @@ REFS = [
 }""",
     ),
     (
-        "zhai2023",
-        'X. Zhai, B. Mustafa, A. Kolesnikov, and L. Beyer, "Sigmoid loss for language image pre-training," in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), 2023, pp. 11975-11986. [Online]. Available: https://doi.org/10.1109/ICCV51070.2023.01100',
-        """@inproceedings{zhai2023,
-  author    = {Zhai, Xiaohua and Mustafa, Basil and Kolesnikov, Alexander and Beyer, Lucas},
-  title     = {Sigmoid loss for language image pre-training},
-  booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
-  pages     = {11975--11986},
-  year      = {2023},
-  doi       = {10.1109/ICCV51070.2023.01100},
-  url       = {https://doi.org/10.1109/ICCV51070.2023.01100}
-}""",
-    ),
-    (
         "mewada2025",
         'D. Mewada, E. M. Grua, C. Eising, P. Denny, P. Van de Ven, and A. Scanlan, "Zero-shot learning for sustainable municipal waste classification," Recycling, vol. 10, no. 4, p. 144, 2025. [Online]. Available: https://doi.org/10.3390/recycling10040144',
         """@article{mewada2025,
@@ -306,34 +256,6 @@ REFS = [
   year    = {2025},
   doi     = {10.3390/recycling10040144},
   url     = {https://doi.org/10.3390/recycling10040144}
-}""",
-    ),
-    (
-        "zhou2022",
-        'K. Zhou, J. Yang, C. C. Loy, and Z. Liu, "Learning to prompt for vision-language models," Int. J. Comput. Vis., vol. 130, no. 9, pp. 2337-2348, 2022. [Online]. Available: https://doi.org/10.1007/s11263-022-01653-1',
-        """@article{zhou2022,
-  author  = {Zhou, Kaiyang and Yang, Jingkang and Loy, Chen Change and Liu, Ziwei},
-  title   = {Learning to prompt for vision-language models},
-  journal = {International Journal of Computer Vision},
-  volume  = {130},
-  number  = {9},
-  pages   = {2337--2348},
-  year    = {2022},
-  doi     = {10.1007/s11263-022-01653-1},
-  url     = {https://doi.org/10.1007/s11263-022-01653-1}
-}""",
-    ),
-    (
-        "lipton2018",
-        'Z. Lipton, Y.-X. Wang, and A. Smola, "Detecting and correcting for label shift with black box predictors," in Proc. Int. Conf. Mach. Learn. (ICML), vol. 80, 2018, pp. 3122-3130. [Online]. Available: https://proceedings.mlr.press/v80/lipton18a.html',
-        """@inproceedings{lipton2018,
-  author    = {Lipton, Zachary and Wang, Yu-Xiang and Smola, Alexander},
-  title     = {Detecting and correcting for label shift with black box predictors},
-  booktitle = {Proc. 35th Int. Conf. Mach. Learn. (ICML)},
-  volume    = {80},
-  pages     = {3122--3130},
-  year      = {2018},
-  url       = {https://proceedings.mlr.press/v80/lipton18a.html}
 }""",
     ),
     (
@@ -535,12 +457,10 @@ KEYWORDS = ["waste classification", "domain shift", "object leakage", "vision-la
 
 INTRO_PARAS = [
     (
-        "Municipal solid waste in Thailand reached 27.20 million tonnes in 2024 compared with 26.95 million tonnes in 2023, "
-        "averaging roughly 74,500 tonnes daily @cite{pcd2025}. In 2023, 9.31 million tonnes were recovered through separation, "
-        "whereas 7.47 million tonnes went to improper disposal @cite{pcd2024}. Strict source sorting at community bins can "
-        "reduce this load; Mae Chan Municipality in Chiang Rai lowered daily waste collection from 16 tonnes to 6 tonnes after "
-        "enforcing separation rules @cite{bangkokbiz2020}, though sorting accuracy still depends on residents identifying the "
-        "correct bin quickly."
+        "Municipal solid waste in Thailand reached 27.20 million tonnes in 2024, averaging roughly 74,500 tonnes daily, "
+        "with 10.51 million tonnes utilized or recycled and 6.27 million tonnes going to improper disposal @cite{pcd2025}. "
+        "Effective source separation at community bins can reduce this load, though sorting accuracy still depends on "
+        "residents identifying the correct bin quickly."
     ),
     (
         "Nong Ta Wiset was built under the Waste Hom Boon project as a browser-based sorting kiosk that performs inference "
@@ -549,7 +469,7 @@ INTRO_PARAS = [
         "test split and producing any detection on only 13.5%. Retraining on AlphaTrash @cite{tiyajamorn2019} raised test "
         "accuracy to 96.0%, yet single-dataset test scores can hide two problems: training and test folders come from the "
         "same camera box with near-duplicate rotated shots of the same physical piece across splits, and moving the trained "
-        "weights to a different station triggers dataset bias and domain shift @cite{torralba2011,recht2019,taori2020}. "
+        "weights to a different station triggers dataset bias and domain shift @cite{torralba2011,taori2020}. "
         "For low-cost browser kiosks without GPUs, we test a two-stage workflow starting with 8-bit zero-shot CLIP on day "
         "one followed by offline linear-probe adaptation on small on-site image batches, alongside WebAssembly latency and "
         "hazardous safety-net false-alarm measurements."
@@ -591,12 +511,12 @@ RELATED_PARAS = [
     (
         "Running inside standard kiosk browsers without GPUs also restricts backbone size. MobileNetV2 @cite{sandler2018} "
         "and MobileNetV3 @cite{howard2019} run quickly on CPU and power tools such as Teachable Machine @cite{carney2020}, "
-        "yet ImageNet-trained CNN features tend to overfit studio lighting and box edges. Vision-language encoders such as CLIP @cite{radford2021} and SigLIP @cite{zhai2023} align visual features with "
+        "yet ImageNet-trained CNN features tend to overfit studio lighting and box edges. Vision-language encoders such as CLIP @cite{radford2021} align visual features with "
         "text descriptions learned from web-scale image-text pairs. Recent work has also applied zero-shot vision-language "
-        "models such as OpenCLIP to municipal waste classification on TrashNet @cite{mewada2025}. Adapting a frozen encoder via linear probing or prompt "
-        "tuning instead of full fine-tuning @cite{zhou2022} reduces overfitting on 10–50 local images per class, whereas "
-        "combining mismatched public datasets during adaptation risks label shift @cite{lipton2018} whenever sites assign "
-        "items to different waste categories."
+        "models such as OpenCLIP to municipal waste classification on TrashNet @cite{mewada2025}. Adapting a frozen encoder via linear probing "
+        "instead of full fine-tuning reduces overfitting on 10–50 local images per class, whereas "
+        "combining mismatched public datasets during adaptation introduces category-composition mismatch whenever sites assign "
+        "different items to the same waste category."
     ),
 ]
 
@@ -842,7 +762,7 @@ DISCUSSION_PARAS = [
     ),
     (
         "Rejecting H4 shows that 50 clean target-site photos per class outperform keeping 5,691 mismatched AlphaTrash photos "
-        "in the training set. Label shift @cite{lipton2018} accounts for this gap because AlphaTrash general waste consists "
+        "in the training set. Category-composition mismatch accounts for this gap because AlphaTrash general waste consists "
         "mainly of foil snack wrappers and foam trays, whereas RealWaste general waste holds textiles and mixed landfill debris. "
         "Dropping AlphaTrash's unmatched Organic class at $k = 10$ recovered only 0.1 percentage points (74.3% vs. 74.2%, "
         "median per-seed $p = 1.64\\mathrm{e}{-5}$), showing that visual domain shift and category-definition differences, "
@@ -871,8 +791,7 @@ DISCUSSION_PARAS = [
         "work. Single-item center framing also leaves crowded sorting trays to object detectors @cite{promboonruang2024}. "
         "Finally, our WebAssembly timings (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms "
         "at $4\\times$) were measured in single-thread desktop Chromium 138 over cached weights; we plan to test multi-threaded "
-        "WASM with COOP/COEP headers, physical Android tablets with live Mae Chan field captures, and SigLIP or prompt tuning "
-        "@cite{zhai2023,zhou2022} next."
+        "WASM with COOP/COEP headers and physical Android tablets with live Mae Chan field captures next."
     ),
 ]
 
@@ -1296,8 +1215,8 @@ def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
         esc = container.replace("&", r"\&").replace("_", r"\_")
         if esc in txt and rf"\textit{{{esc}}}" not in txt:
             txt = txt.replace(esc, rf"\textit{{{esc}}}", 1)
-    if ", Computer, vol." in txt:
-        txt = txt.replace(", Computer, vol.", r", \textit{Computer}, vol.", 1)
+    if '" Computer, vol.' in txt:
+        txt = txt.replace('" Computer, vol.', r'" \textit{Computer}, vol.', 1)
     for idx, url in enumerate(urls):
         txt = txt.replace(f"@@URL{idx}@@", rf"\url{{{url}}}")
     return rf"\bibitem{{{key}}}" + "\n" + txt
