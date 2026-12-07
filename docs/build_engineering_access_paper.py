@@ -806,7 +806,7 @@ CONCLUSION_PARA = (
 ACK_PARA = (
     "This work is partly supported by the Social Innovation Driving Unit (SID) for Upper Northern Region 2, "
     "Innovation and Technology Transfer Institute, University of Phayao, Thailand, under grant UPITI-SID69.010. "
-    "The authors used an AI-based writing assistant for language editing; all content remains the authors' responsibility. "
+    "The author used an AI-based writing assistant for language editing; all content remains the author's responsibility. "
     "We also thank the creators of AlphaTrash, TrashNet, and RealWaste for releasing open datasets."
 )
 
