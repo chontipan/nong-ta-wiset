@@ -112,14 +112,21 @@ Table~\ref{tab:studies} highlights three unaddressed gaps in the waste-classific
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{Figure/fig1_framework_en.jpg}
+\includegraphics[width=0.86\textwidth]{Figure/fig1_framework_en.jpg}
 \caption{Conceptual research framework linking experimental factors, hypotheses H1--H4, and two-stage kiosk rollout.}
 \label{fig:framework}
 \end{figure}
 
 \section{Materials and Methods}
 \subsection{Datasets and Shared Five-Class Mapping}
-We aligned three public benchmarks totaling 12,970 waste images to span distinct capture environments: AlphaTrash (5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and RealWaste (4,752 photos from an Australian sorting facility). All dataset labels were merged into five waste classes: plastic, metal, paper/cardboard, organic (food scraps and plants), and general waste (TrashNet trash, RealWaste textiles, and miscellaneous items). Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching labels, leaving five shared classes on AlphaTrash (5,691 images) and RealWaste (4,752 images) and four shared non-glass classes on TrashNet ($n = 2,026$ images, which has no organic class). For bin-level routing, glass remained included with plastic, metal, and paper under the recycling bin, while organic and general items mapped to the general bin.
+We aligned three public benchmarks totaling 12,970 waste images to span distinct capture environments: AlphaTrash (5,691 images from an enclosed Thai camera box), TrashNet (2,527 single-item white-background lab photos), and RealWaste (4,752 photos from an Australian sorting facility). All dataset labels were merged into five waste classes: plastic, metal, paper/cardboard, organic (food scraps and plants), and general waste (TrashNet trash, RealWaste textiles, and miscellaneous items). Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching labels, leaving five shared classes on AlphaTrash (5,691 images) and RealWaste (4,752 images) and four shared non-glass classes on TrashNet ($n = 2,026$ images, which has no organic class). For bin-level routing, glass remained included with plastic, metal, and paper under the recycling bin, while organic and general items mapped to the general bin. Representative samples across all three benchmarks (Fig.~\ref{fig:datasets}) illustrate both the camera-background domain shift and the category-composition mismatch in the general-waste class.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{Figure/fig_datasets_en.jpg}
+\caption{Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.}
+\label{fig:datasets}
+\end{figure}
 
 \subsection{Duplicate Detection and Object-Disjoint Partitioning}
 Inspecting the AlphaTrash folders turned up 439 files suffixed with '- Copy', and even after excluding copy filenames, 95.8\% of the original test images had cosine similarity $\ge 0.90$ in CLIP embedding space to at least one training image. To prevent the same item from appearing in both folds, sequential frames were merged into one object cluster whenever adjacent L2-normalized CLIP embeddings $\mathbf{e}_i$ and $\mathbf{e}_{i+1}$ met criterion (\ref{eq:cosine_group}), keeping every '- Copy' file in the cluster of its source frame:
@@ -167,7 +174,7 @@ Automated CI/CD quality gate & GitHub Actions test:rules \& test:smoke & Maintai
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{Figure/fig_architecture_en.jpg}
+\includegraphics[width=0.88\textwidth]{Figure/fig_architecture_en.jpg}
 \caption{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}
 \label{fig:architecture}
 \end{figure}
@@ -224,7 +231,7 @@ CLIP (AlphaTrash + On-site $10\times$) & 66.7 $\pm$ 2.2 & 83.6 $\pm$ 1.3 & 68.2 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{Figure/fig2_results_en.jpg}
+\includegraphics[width=0.88\textwidth]{Figure/fig2_results_en.jpg}
 \caption{(a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).}
 \label{fig:results}
 \end{figure}
@@ -233,7 +240,7 @@ To diagnose class-level errors on the quantized INT8 CLIP encoder deployed in th
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{Figure/fig3_confusion_en.jpg}
+\includegraphics[width=0.88\textwidth]{Figure/fig3_confusion_en.jpg}
 \caption{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}
 \label{fig:confusion}
 \end{figure}

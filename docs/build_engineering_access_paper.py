@@ -17,6 +17,7 @@ LATEX_FIG_DIR = LATEX_DIR / "Figure"
 LATEX_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 FIG1_SRC = DOCS_DIR / "fig1_framework_en.jpg"
+FIG_DATASETS_SRC = DOCS_DIR / "fig_datasets_en.jpg"
 FIG_ARCH_SRC = DOCS_DIR / "fig_architecture_en.jpg"
 FIG2_SRC = DOCS_DIR / "fig2_results_en.jpg"
 FIG3_SRC = DOCS_DIR / "fig3_confusion_en.jpg"
@@ -32,9 +33,10 @@ DOCX_REF_MAP = {
     "tab:few_shot": "Table 4",
     "tab:quant": "Table 5",
     "fig:framework": "Fig. 1",
-    "fig:architecture": "Fig. 2",
-    "fig:results": "Fig. 3",
-    "fig:confusion": "Fig. 4",
+    "fig:datasets": "Fig. 2",
+    "fig:architecture": "Fig. 3",
+    "fig:results": "Fig. 4",
+    "fig:confusion": "Fig. 5",
     "eq:cosine_group": "(1)",
     "sec:quant": "4.3",
 }
@@ -554,7 +556,9 @@ METHODS_3_1 = (
     "Since AlphaTrash omits glass, glass images were excluded from shared balanced accuracy so every dataset used matching "
     "labels, leaving five shared classes on AlphaTrash (5,691 images) and RealWaste (4,752 images) and four shared non-glass "
     "classes on TrashNet ($n = 2,026$ images, which has no organic class). For bin-level routing, glass remained included "
-    "with plastic, metal, and paper under the recycling bin, while organic and general items mapped to the general bin."
+    "with plastic, metal, and paper under the recycling bin, while organic and general items mapped to the general bin. "
+    "Representative samples across all three benchmarks (@ref{fig:datasets}) illustrate both the camera-background domain shift "
+    "and the category-composition mismatch in the general-waste class."
 )
 
 METHODS_3_2 = (
@@ -1080,6 +1084,10 @@ def build_docx(out_path=OUT_DOCX):
     add_h1("3. Materials and Methods")
     add_h2("3.1 Datasets and Shared Five-Class Mapping")
     add_p(METHODS_3_1, first_indent=0.75)
+    add_figure(
+        FIG_DATASETS_SRC,
+        "Fig. 2. Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.",
+    )
 
     add_h2("3.2 Duplicate Detection and Object-Disjoint Partitioning")
     add_p(METHODS_3_2, first_indent=0.75, space_after=2)
@@ -1106,7 +1114,7 @@ def build_docx(out_path=OUT_DOCX):
 
     add_figure(
         FIG_ARCH_SRC,
-        "Fig. 2. System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.",
+        "Fig. 3. System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.",
     )
 
     # --- 4. Results ---
@@ -1133,10 +1141,10 @@ def build_docx(out_path=OUT_DOCX):
         note="Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$)."
     )
 
-    add_figure(FIG2_SRC, "Fig. 3. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
+    add_figure(FIG2_SRC, "Fig. 4. (a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).")
 
     add_p(RESULTS_4_2_ERROR, first_indent=0.75)
-    add_figure(FIG3_SRC, "Fig. 4. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
+    add_figure(FIG3_SRC, "Fig. 5. Row-normalized $5\\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).")
 
     add_h2("4.3 Quantized Edge Footprint and Browser Latency")
     for para in RESULTS_4_3:
@@ -1224,13 +1232,13 @@ def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
 
 def build_latex():
     # Clean legacy root copies if present so Figure/ is the canonical location
-    for old_name in ("main.tex", FIG1_SRC.name, FIG_ARCH_SRC.name, FIG2_SRC.name, FIG3_SRC.name):
+    for old_name in ("main.tex", FIG1_SRC.name, FIG_DATASETS_SRC.name, FIG_ARCH_SRC.name, FIG2_SRC.name, FIG3_SRC.name):
         old_p = LATEX_DIR / old_name
         if old_p.exists():
             old_p.unlink()
 
     fig_files = []
-    for src in (FIG1_SRC, FIG_ARCH_SRC, FIG2_SRC, FIG3_SRC):
+    for src in (FIG1_SRC, FIG_DATASETS_SRC, FIG_ARCH_SRC, FIG2_SRC, FIG3_SRC):
         if src.exists():
             dst = LATEX_FIG_DIR / src.name
             shutil.copy2(src, dst)
@@ -1365,7 +1373,7 @@ In this study, we answer three research questions:
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{{Figure/fig1_framework_en.jpg}}
+\includegraphics[width=0.86\textwidth]{{Figure/fig1_framework_en.jpg}}
 \caption{{Conceptual research framework linking experimental factors, hypotheses H1--H4, and two-stage kiosk rollout.}}
 \label{{fig:framework}}
 \end{{figure}}
@@ -1373,6 +1381,13 @@ In this study, we answer three research questions:
 \section{{Materials and Methods}}
 \subsection{{Datasets and Shared Five-Class Mapping}}
 {render_latex_text(METHODS_3_1)}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{{Figure/fig_datasets_en.jpg}}
+\caption{{Representative samples from AlphaTrash (enclosed Thai camera box), TrashNet (white-background studio; *no Organic class, Glass shown), and RealWaste (Australian landfill sorting facility), illustrating visual domain shift and category-composition mismatch in the General class.}}
+\label{{fig:datasets}}
+\end{{figure}}
 
 \subsection{{Duplicate Detection and Object-Disjoint Partitioning}}
 {render_latex_text(METHODS_3_2)}
@@ -1410,7 +1425,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{{Figure/fig_architecture_en.jpg}}
+\includegraphics[width=0.88\textwidth]{{Figure/fig_architecture_en.jpg}}
 \caption{{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}}
 \label{{fig:architecture}}
 \end{{figure}}
@@ -1458,7 +1473,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{{Figure/fig2_results_en.jpg}}
+\includegraphics[width=0.88\textwidth]{{Figure/fig2_results_en.jpg}}
 \caption{{(a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
 \label{{fig:results}}
 \end{{figure}}
@@ -1467,7 +1482,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{{Figure/fig3_confusion_en.jpg}}
+\includegraphics[width=0.88\textwidth]{{Figure/fig3_confusion_en.jpg}}
 \caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}}
 \label{{fig:confusion}}
 \end{{figure}}
