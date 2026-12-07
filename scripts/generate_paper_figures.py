@@ -227,7 +227,7 @@ def build_fig_architecture():
     )
     ax.text(
         96.8, 48.8,
-        "  Service Worker (sw.js): Caches UI & ONNX Weights Offline  ",
+        "  Service Worker: Caches UI & ONNX Weights Offline  ",
         ha="right", va="center", fontsize=8.0, fontweight="bold", color="white",
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#222222", edgecolor="none"),
     )
@@ -250,10 +250,9 @@ def build_fig_architecture():
     # Stage 1: Capture & Gate (Left inside PWA)
     draw_card(
         3.5, 22.0, 26.0, 23.8,
-        "1. Capture & Input Gate (app.js)",
+        "1. Capture & Input Gate",
         [
-            "• Standby Start / Stop Gate",
-            "  (#startSystemOverlay)",
+            "• Standby Start / Stop Overlay",
             "• Fixed 72% Center-Focus Crop",
             "• Background-Diff Empty Gate",
             "  (9.5% threshold, 70% ROI)",
@@ -269,7 +268,7 @@ def build_fig_architecture():
     )
     ax.add_patch(strat_outer)
     ax.text(
-        49.8, 43.7, "2. Strategy Inference Adapter (ai-vision.js)",
+        49.8, 43.7, "2. Strategy Inference Adapter",
         ha="center", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     ax.text(
@@ -300,10 +299,10 @@ def build_fig_architecture():
         70.0, 22.0, 26.5, 23.8,
         "3. Voting FSM & Safety-Net",
         [
-            "• Temporal Voting (app.js):",
+            "• Temporal Voting FSM:",
             "  >=4/8 votes in 1,800 ms window",
             "• 3-2-1 Countdown & 4.5 s Cooldown",
-            "• Hazardous Guard (battery-ocr.js):",
+            "• Hazardous Guard:",
             "  CLIP prompt + OCR + Gated Override",
             "  (score >= 0.88, margin >= 0.45)",
             "• Resident Bin Guidance & Confirm",

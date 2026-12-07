@@ -653,22 +653,22 @@ METHODS_3_4 = (
 METHODS_3_5_PARAS = [
     (
         "The Nong Ta Wiset web application implements these findings across five software subsystems (@ref{tab:se_arch}, @ref{fig:architecture}). "
-        "Client-side inference runs behind a Strategy-pattern adapter (ai-vision.js) applying a fixed 72% center-focus crop "
+        "Client-side inference runs behind a Strategy-pattern inference adapter applying a fixed 72% center-focus crop "
         "across three browser backends: RecycleNet-Small (6.4 MB), a retrained Waste3Bin-v2 classifier (6.1 MB), and INT8 "
         "CLIP ViT-B/32 (89.1 MB). Keeping the 6.1–6.4 MB MobileNetV3-Small models alongside 89.1 MB INT8 CLIP lowers mobile "
         "download size and CPU latency on smartphones, while URL parameters (?model=clip) or "
         "in-app settings switch backends without altering UI code. The kiosk is packaged as an offline-first Progressive Web App "
-        "(PWA) whose versioned Service Worker (sw.js) preserves cached CLIP weights across updates during rural network outages. "
-        "A standby Start/Stop overlay (#startSystemOverlay and #stopSystemBtn) prevents idle camera usage while live inference stays "
+        "(PWA) whose versioned Service Worker preserves cached CLIP weights across updates during rural network outages. "
+        "A standby Start/Stop overlay prevents idle camera usage while live inference stays "
         "on-device, and a toggleable capture switch (enabled by default, opt-out) exports only 224×224 center-cropped waste "
         "snapshots (no PII or video streams) to Firestore (dataset_samples) for offline Stage 2 linear-probe retraining."
     ),
     (
-        "Empty frames are dropped in app.js via a background-difference gate (9.5% pixel change over a 70% center ROI), and "
+        "Empty frames are dropped via a background-difference gate (9.5% pixel change over a 70% center ROI), and "
         "webcam jitter is smoothed by a two-level temporal voting state machine: once the active bin accumulates at least four "
         "votes within a sliding 1,800 ms / 8-frame window (allowing up to three misses), a 3–2–1 countdown triggers before user "
         "confirmation and a 4.5 s cooldown. In CLIP mode, hazardous items are guarded by RecycleNet's battery flag, local "
-        "battery-code OCR (battery-ocr.js), and CLIP's hazardous prompt; in the smartphone tier, Waste3Bin-v2 adds a gated "
+        "battery-code OCR, and CLIP's hazardous prompt; in the smartphone tier, Waste3Bin-v2 adds a gated "
         "score >= 0.88, margin >= 0.45 override. Automated GitHub Actions CI/CD checks "
         "(test:rules and test:smoke) verify Firestore security rules and browser flows before deployment, and all evaluation "
         "and WebAssembly benchmark scripts reside under scripts/. Browser WebAssembly latencies and production false-alarm "
