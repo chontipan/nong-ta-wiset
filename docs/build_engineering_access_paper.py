@@ -742,7 +742,7 @@ RESULTS_4_3 = [
         "rates in deployment. With logit scale 100, the 8-class zero-shot INT8 CLIP model reached 88.5% two-bin accuracy with "
         "1.50% (38/2,527) false background rejections and 6.89% (174/2,527) false hazardous calls, requiring an explicit user "
         "confirmation dialog before logging hazardous alerts. "
-        "In the smartphone tier, RecycleNet-Small reached 95.9% two-bin accuracy with a 4.04% (102/2,527) batteryWarning false-alarm rate, while "
+        "In the smartphone tier, RecycleNet-Small reached 95.9% two-bin accuracy with a 4.04% (102/2,527) battery-warning false-alarm rate, while "
         "Waste3Bin-v2 reached 93.4% bin accuracy with 0.95% (24/2,527) raw false-hazardous predictions that dropped to 0.00% (0/2,527) under "
         "the gated safety-net threshold (score >= 0.88, margin >= 0.45)."
     ),
@@ -795,7 +795,7 @@ DISCUSSION_PARAS = [
         "work. Single-item center framing also leaves crowded sorting trays to object detectors @cite{promboonruang2024}. "
         "Finally, our WebAssembly timings (8.2–137.1 ms at $1\\times$; 40.1–636.3 ms "
         "at $4\\times$) were measured in single-thread desktop Chromium 138 over cached weights; we plan to test multi-threaded "
-        "WASM with COOP/COEP headers and physical Android tablets with live Mae Chan field captures next."
+        "WASM with COOP/COEP headers and physical Android tablets with live community-kiosk field captures next."
     ),
 ]
 
@@ -994,7 +994,7 @@ def build_docx(out_path=OUT_DOCX):
 
         for i, row in enumerate(rows):
             set_row_cant_split(table.rows[i + 1])
-            is_hl = ("This study" in row[0] or "On-site photos only" in row[0] or "INT8" in row[0])
+            is_hl = ("This study" in row[0] or "CLIP (On-site photos only)" in row[0] or "INT8" in row[0])
             for j, val in enumerate(row):
                 cell = table.rows[i + 1].cells[j]
                 if i % 2 == 1:
@@ -1253,7 +1253,7 @@ def build_latex():
         lines = []
         for row in rows:
             cells = [render_latex_text(c) for c in row]
-            is_hl = ("This study" in row[0] or "On-site photos only" in row[0] or "INT8" in row[0])
+            is_hl = ("This study" in row[0] or "CLIP (On-site photos only)" in row[0] or "INT8" in row[0])
             if is_hl:
                 cells = [rf"\textbf{{{c}}}" for c in cells]
             lines.append(" & ".join(cells) + r" \\")
