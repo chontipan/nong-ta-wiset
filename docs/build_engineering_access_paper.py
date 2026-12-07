@@ -1304,6 +1304,8 @@ def build_latex():
 \usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{{hyperref}}
 \usepackage{{times}}
 \renewcommand{{\thesubsection}}{{\normalfont\textit{{\Alph{{subsection}}.}}}}
+\setlength{{\belowcaptionskip}}{{4pt}}
+\setlength{{\emergencystretch}}{{1.5em}}
 
 %%% ====================================================================
 %%% Header settings (Official Engineering Access V.2 Style)
@@ -1344,8 +1346,9 @@ $^*$Corresponding Email: \url{{chontipan.pl@up.ac.th}}
 \vspace{{0.5cm}}
 
 %%% Abstract
-\noindent\textbf{{Abstract.}} \textit{{{render_latex_text(ABSTRACT)}}}\\
+\noindent\textbf{{Abstract.}} \textit{{{render_latex_text(ABSTRACT)}}}
 
+\vspace{{0.15cm}}
 %%% Keywords
 \noindent\textbf{{Keywords:}} {", ".join(KEYWORDS)}
 \vspace{{0.25cm}}
@@ -1531,6 +1534,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{thebibliography}}{{99}}
 \small
+\raggedright
 \setlength{{\itemsep}}{{1.5pt}}
 \setlength{{\parskip}}{{0pt}}
 {bibitems_tex}

@@ -12,6 +12,8 @@
 \usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{hyperref}
 \usepackage{times}
 \renewcommand{\thesubsection}{\normalfont\textit{\Alph{subsection}.}}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
 
 %%% ====================================================================
 %%% Header settings (Official Engineering Access V.2 Style)
@@ -52,8 +54,9 @@ $^*$Corresponding Email: \url{chontipan.pl@up.ac.th}
 \vspace{0.5cm}
 
 %%% Abstract
-\noindent\textbf{Abstract.} \textit{Community waste-sorting kiosks often use classifiers trained on public datasets whose cameras and backgrounds differ from actual stations. In this study, we evaluated object leakage and cross-dataset domain shift across AlphaTrash (5,691 images), TrashNet (2,527 images; 4 shared non-glass classes, 2,026 images), and RealWaste (4,752 images; 5 classes). We compared frozen MobileNetV2, zero-shot CLIP ViT-B/32, and CLIP linear probes trained on $k = 10$ or $50$ on-site images per class. Checking AlphaTrash revealed 439 copy-suffixed files and near-duplicate items across splits. Using object-disjoint GroupKFold ($n = 997$ objects, cosine $\ge 0.85$) lowered MobileNetV2 balanced accuracy from 94.0\% to 86.9\%. On unseen datasets, the deployed application dropped from 96.0\% to 35.5--38.6\%, while zero-shot CLIP reached 60.9--72.8\% (76.0--87.4\% bin accuracy). Offline CLIP linear probes trained on 50 on-site images per class achieved 82.4--86.5\% (93.2--93.8\% bin accuracy), whereas mixing AlphaTrash reduced accuracy in all settings (McNemar $p < .001$). An 8-bit CLIP encoder (89.1 MB) runs in 137.1 ms in browser WebAssembly inside a standby PWA with CI/CD checks. Based on these results, a new kiosk can deploy zero-shot CLIP first and later collect 50 local photos per class instead of pooling unrelated public datasets.}\\
+\noindent\textbf{Abstract.} \textit{Community waste-sorting kiosks often use classifiers trained on public datasets whose cameras and backgrounds differ from actual stations. In this study, we evaluated object leakage and cross-dataset domain shift across AlphaTrash (5,691 images), TrashNet (2,527 images; 4 shared non-glass classes, 2,026 images), and RealWaste (4,752 images; 5 classes). We compared frozen MobileNetV2, zero-shot CLIP ViT-B/32, and CLIP linear probes trained on $k = 10$ or $50$ on-site images per class. Checking AlphaTrash revealed 439 copy-suffixed files and near-duplicate items across splits. Using object-disjoint GroupKFold ($n = 997$ objects, cosine $\ge 0.85$) lowered MobileNetV2 balanced accuracy from 94.0\% to 86.9\%. On unseen datasets, the deployed application dropped from 96.0\% to 35.5--38.6\%, while zero-shot CLIP reached 60.9--72.8\% (76.0--87.4\% bin accuracy). Offline CLIP linear probes trained on 50 on-site images per class achieved 82.4--86.5\% (93.2--93.8\% bin accuracy), whereas mixing AlphaTrash reduced accuracy in all settings (McNemar $p < .001$). An 8-bit CLIP encoder (89.1 MB) runs in 137.1 ms in browser WebAssembly inside a standby PWA with CI/CD checks. Based on these results, a new kiosk can deploy zero-shot CLIP first and later collect 50 local photos per class instead of pooling unrelated public datasets.}
 
+\vspace{0.15cm}
 %%% Keywords
 \noindent\textbf{Keywords:} waste classification, domain shift, object leakage, vision-language model, software engineering for AI
 \vspace{0.25cm}
@@ -291,6 +294,7 @@ This work is partly supported by the Social Innovation Driving Unit (SID) for Up
 
 \begin{thebibliography}{99}
 \small
+\raggedright
 \setlength{\itemsep}{1.5pt}
 \setlength{\parskip}{0pt}
 \bibitem{pcd2025}
