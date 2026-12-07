@@ -435,7 +435,7 @@ def render_latex_text(raw: str) -> str:
     rendered = []
     for seg in segments:
         if seg.startswith("$") and seg.endswith("$"):
-            rendered.append(seg)
+            rendered.append(re.sub(r"(?<=\d),(?=\d{3}\b)", "{,}", seg))
             continue
         if seg.startswith("@cite{") or seg.startswith("@ref{"):
             s = re.sub(r"@cite\{([^}]+)\}", repl_cite, seg)
@@ -443,9 +443,11 @@ def render_latex_text(raw: str) -> str:
             rendered.append(s)
             continue
         s = seg.replace("{}", r"\{\}")
-        s = s.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("_", r"\_").replace("~", r"\textasciitilde{}")
+        s = s.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("_", r"\_").replace("~", r"$\sim$")
         s = s.replace("×", r"$\times$")
         s = s.replace(">=", r"$\ge$").replace("±", r"$\pm$").replace("–", "--").replace("->", r"$\rightarrow$")
+        s = re.sub(r"(?<!\w)'([^'\"]+)'(?!')", r"`\1'", s)
+        s = re.sub(r'"([^"]+)"', r"``\1''", s)
         s = re.sub(r"(https?://[^\s)]+)", r"\\url{\1}", s)
         rendered.append(s)
     return "".join(rendered)
@@ -1238,6 +1240,8 @@ def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
             txt = txt.replace(esc, rf"\textit{{{esc}}}", 1)
     if '" Computer, vol.' in txt:
         txt = txt.replace('" Computer, vol.', r'" \textit{Computer}, vol.', 1)
+    txt = re.sub(r'"([^"]+)"', r"``\1''", txt)
+    txt = re.sub(r"(pp\.\s*\d+)-(\d+)", r"\1--\2", txt)
     for idx, url in enumerate(urls):
         txt = txt.replace(f"@@URL{idx}@@", rf"\url{{{url}}}")
     return rf"\bibitem{{{key}}}" + "\n" + txt
@@ -1306,6 +1310,8 @@ def build_latex():
 \renewcommand{{\thesubsection}}{{\normalfont\textit{{\Alph{{subsection}}.}}}}
 \setlength{{\belowcaptionskip}}{{4pt}}
 \setlength{{\emergencystretch}}{{1.5em}}
+\renewcommand{{\topfraction}}{{0.85}}
+\renewcommand{{\textfraction}}{{0.10}}
 
 %%% ====================================================================
 %%% Header settings (Official Engineering Access V.2 Style)
@@ -1442,7 +1448,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 
 \begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.84\textwidth]{{Figure/fig_architecture_en.jpg}}
+\includegraphics[width=0.78\textwidth]{{Figure/fig_architecture_en.jpg}}
 \caption{{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}}
 \label{{fig:architecture}}
 \end{{figure}}
@@ -1500,7 +1506,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \begin{{figure}}[htbp]
 \centering
 \includegraphics[width=0.84\textwidth]{{Figure/fig3_confusion_en.jpg}}
-\caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}}
+\caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2{{,}}277$, including glass).}}
 \label{{fig:confusion}}
 \end{{figure}}
 
