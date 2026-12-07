@@ -1,5 +1,6 @@
 import re
 import shutil
+import zipfile
 from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, Inches, RGBColor
@@ -12,13 +13,17 @@ DOCS_DIR = Path(r"c:\Users\Chontipan-PC\Documents\Waste\docs")
 LATEX_DIR = DOCS_DIR / "engineering_access_latex"
 LATEX_DIR.mkdir(parents=True, exist_ok=True)
 
+LATEX_FIG_DIR = LATEX_DIR / "Figure"
+LATEX_FIG_DIR.mkdir(parents=True, exist_ok=True)
+
 FIG1_SRC = DOCS_DIR / "fig1_framework_en.jpg"
 FIG_ARCH_SRC = DOCS_DIR / "fig_architecture_en.jpg"
 FIG2_SRC = DOCS_DIR / "fig2_results_en.jpg"
 FIG3_SRC = DOCS_DIR / "fig3_confusion_en.jpg"
 OUT_DOCX = DOCS_DIR / "paper_nongtawiset_engineering_access.docx"
-OUT_TEX = LATEX_DIR / "main.tex"
+OUT_TEX = LATEX_DIR / "Main_EngineeringAccess.tex"
 OUT_BIB = LATEX_DIR / "references.bib"
+OUT_LATEX_ZIP = DOCS_DIR / "EngineeringAccess_LaTeX_Submission.zip"
 
 DOCX_REF_MAP = {
     "tab:studies": "Table 1",
@@ -1202,17 +1207,69 @@ def build_docx(out_path=OUT_DOCX):
 
 
 # ==============================================================================
-# LaTeX (.tex + .bib + figures) Builder
+# LaTeX (Official Engineering Access V.2 Template + Overleaf ZIP) Builder
 # ==============================================================================
+_ITALIC_CONTAINERS = [
+    "Proc. IEEE Int. Conf. Cybern. Intell. Syst. (CIS) and IEEE Conf. Robot., Autom. Mechatronics (RAM)",
+    "Ext. Abstr. CHI Conf. Hum. Factors Comput. Syst.",
+    "Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)",
+    "Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)",
+    "Proc. 31st Conf. Open Innovations Assoc. (FRUCT)",
+    "Report on Thailand Municipal Solid Waste Disposal Facilities 2023",
+    "Thailand State of Pollution Report 2024",
+    "Proc. Eur. Conf. Comput. Vis. (ECCV)",
+    "Adv. Neural Inf. Process. Syst. (NeurIPS)",
+    "Proc. Int. Conf. Mach. Learn. (ICML)",
+    "Eng. Appl. Artif. Intell.",
+    "Int. J. Comput. Vis.",
+    "Eng. Access",
+    "Information",
+    "Psychometrika",
+]
+
+
+def _format_bibitem(key: str, ieee_entry: str, bib: str) -> str:
+    txt = ieee_entry.strip()
+    m_doi = re.search(r"doi\s*=\s*\{([^}]+)\}", bib)
+    if m_doi and "[Online]. Available:" in txt:
+        txt = re.sub(r"\s*\[Online\]\.\s*Available:\s*https?://\S+", f" doi: {m_doi.group(1)}.", txt)
+    # Protect raw URLs before escaping LaTeX special chars
+    urls = []
+
+    def _stash_url(m):
+        urls.append(m.group(1))
+        return f"@@URL{len(urls) - 1}@@"
+
+    txt = re.sub(r"(https?://[^\s)]+)", _stash_url, txt)
+    txt = txt.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("_", r"\_").replace("--", "{-}{-}")
+    txt = txt.replace("–", "--")
+    for container in _ITALIC_CONTAINERS:
+        esc = container.replace("&", r"\&").replace("_", r"\_")
+        if esc in txt and rf"\textit{{{esc}}}" not in txt:
+            txt = txt.replace(esc, rf"\textit{{{esc}}}", 1)
+    for idx, url in enumerate(urls):
+        txt = txt.replace(f"@@URL{idx}@@", rf"\url{{{url}}}")
+    return rf"\bibitem{{{key}}}" + "\n" + txt
+
+
 def build_latex():
-    shutil.copy2(FIG1_SRC, LATEX_DIR / FIG1_SRC.name)
-    shutil.copy2(FIG_ARCH_SRC, LATEX_DIR / FIG_ARCH_SRC.name)
-    shutil.copy2(FIG2_SRC, LATEX_DIR / FIG2_SRC.name)
-    if FIG3_SRC.exists():
-        shutil.copy2(FIG3_SRC, LATEX_DIR / FIG3_SRC.name)
+    # Clean legacy root copies if present so Figure/ is the canonical location
+    for old_name in ("main.tex", FIG1_SRC.name, FIG_ARCH_SRC.name, FIG2_SRC.name, FIG3_SRC.name):
+        old_p = LATEX_DIR / old_name
+        if old_p.exists():
+            old_p.unlink()
+
+    fig_files = []
+    for src in (FIG1_SRC, FIG_ARCH_SRC, FIG2_SRC, FIG3_SRC):
+        if src.exists():
+            dst = LATEX_FIG_DIR / src.name
+            shutil.copy2(src, dst)
+            fig_files.append(dst)
 
     bib_content = "\n\n".join(bib for _, _, bib in REFS) + "\n"
     OUT_BIB.write_text(bib_content, encoding="utf-8")
+
+    bibitems_tex = "\n\n".join(_format_bibitem(key, ieee, bib) for key, ieee, bib in REFS)
 
     def tex_table_rows(rows):
         lines = []
@@ -1241,39 +1298,65 @@ def build_latex():
     r43_tex = "\n\n".join(render_latex_text(p) for p in RESULTS_4_3)
     disc_tex = "\n\n".join(render_latex_text(p) for p in DISCUSSION_PARAS)
 
-    tex = rf"""% Ready-to-compile IEEEtran draft structured for Engineering Access (Mahasarakham University).
-% When submitting on ThaiJO (https://ph02.tci-thaijo.org/index.php/mijet), copy this body into the official Engineering Access LaTeX template class if required.
-\documentclass[journal]{{IEEEtran}}
-
+    tex = rf"""% Formatted strictly using the official Engineering Access V.2 LaTeX template (ISSN 2730-4175).
+\documentclass[10pt]{{article}}
 \usepackage[utf8]{{inputenc}}
-\usepackage[T1]{{fontenc}}
-\usepackage{{cite}}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=1.5cm,right=1.5cm]{{geometry}}
 \usepackage{{amsmath,amssymb}}
 \usepackage{{graphicx}}
+\usepackage{{fancyhdr}}
+\usepackage{{url}}
 \usepackage{{booktabs}}
 \usepackage{{array}}
-\usepackage{{url}}
+\usepackage{{cite}}
 \usepackage[normalem]{{ulem}}
-\usepackage{{hyperref}}
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue]{{hyperref}}
+\usepackage{{times}}
 
-\title{{{render_latex_text(TITLE)}}}
-
-\author{{%
-  \uline{{Chontipan Plengvittaya}}$^{{1,*}}$%
-  \thanks{{$^{{1}}$School of Information and Communication Technology, University of Phayao, Phayao 56000, Thailand.}}%
-  \thanks{{$^{{*}}$Corresponding author: \texttt{{chontipan.pl@up.ac.th}}.}}%
-}}
+%%% ====================================================================
+%%% Header settings (Official Engineering Access V.2 Style)
+%%% ====================================================================
+\pagestyle{{fancy}}
+\fancyhead[L]{{\textbf{{ENGINEERING ACCESS, VOL. X, NO. X, MM-MM 20XX}}}}
+\fancyhead[R]{{\thepage}}
+\fancyfoot[C]{{}}
 
 \begin{{document}}
-\maketitle
 
-\begin{{abstract}}
-{render_latex_text(ABSTRACT)}
-\end{{abstract}}
+%%% Title
+\begin{{center}}
+\section*{{{render_latex_text(TITLE)}}}
+\end{{center}}
 
-\begin{{IEEEkeywords}}
-{", ".join(KEYWORDS)}
-\end{{IEEEkeywords}}
+%%% Author Name (presenting author underlined per Engineering Access guidelines)
+\begin{{center}}
+\textbf{{\uline{{Chontipan Plengvittaya}}$^{{1,*}}$}}
+\end{{center}}
+
+%%% Affiliation and address
+\begin{{center}}
+$^1$School of Information and Communication Technology, University of Phayao, Phayao 56000, Thailand\\
+\vspace{{0.25cm}}
+$^*$Corresponding Email: \url{{chontipan.pl@up.ac.th}}
+\end{{center}}
+\vspace{{0.025cm}}
+
+%%% Manuscript status bar (filled by editorial office upon acceptance)
+\begin{{flushleft}}
+\hrule
+\vspace{{0.15cm}}
+\centerline{{Received Month Day, 20XX, Revised Month Day, 20XX, Accepted Month Day, 20XX, Published Month Day, 20XX}}
+\vspace{{0.15cm}}
+\hrule
+\end{{flushleft}}
+\vspace{{0.5cm}}
+
+%%% Abstract
+\noindent\textbf{{Abstract.}} \textit{{{render_latex_text(ABSTRACT)}}}\\
+
+%%% Keywords
+\noindent\textbf{{Keywords:}} {", ".join(KEYWORDS)}
+\vspace{{0.25cm}}
 
 \section{{Introduction}}
 {intro_tex}
@@ -1288,8 +1371,9 @@ In this study, we answer three research questions:
 \section{{Related Work and Research Hypotheses}}
 {rel_tex}
 
-\begin{{table*}}[t]
+\begin{{table}}[htbp]
 \centering
+\footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{llllll}}
 \toprule
@@ -1302,19 +1386,19 @@ In this study, we answer three research questions:
 \caption{{Comparison of image-based waste classification studies and evaluation gaps.}}
 \label{{tab:studies}}
 \begin{{flushleft}}\footnotesize Note: MNV2 = MobileNetV2; H-YC = Hierarchical YOLO-based classifier; INT8 = 8-bit integer quantization.\end{{flushleft}}
-\end{{table*}}
+\end{{table}}
 
 {render_latex_text(RESEARCH_GAPS)}
 \begin{{itemize}}
 {hyp_tex}
 \end{{itemize}}
 
-\begin{{figure*}}[t]
+\begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{{fig1_framework_en.jpg}}
+\includegraphics[width=0.92\textwidth]{{Figure/fig1_framework_en.jpg}}
 \caption{{Conceptual research framework linking experimental factors, hypotheses H1--H4, and two-stage kiosk rollout.}}
 \label{{fig:framework}}
-\end{{figure*}}
+\end{{figure}}
 
 \section{{Materials and Methods}}
 \subsection{{Datasets and Shared Five-Class Mapping}}
@@ -1325,7 +1409,7 @@ In this study, we answer three research questions:
 \begin{{equation}}\label{{eq:cosine_group}}
 s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \|\mathbf{{e}}_{{i+1}}\|_2}} \ge \tau, \quad \tau = 0.85
 \end{{equation}}
-{render_latex_text(METHODS_3_2_POST)}
+\noindent {render_latex_text(METHODS_3_2_POST)}
 
 \subsection{{Compared Models, Rationale, and Hyperparameters}}
 {render_latex_text(METHODS_3_3_INTRO)}
@@ -1338,8 +1422,9 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \subsection{{Software Architecture and Deployment Engineering}}
 {m35_tex}
 
-\begin{{table*}}[t]
+\begin{{table}}[htbp]
 \centering
+\footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lll}}
 \toprule
@@ -1351,21 +1436,22 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 }}
 \caption{{Software architecture components and engineering quality attributes of the Nong Ta Wiset kiosk.}}
 \label{{tab:se_arch}}
-\end{{table*}}
+\end{{table}}
 
-\begin{{figure*}}[t]
+\begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{{fig_architecture_en.jpg}}
+\includegraphics[width=0.94\textwidth]{{Figure/fig_architecture_en.jpg}}
 \caption{{System overview and software architecture of the offline-first browser kiosk, illustrating the Strategy inference adapter, temporal voting and hazardous safety-net layer, Stage 2 offline retraining loop, and CI/CD quality gates.}}
 \label{{fig:architecture}}
-\end{{figure*}}
+\end{{figure}}
 
 \section{{Results}}
 \subsection{{Object Leakage and Cross-Dataset Degradation (H1--H3)}}
 {r41_tex}
 
-\begin{{table*}}[t]
+\begin{{table}}[htbp]
 \centering
+\footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lllll}}
 \toprule
@@ -1378,13 +1464,14 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \caption{{Balanced accuracy (\%) [95\% CI] and bin-level accuracy for FP32 feature extractors across splits and unseen sites (5 shared classes on AlphaTrash/RealWaste; 4 shared non-glass classes on TrashNet).}}
 \label{{tab:cross_domain}}
 \begin{{flushleft}}\footnotesize Note: *Deployed application scored 96.0\% on the original 849-image AlphaTrash test split; CI from 2,000 bootstrap resamples.\end{{flushleft}}
-\end{{table*}}
+\end{{table}}
 
 \subsection{{Few-Shot On-Site Adaptation and Source-Data Mixing (H3--H4)}}
 {r42_tex}
 
-\begin{{table*}}[t]
+\begin{{table}}[htbp]
 \centering
+\footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lllll}}
 \toprule
@@ -1397,29 +1484,30 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \caption{{Few-shot balanced accuracy (\%, 5-seed mean $\pm$ SD) for FP32 models using on-site photos alone vs.\ source mixing (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
 \label{{tab:few_shot}}
 \begin{{flushleft}}\footnotesize Note: CLIP (On-site photos only) outperforms AlphaTrash-mixed CLIP in all four settings (McNemar $p < .001$).\end{{flushleft}}
-\end{{table*}}
+\end{{table}}
 
-\begin{{figure*}}[t]
+\begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{{fig2_results_en.jpg}}
+\includegraphics[width=0.94\textwidth]{{Figure/fig2_results_en.jpg}}
 \caption{{(a) Object leakage and cross-dataset drop (FP32 features), and (b) few-shot adaptation at $k = 10$ and $k = 50$ on-site images per class (4 shared non-glass classes on TrashNet; 5 on RealWaste).}}
 \label{{fig:results}}
-\end{{figure*}}
+\end{{figure}}
 
 {render_latex_text(RESULTS_4_2_ERROR)}
 
-\begin{{figure*}}[t]
+\begin{{figure}}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{{fig3_confusion_en.jpg}}
+\includegraphics[width=0.95\textwidth]{{Figure/fig3_confusion_en.jpg}}
 \caption{{Row-normalized $5\times5$ confusion matrices for quantized INT8 CLIP: (a) zero-shot on AlphaTrash test subset ($n = 200$) and (b) 50-shot linear probe on TrashNet held-out test images (seed 42, $n = 2,277$, including glass).}}
 \label{{fig:confusion}}
-\end{{figure*}}
+\end{{figure}}
 
 \subsection{{Quantized Edge Footprint and Browser Latency}}\label{{sec:quant}}
 {r43_tex}
 
-\begin{{table*}}[t]
+\begin{{table}}[htbp]
 \centering
+\footnotesize
 \resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{llllll}}
 \toprule
@@ -1431,7 +1519,7 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 }}
 \caption{{Quantization tradeoff and Chromium 138 WebAssembly (1-thread) latency across desktop and $4\times$ CPU-throttled mobile emulation.}}
 \label{{tab:quant}}
-\end{{table*}}
+\end{{table}}
 
 \section{{Discussion}}
 {disc_tex}
@@ -1442,8 +1530,9 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 \section*{{Acknowledgements}}
 {render_latex_text(ACK_PARA)}
 
-\bibliographystyle{{IEEEtran}}
-\bibliography{{references}}
+\begin{{thebibliography}}{{99}}
+{bibitems_tex}
+\end{{thebibliography}}
 
 \section*{{Biographies}}
 {render_latex_text(BIO_PARA)}
@@ -1452,14 +1541,19 @@ s_i = \frac{{\mathbf{{e}}_i \cdot \mathbf{{e}}_{{i+1}}}}{{\|\mathbf{{e}}_i\|_2 \
 """
     OUT_TEX.write_text(tex, encoding="utf-8")
 
+    with zipfile.ZipFile(OUT_LATEX_ZIP, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.write(OUT_TEX, OUT_TEX.name)
+        for fp in fig_files:
+            zf.write(fp, f"Figure/{fp.name}")
+
 
 if __name__ == "__main__":
     build_docx(OUT_DOCX)
     build_latex()
-    plain_abs = re.sub(r"[\$\\]", " ", ABSTRACT)
     # Count words matching original whitespace tokens stripped of formatting markers
     abs_words = len(ABSTRACT.replace("$", "").replace("\\ge", ">=").split())
     print(f"OUT_DOCX:       {OUT_DOCX} ({OUT_DOCX.stat().st_size / 1024:.1f} KB)")
     print(f"OUT_TEX:        {OUT_TEX} ({OUT_TEX.stat().st_size / 1024:.1f} KB)")
     print(f"OUT_BIB:        {OUT_BIB} ({OUT_BIB.stat().st_size / 1024:.1f} KB)")
+    print(f"OUT_LATEX_ZIP:  {OUT_LATEX_ZIP} ({OUT_LATEX_ZIP.stat().st_size / 1024:.1f} KB)")
     print(f"ABSTRACT_WORDS: {abs_words} | KEYWORDS: {len(KEYWORDS)} | REFS: {len(REFS)}")
