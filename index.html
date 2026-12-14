@@ -227,6 +227,12 @@
                     </label>
                 </div>
 
+                <div class="burst-control">
+                    <label><input type="checkbox" id="burstMode"> ทดลองสแกนหลายภาพ · ตรวจด้วย 2 โมเดล</label>
+                    <label><input type="checkbox" id="guardedMode"> ทดลองหลายมุม · ยืนยันรีไซเคิลด้วยสองโมเดล</label>
+                    <label><input type="checkbox" id="fallbackMode"> ให้ CLIP ช่วยเมื่อหลายมุมยังไม่ชัด (โหลดครั้งแรก 89 MB)</label>
+                    <small id="burstStatus" role="status">ปิดอยู่ · สแกนภาพเดียวตามเดิม</small>
+                </div>
                 <!-- Sample Test Objects Bar (Thai Products & Packaging - 4 Bins) -->
                 <div class="sample-objects-container">
                     <div class="sample-header-row">
@@ -1048,6 +1054,9 @@
     <!-- Application Script -->
     <script src="ai-vision.js" defer></script>
     <script src="battery-ocr.js" defer></script>
+    <script src="burst.js" defer></script>
+    <script src="guarded.js" defer></script>
+    <script src="clip-fallback.js" defer></script>
     <script src="app.js" defer></script>
 </body>
 

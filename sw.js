@@ -2,7 +2,7 @@
    Keeps the app, AI libraries and AI models on the device so a kiosk keeps
    working when the internet drops. Bump CACHE_VERSION when the cache rules change. */
 
-const CACHE_VERSION = 'v57';
+const CACHE_VERSION = 'v60';
 const APP_CACHE = `app-${CACHE_VERSION}`;
 const LIB_CACHE = `libs-${CACHE_VERSION}`;
 
@@ -22,6 +22,9 @@ const APP_SHELL = [
     './',
     'index.html',
     'app.js',
+    'burst.js',
+    'guarded.js',
+    'clip-fallback.js',
     'ai-vision.js',
     'battery-ocr.js',
     ...AI_ASSETS,
