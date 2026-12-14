@@ -318,3 +318,66 @@ test('AI settings modal exposes CLIP 8-bit toggle and Empty-Frame Gate controls 
     assert.deepEqual(errors, []);
     await page.context().close();
 });
+
+test('burst scan uses five model pairs and abstains on a hazard', async () => {
+    const { page, errors } = await openPage(BASE + '/?burst=1');
+    try {
+        await page.locator('#startSystemBtn').click();
+        await page.waitForFunction(() => document.querySelector('#webcam').readyState === 4 && document.querySelector('#guardedMode').dataset.ready === "true"
+            && document.querySelector('#aiStatusText').innerText.includes('พร้อม'));
+        assert.ok(await page.isChecked('#burstMode'));
+        await page.evaluate(() => {
+            window.readBatteryCode = null;
+            window.sampleCount = 0;
+            BurstScan.capture = async () => Array.from({ length: 5 }, () => ({
+                source: document.createElement('canvas')
+            }));
+            RecycleNet.prototype.predict = async () => ({label:'metal', score:.9, margin:.8});
+            Waste3BinModel.prototype.predict = async source => {
+                if (source.tagName === 'CANVAS') window.sampleCount++;
+                return {bin:window.sampleCount === 10 ? 'hazardous' : 'recyclable',score:.95,margin:.9};
+            };
+        });
+        await page.locator('#snapshotBtn').click();
+        await page.locator('#scanConfirm').waitFor({state:'visible',timeout:30000});
+        assert.equal(await page.inputValue('#scanConfirmBin'),'recyclable');
+        assert.match(await page.innerText('#scanConfirmPrediction'),/5\/5/);
+        await page.locator('#scanConfirm button[value=cancel]').click();
+        await page.locator('#snapshotBtn').click();
+        await page.locator('#scanConfirm').waitFor({state:'visible',timeout:30000});
+        assert.equal(await page.inputValue('#scanConfirmBin'),'');
+        assert.ok(await page.isDisabled('#scanConfirm button[value=save]'));
+        assert.deepEqual(errors,[]);
+    } finally { await page.context().close(); }
+});
+
+test('CLIP fallback is opt-in, checks unresolved scans only and protects warnings', async () => {
+    const {page, errors} = await openPage(BASE + '/?fallback=1');
+    try {
+        assert.ok(await page.isChecked('#fallbackMode'));
+        assert.ok(await page.isChecked('#guardedMode'));
+        await page.locator('#startSystemBtn').click();
+        await page.waitForFunction(() => document.querySelector('#aiStatusText').innerText.includes('พร้อม')
+            && document.querySelector('#webcam').readyState === 4 && document.querySelector('#guardedMode').dataset.ready === "true");
+        await page.evaluate(() => {
+            window.readBatteryCode = null;
+            window.calls = 0;
+            GuardedScan.decide = async () => ({candidate:window.calls ? {batteryWarning:true} : {guardedReview:true},stage:'vote'});
+            ClipZeroShotModel.prototype.load = async function(){this.ready=true};
+            ClipZeroShotModel.prototype.predict = async () => {
+                window.calls++;
+                return {bin:'recyclable',score:.91,margin:.8};
+            };
+        });
+        for (const bin of ['recyclable','']) {
+            await page.locator('#snapshotBtn').click();
+            await page.locator('#scanConfirm').waitFor({state:'visible',timeout:30000});
+            assert.equal(await page.inputValue('#scanConfirmBin'),bin);
+            assert.equal(await page.evaluate(()=>window.calls),1);
+            await page.locator('#scanConfirm button[value=cancel]').click();
+        }
+        await page.locator('#guardedMode').uncheck();
+        assert.equal(await page.isChecked('#fallbackMode'),false);
+        assert.deepEqual(errors,[]);
+    } finally { await page.context().close(); }
+});

@@ -4265,3 +4265,8 @@ body {
     font-size: 0.88rem;
     font-weight: 600;
 }
+
+.burst-control { padding: .7rem 1rem; border-radius: 14px; background: rgba(110,150,200,.12); margin: .7rem 0; }
+.burst-control label { cursor: pointer; display: flex; align-items: center; gap: .6rem; font-weight: 600; min-height: 44px; }
+.burst-control input { width: 20px; height: 20px; flex-shrink: 0; }
+.burst-control small { display: block; line-height: 1.6; }

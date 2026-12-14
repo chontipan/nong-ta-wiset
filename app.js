@@ -209,6 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function getActiveEngineName() {
         if (tmModel && tmModel.ready) return 'TeachableMachine';
         if (clipModel && clipModel.ready) return 'CLIP-INT8';
+        if (fallbackMode.checked) return 'Guarded+CLIP-fallback';
+        if (guardedMode.checked) return 'Guarded';
         if (waste3BinModel && waste3BinModel.ready) return 'RecycleNet+Waste3Bin';
         return 'RecycleNet-Small';
     }
@@ -840,6 +842,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (waste3BinModel) {
                 waste3BinModel.load()
                     .then(() => {
+                        guardedMode.dataset.ready = "true";
                         updateAiHeaderBadge();
                     })
                     .catch(e => console.warn('3-bin model optional load skipped:', e));
@@ -890,6 +893,9 @@ document.addEventListener('DOMContentLoaded', () => {
         isDetecting = false;
         isCameraActive = false;
         isCountdownActive = false;
+        fallbackMode.disabled = guardedMode.disabled = false;
+        burstMode.disabled = false;
+        showBurstMode();
         isSnapping = false;
         if (webcamStream) {
             webcamStream.getTracks().forEach(track => track.stop());
@@ -1226,7 +1232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return (diffSum / (cur.length * 255)) * 100;
     }
 
-    async function analyzeFrame(source, cropCenter = false, checkBattery = false) {
+    async function analyzeFrame(source, cropCenter = false, checkBattery = false, evidence = null) {
         const minimumMargin = 0.15;
 
         // Skip idle live-preview frames that match the saved empty kiosk background
@@ -1287,6 +1293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         recordInferenceMs(performance.now() - tStart);
 
+        if (evidence) evidence.second = w3;
         if (activeBaseEngine === '3bin' && w3) {
             if (w3.bin === 'hazardous' && w3.score >= Math.max(currentConfidenceThreshold, 0.72) && w3.margin >= 0.22) {
                 const hazName = (result.batteryWarning || result.batteryScore >= 0.45)
@@ -1923,11 +1930,149 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Manual Snapshot Scan Handler (3-2-1 Countdown + Crisp Still Frame Capture) ---
+    const burstMode = document.getElementById('burstMode');
+    const burstStatus = document.getElementById('burstStatus');
+    burstMode.checked = new URLSearchParams(location.search).get('burst') === '1';
+    const guardedMode = document.getElementById('guardedMode');
+    const fallbackMode = document.getElementById('fallbackMode');
+    const fallback = ClipFallback.create(() => new ClipZeroShotModel());
+    const params = new URLSearchParams(location.search);
+    fallbackMode.checked = params.get('fallback') === '1';
+    guardedMode.checked = fallbackMode.checked || params.get('guarded') === '1';
+    fallbackMode.addEventListener('change', () => {
+        if (fallbackMode.checked) {
+            guardedMode.checked = true;
+            burstMode.checked = false;
+        }
+        showBurstMode();
+    });
+    if (guardedMode.checked) burstMode.checked = false;
+    guardedMode.addEventListener('change', () => {
+        if (guardedMode.checked) burstMode.checked = false;
+        showBurstMode();
+    });
+    burstMode.addEventListener('change', () => {
+        if (burstMode.checked) guardedMode.checked = false;
+    });
+    function showBurstMode() {
+        if (!guardedMode.checked) fallbackMode.checked = false;
+        if (fallbackMode.checked) {
+            burstStatus.textContent = 'หลายมุม + CLIP · ช่วยเฉพาะเมื่อยังไม่แน่ใจ กรุณาตรวจถังก่อนบันทึก';
+            return;
+        }
+        if (guardedMode.checked) {
+            burstStatus.textContent = 'ทดลองเท่านั้น · เริ่มจากภาพเต็ม หากยังไม่ชัดจะตรวจกรอบ 85% และ 72% โปรดตรวจสอบถังก่อนยืนยันทุกครั้ง';
+            return;
+        }
+        burstStatus.textContent = burstMode.checked
+            ? 'เลือก 5 ภาพจาก 7 ภาพ · ต้องตรงกันอย่างน้อย 4 ภาพ · ใช้กับโมเดลในเครื่อง RecycleNet และ Waste3Bin'
+            : 'ปิดอยู่ · สแกนภาพเดียวตามเดิม';
+    }
+    burstMode.addEventListener('change', showBurstMode);
+    showBurstMode();
+
+    function burstMessage(message) {
+        burstStatus.textContent = message;
+        if (liveResultText) liveResultText.innerText = message;
+        autoSnapCooldownUntil = performance.now() + 4500;
+        resetHold();
+    }
+
+    async function scanGuarded(isCurrent) {
+        const ready = () => isCurrent() && activeBaseEngine === 'recyclenet' &&
+            !tmModel?.ready && !clipModel?.ready && waste3BinModel?.ready;
+        if (!ready()) {
+            burstMessage('เลือก RecycleNet และรอให้ Waste3Bin โหลดเสร็จก่อนทดลองหลายมุม');
+            return;
+        }
+        const threshold = currentConfidenceThreshold;
+        const original = document.createElement('canvas');
+        const w = original.width = webcamEl.videoWidth;
+        const h = original.height = webcamEl.videoHeight;
+        original.getContext('2d').drawImage(webcamEl, 0, 0);
+        if (bgRefBytes && computeBgDiffPct(original) < BG_DIFF_THRESHOLD_PCT) {
+            burstMessage('ยังไม่พบวัตถุ ลองวางขยะกลางกรอบแล้วสแกนใหม่');
+            return;
+        }
+        burstMessage('กำลังตรวจหลายมุม กรุณาถือขยะให้นิ่ง');
+        const predict = async ratio => {
+            if (!ready() || currentConfidenceThreshold !== threshold) throw Error('Scan settings changed');
+            let input = original;
+            if (ratio < 1) {
+                input = document.createElement('canvas');
+                const side = Math.round(Math.min(w, h) * ratio);
+                input.width = input.height = side;
+                input.getContext('2d').drawImage(original, Math.round((w-side)/2), Math.round((h-side)/2),
+                    side, side, 0, 0, side, side);
+            }
+            const view = {};
+            view.candidate = await analyzeFrame(input, false, true, view);
+            if (!view.second && !view.candidate?.batteryWarning) throw Error('Waste3Bin unavailable');
+            return view;
+        };
+        let {candidate, stage} = await GuardedScan.decide(predict, () => collectBurst(ready), threshold);
+        if (!isCurrent()) return;
+        if (!ready() || currentConfidenceThreshold !== threshold) {
+            burstMessage('การตั้งค่าเปลี่ยน กรุณาสแกนใหม่');
+            return;
+        }
+        if (!candidate || candidate.retry) {
+            burstMessage(candidate?.retry || 'กรุณาสแกนใหม่');
+            return;
+        }
+        if (fallbackMode.checked && ClipFallback.eligible(candidate)) {
+            burstMessage('กำลังตรวจด้วย CLIP หากโมเดลยังไม่พร้อม กรุณาเลือกถังเอง');
+            candidate = await fallback.ask(candidate, original, ready, Math.max(0.80, threshold));
+            if (!isCurrent()) return;
+            if (!ready() || currentConfidenceThreshold !== threshold) {
+                burstMessage('การตั้งค่าเปลี่ยน กรุณาสแกนใหม่');
+                return;
+            }
+            if (!candidate.fromClip) stage = 'unresolved';
+        }
+        const stageText = candidate.fromClip ? 'CLIP ช่วยตรวจ' : {unresolved:'CLIP ยังให้คำตอบไม่ได้', full:'ภาพเต็ม', vote:'ตรวจ 3 กรอบ', burst:'ตรวจหลายเฟรม'}[stage];
+        burstStatus.textContent = 'ผลล่าสุด · ' + stageText;
+        if (candidate.fromClip && candidate.key) candidate.info = CORRECTION_INFO[candidate.key];
+        if (candidate.key && !candidate.info) candidate.info = MATERIAL_INFO[candidate.label] || CORRECTION_INFO[candidate.key];
+        submitPrediction({...candidate, stageText}, candidate.source || original);
+    }
+
+    async function scanBurst(isCurrent) {
+        if (tmModel?.ready || clipModel?.ready) {
+            burstMessage('กรุณาปิดโหมดหลายภาพ หรือเปลี่ยนเป็น RecycleNet หรือ Waste3Bin');
+            return;
+        }
+        const result = await collectBurst(isCurrent);
+        if (!result || !isCurrent()) return;
+        if (result.retry) {
+            burstMessage(result.retry);
+            return;
+        }
+        showBurstMode();
+        if (result.key) result.info = MATERIAL_INFO[result.label] || CORRECTION_INFO[result.key];
+        submitPrediction(result, result.source);
+    }
+
+    async function collectBurst(isCurrent) {
+        burstMessage('กำลังเก็บภาพ กรุณาถือนิ่ง ๆ');
+        const frames = await BurstScan.capture(webcamEl, isCurrent,
+            source => bgRefBytes && computeBgDiffPct(source) < BG_DIFF_THRESHOLD_PCT, CENTER_FOCUS_RATIO);
+        if (!isCurrent()) return;
+        burstMessage('กำลังเปรียบเทียบผลจาก 2 โมเดล…');
+        return BurstScan.decide(frames, model, waste3BinModel, currentConfidenceThreshold, isCurrent);
+    }
+
     let isSnapping = false;
     async function triggerManualSnapshot() {
         if (!model || isCountdownActive || isSnapping || document.getElementById('scanConfirm').open) return;
 
         if (isCameraActive && webcamEl.readyState === 4) {
+            const stream = webcamEl.srcObject;
+            const isCurrent = () => isSystemStarted && isCameraActive && stream === webcamEl.srcObject && stream?.active;
+            const useGuard = guardedMode.checked;
+            const useBurst = burstMode.checked || useGuard;
+            fallbackMode.disabled = guardedMode.disabled = true;
+            burstMode.disabled = true;
             isSnapping = true;
             if (shutterScanBtn) shutterScanBtn.classList.add('capturing');
             if (focusTargetBoxEl) focusTargetBoxEl.classList.add('focus-counting');
@@ -1937,6 +2082,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     snapCountdownOverlay.classList.remove('hidden');
                     if (snapCountdownHint) snapCountdownHint.innerText = 'ถือขยะให้นิ่งในกรอบโฟกัส...';
                     for (const step of [3, 2, 1]) {
+                        if (!isCurrent()) return;
                         snapCountdownNumber.innerText = String(step);
                         snapCountdownNumber.classList.remove('pop');
                         void snapCountdownNumber.offsetWidth;
@@ -1949,6 +2095,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (focusTargetBoxEl) focusTargetBoxEl.classList.remove('focus-counting');
 
+                if (!isCurrent()) return;
+                if (useBurst) {
+                    if (useGuard) await scanGuarded(isCurrent);
+                    else await scanBurst(isCurrent);
+                    return;
+                }
                 triggerCameraFlash();
                 // Freeze a sharp still frame onto an offscreen canvas before running AI
                 const vw = webcamEl.videoWidth || 640;
@@ -1962,8 +2114,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const candidate = await analyzeFrame(snapCanvas, true, true);
                 submitPrediction(candidate, snapCanvas);
             } catch (e) {
+                if (useBurst && isCurrent()) burstMessage('วิเคราะห์ไม่สำเร็จ ลองสแกนใหม่หรือปิดโหมดหลายภาพ');
                 console.error('Snapshot error:', e);
             } finally {
+                fallbackMode.disabled = guardedMode.disabled = false;
+                burstMode.disabled = false;
                 isSnapping = false;
                 if (snapCountdownOverlay) snapCountdownOverlay.classList.add('hidden');
                 if (focusTargetBoxEl) focusTargetBoxEl.classList.remove('focus-counting');
@@ -2001,7 +2156,12 @@ document.addEventListener('DOMContentLoaded', () => {
             : 'AI ยังไม่แน่ใจ เลือกถังเองได้ หรือยกเลิกเพื่อสแกนใหม่';
         select.value = info?.type ?? '';
         save.disabled = !select.value;
+        if (candidate?.votes) prediction.textContent += ' · สองโมเดลเห็นตรงกัน ' + candidate.votes + '/5 ภาพ';
+        if (candidate?.uncertain) prediction.textContent = 'ผลไม่ตรงกันถึง 4 ภาพ กรุณาหมุนวัตถุแล้วสแกนใหม่ หรือเลือกถังเอง';
+        if (candidate?.hazardReview) prediction.textContent = 'อาจเป็นขยะอันตราย กรุณาตรวจชิ้นงานและเลือกถังเอง';
+        if (candidate?.guardedReview) prediction.textContent = 'โมเดลที่สองยังไม่ยืนยันว่ารีไซเคิลได้ กรุณาตรวจและเลือกถังเอง';
         if (candidate?.batteryWarning) showBatteryWarning();
+        if (candidate?.stageText) prediction.textContent += ' · ' + candidate.stageText;
         dialog.returnValue = '';
         select.addEventListener('change', rememberSelection);
         dialog.addEventListener('close', () => {
