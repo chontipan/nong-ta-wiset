@@ -196,12 +196,8 @@
                                     <i class="fa-solid fa-camera"></i> แจ้งให้ทราบก่อนเริ่มสแกน
                                 </div>
                                 <p class="start-privacy-desc">
-                                    ระบบจะบันทึก <strong>เฉพาะภาพครอปชิ้นขยะตรงกรอบกลาง</strong> เพื่อนำไปพัฒนาความแม่นยำของ AI ชุมชน (ไม่บันทึกใบหน้าหรือข้อมูลส่วนบุคคล)
+                                    ระบบวิเคราะห์ภาพขยะบนเครื่องนี้เท่านั้น <strong>ไม่บันทึกและไม่ส่งภาพจากกล้องขึ้นเซิร์ฟเวอร์</strong> เก็บเฉพาะสถิติประเภทขยะแบบไม่ระบุตัวตน
                                 </p>
-                                <label class="start-consent-toggle" for="startDatasetConsentToggle">
-                                    <input type="checkbox" id="startDatasetConsentToggle" checked>
-                                    <span>ยินยอมให้เก็บภาพชิ้นขยะเพื่อพัฒนา AI (ปิดได้ทุกเมื่อ)</span>
-                                </label>
                                 <button type="button" class="start-pdpa-link" id="openPdpaFromStartBtn">
                                     <i class="fa-solid fa-shield-halved"></i> อ่านนโยบายความเป็นส่วนตัว (PDPA)
                                 </button>
@@ -220,11 +216,6 @@
                     <button type="button" class="btn btn-stop-system hidden" id="stopSystemBtn" title="หยุดกล้องชั่วคราว">
                         <i class="fa-solid fa-stop"></i> หยุดพักระบบ
                     </button>
-                    <label class="dataset-toggle-pill" id="datasetCaptureLabel" title="บันทึกรูปที่สแกนเก็บเป็น Dataset ออนไลน์บน Firestore">
-                        <input type="checkbox" id="datasetCaptureToggle" checked>
-                        <span>💾 เก็บภาพ Dataset</span>
-                        <span class="dataset-count-badge hidden" id="datasetSavedCount">0</span>
-                    </label>
                 </div>
 
                 <div class="burst-control">
@@ -528,9 +519,6 @@
                     <div class="card-header">
                         <h2><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการสแกน</h2>
                         <div class="history-header-actions">
-                            <button class="btn btn-sm btn-outline" id="exportDatasetBtn" title="ดาวน์โหลดภาพขยะที่สแกนไว้ใน Firestore (JSON)">
-                                <i class="fa-solid fa-images"></i> ดาวน์โหลดรูป Dataset
-                            </button>
                             <button class="btn btn-sm btn-outline" id="exportCsvBtn">
                                 <i class="fa-solid fa-download"></i> Export CSV
                             </button>
@@ -615,7 +603,7 @@
             </div>
             <div class="pdpa-footer-row">
                 <button type="button" class="btn-text pdpa-link-btn" id="openPdpaBtn">
-                    <i class="fa-solid fa-shield-halved"></i> นโยบายความเป็นส่วนตัว (PDPA) · ประมวลผล AI บนเครื่อง (เก็บภาพครอปขยะเฉพาะเมื่อเปิดสวิตช์ Dataset)
+                    <i class="fa-solid fa-shield-halved"></i> นโยบายความเป็นส่วนตัว (PDPA) · ประมวลผล AI บนเครื่อง (ไม่เก็บภาพจากกล้อง)
                 </button>
             </div>
         </footer>
@@ -1025,7 +1013,7 @@
                 <button type="button" class="modal-close-btn" id="closePdpaBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="trainer-modal-body" style="line-height: 1.75; color: #334155; font-size: 0.94rem;">
-                <p><strong>1. การประมวลผลภาพจากกล้อง (On-Device Edge AI &amp; Toggleable Dataset):</strong> ระบบวิเคราะห์ภาพขยะทั้งหมดทำงานบนอุปกรณ์ของผู้ใช้โดยตรง โดยไม่ส่งสตรีมวิดีโอหรือภาพใบหน้าบุคคลขึ้นเซิร์ฟเวอร์ สวิตช์ <em>&ldquo;💾 เก็บภาพ Dataset&rdquo;</em> เปิดไว้เป็นค่าเริ่มต้น (opt-out) เพื่อบันทึกเฉพาะภาพครอปวัตถุขยะตรงกรอบกลาง (224&times;224 JPEG, ไม่มีข้อมูลระบุตัวตน) พร้อมผลแยกขยะไปยัง Firestore <code>dataset_samples</code> สำหรับพัฒนาโมเดลชุมชน โดยผู้ใช้สามารถปิดสวิตช์ดังกล่าวได้ทุกเมื่อ</p>
+                <p><strong>1. การประมวลผลภาพจากกล้อง (On-Device Edge AI):</strong> ระบบวิเคราะห์ภาพขยะทั้งหมดทำงานบนอุปกรณ์ของผู้ใช้โดยตรง ระบบไม่บันทึกภาพจากกล้อง และไม่ส่งภาพหรือสตรีมวิดีโอขึ้นเซิร์ฟเวอร์</p>
                 <p><strong>2. ข้อมูลสถิติที่จัดเก็บแบบไม่ระบุตัวตน:</strong> ระบบบันทึกเฉพาะข้อมูลสถิติเชิงปริมาณ ได้แก่ ประเภทขยะ, ค่าความมั่นใจของ AI, วันที่/เวลา, ชื่อจุดตั้งตู้ (Kiosk) และผลยืนยันความถูกต้อง (ถูก/ผิด) เพื่อจัดทำรายงานสรุปผลโครงการให้เทศบาลตำบลแม่จัน, มหาวิทยาลัยพะเยา (SID) และ NIA</p>
                 <p><strong>3. การจัดเก็บในอุปกรณ์ (LocalStorage):</strong> ใช้เก็บเฉพาะการตั้งค่าการใช้งาน (ระดับความมั่นใจ, เสียง, ยอดสถิติวันนี้) สามารถล้างข้อมูลได้ตลอดเวลาผ่านการตั้งค่าเบราว์เซอร์</p>
                 <p><strong>4. ช่องทางติดต่อผู้ดูแลโครงการ:</strong> เทศบาลตำบลแม่จัน จังหวัดเชียงราย โทร <a href="tel:053771222">053-771222 ต่อ 114</a></p>

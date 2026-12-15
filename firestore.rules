@@ -91,23 +91,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Cropped waste snapshots saved by kiosks for building the localized training dataset
+    // Photo collection from the app is switched off (2026-12-15). Photos already
+    // saved stay in the database; only project staff can reach them, through the
+    // Firebase Console or the Admin SDK, which these rules do not apply to.
     match /dataset_samples/{sampleId} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(
-                         ['imageData', 'label', 'predictedType', 'item', 'confidence', 'model', 'kiosk', 'day', 'timestamp'])
-                    && request.resource.data.imageData is string
-                    && request.resource.data.imageData.size() <= 80000
-                    && request.resource.data.imageData.matches('^data:image/jpeg;base64,.*')
-                    && validBin(request.resource.data.label)
-                    && (!('predictedType' in request.resource.data) || validBin(request.resource.data.predictedType))
-                    && (!('item' in request.resource.data) || isShortString(request.resource.data.item, 200))
-                    && (!('confidence' in request.resource.data) || isShortString(request.resource.data.confidence, 8))
-                    && (!('model' in request.resource.data) || isShortString(request.resource.data.model, 60))
-                    && (!('kiosk' in request.resource.data) || isShortString(request.resource.data.kiosk, 40))
-                    && (!('day' in request.resource.data) || isDayId(request.resource.data.day))
-                    && request.resource.data.timestamp == request.time;
-      allow update, delete: if false;
+      allow read, write: if false;
     }
 
     // Everything else is closed
