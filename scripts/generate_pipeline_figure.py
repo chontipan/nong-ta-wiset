@@ -10,7 +10,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 RAW_AT = Path(
     r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch\waste-train\raw\alphatrash\test"
 )
-DOCS_DIR = Path(r"c:\Users\Chontipan-PC\Documents\Waste\docs")
+DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 OUT_JPG = DOCS_DIR / "fig_pipeline_en.jpg"
 
 plt.rcParams["font.family"] = ["DejaVu Sans", "Arial", "Tahoma"]
@@ -101,7 +101,7 @@ def main():
     )
 
     ds_bars = [
-        (22.2, "#E2B4B4", "#991B1B", "AlphaTrash (5,691)", "GroupKFold (997 obj, cos ≥ 0.85)"),
+        (22.2, "#E2B4B4", "#991B1B", "AlphaTrash (5,691)", "GroupKFold (930 obj, cos ≥ 0.85)"),
         (12.6, "#C7DEC5", "#166534", "TrashNet (2,527)", "Unseen Target (4 shared)"),
         (3.0,  "#93C5FD", "#1E40AF", "RealWaste (4,752)", "Unseen Target (5 shared)"),
     ]
