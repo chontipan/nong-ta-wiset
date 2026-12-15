@@ -27,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRATCH_DIR = Path(
     os.environ.get(
         "WASTE_SCRATCH_DIR",
-        r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch",
+        str(REPO_ROOT / "scratch"),
     )
 )
 RAW_DIR = Path(os.environ.get("WASTE_RAW_DIR", str(SCRATCH_DIR / "waste-train" / "raw")))

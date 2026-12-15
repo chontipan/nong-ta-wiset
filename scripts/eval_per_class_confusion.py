@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 import numpy as np
@@ -9,10 +10,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-RAW_DIR = Path(r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch\waste-train\raw")
-CLIP_ONNX = Path(r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch\clip_cache\vision_model_quantized.onnx")
-TEXT_META = Path(r"c:\Users\Chontipan-PC\Documents\Waste\models\clip-text-embeddings.json")
-DOCS_DIR = Path(r"c:\Users\Chontipan-PC\Documents\Waste\docs")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRATCH_DIR = Path(os.environ.get("WASTE_SCRATCH_DIR", str(REPO_ROOT / "scratch")))
+RAW_DIR = Path(os.environ.get("WASTE_RAW_DIR", str(SCRATCH_DIR / "waste-train" / "raw")))
+CLIP_ONNX = Path(
+    os.environ.get("CLIP_ONNX_PATH", str(SCRATCH_DIR / "clip_cache" / "vision_model_quantized.onnx"))
+)
+TEXT_META = REPO_ROOT / "models" / "clip-text-embeddings.json"
+DOCS_DIR = Path(os.environ.get("DOCS_DIR", str(REPO_ROOT / "docs")))
 LATEX_DIR = DOCS_DIR / "engineering_access_latex"
 FIG3_OUT = DOCS_DIR / "fig3_confusion_en.jpg"
 
