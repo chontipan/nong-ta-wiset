@@ -144,60 +144,6 @@ window.Waste3BinModel = class Waste3BinModel {
     }
 };
 
-/* Ultra-Light face detector (RFB-320, MIT, ~1.2 MB). Used only to keep photos
-   that show a face out of the shared dataset; see face-guard.js. */
-window.FaceGuardModel = class FaceGuardModel {
-    constructor() {
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = 320;
-        this.canvas.height = 240;
-        this.context = this.canvas.getContext('2d', { willReadFrequently: true });
-        this.session = null;
-        this.queue = Promise.resolve();
-    }
-
-    async load() {
-        ort.env.wasm.numThreads = 1;
-        ort.env.wasm.wasmPaths = new URL('vendor/ort/', document.baseURI).href;
-        const res = await fetch(new URL('models/face-rfb320.onnx', document.baseURI));
-        if (!res.ok) throw new Error(`Face detector download failed (HTTP ${res.status})`);
-        this.session = await ort.InferenceSession.create(await res.arrayBuffer(), { executionProviders: ['wasm'] });
-    }
-
-    // image: a data URL or anything drawImage accepts. Resolves true when a face is found.
-    detect(image) {
-        const task = this.queue.then(() => this.run(image));
-        this.queue = task.catch(() => {});
-        return task;
-    }
-
-    async run(image) {
-        let source = image;
-        if (typeof image === 'string') {
-            source = new Image();
-            source.src = image;
-            await source.decode();
-        }
-        const sw = source.videoWidth || source.naturalWidth || source.width;
-        const sh = source.videoHeight || source.naturalHeight || source.height;
-        const W = 320, H = 240;
-        const scale = Math.min(W / sw, H / sh);
-        const dw = sw * scale, dh = sh * scale;
-        const g = this.context;
-        g.fillStyle = '#000';
-        g.fillRect(0, 0, W, H);
-        g.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        const rgba = g.getImageData(0, 0, W, H).data;
-        const plane = W * H;
-        const data = new Float32Array(3 * plane);
-        for (let c = 0; c < 3; c++) {
-            for (let i = 0; i < plane; i++) data[c * plane + i] = (rgba[i * 4 + c] - 127) / 128;
-        }
-        const { scores } = await this.session.run({ input: new ort.Tensor('float32', data, [1, 3, H, W]) });
-        return FaceGuard.hasFace(scores.data);
-    }
-};
-
 /* CLIP ViT-B/32 8-bit Quantized ONNX Zero-Shot Classifier (~89 MB, cached on-device). */
 window.ClipZeroShotModel = class ClipZeroShotModel {
     constructor() {

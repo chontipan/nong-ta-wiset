@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "test:rules": "firebase emulators:exec --only firestore --project demo-nong-ta-wiset \"node --test tests/firestore-rules.test.mjs\"",
-    "test:smoke": "node --test tests/burst.test.cjs tests/guarded.test.cjs tests/clip-fallback.test.cjs tests/face-guard.test.cjs tests/smoke.test.mjs",
+    "test:smoke": "node --test tests/burst.test.cjs tests/guarded.test.cjs tests/clip-fallback.test.cjs tests/smoke.test.mjs",
     "test": "npm run test:rules && npm run test:smoke"
   },
   "devDependencies": {

@@ -110,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let initialModelPromise = null;
     let isDatasetCaptureEnabled = true;
     let datasetSavedSessionCount = 0;
-    const faceGuard = FaceGuard.create(() => new FaceGuardModel());
     let lastCapturedDatasetJpeg = null;
     // Escape text before putting it into innerHTML (names and history can come from the shared cloud database)
     function escapeHtml(value) {
@@ -235,21 +234,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (meta.predictedType && allowedBins.includes(meta.predictedType)) {
                 payload.predictedType = meta.predictedType;
             }
-            // PDPA: never upload a photo that shows a person's face (checked on this device first)
-            faceGuard.isSafe(imageData).then(safe => {
-                if (!safe) {
-                    console.info('Dataset sample not saved: a face was found, or the face check could not run');
-                    return null;
-                }
-                return db.collection('dataset_samples').add(payload)
-                    .then(() => {
-                        datasetSavedSessionCount += 1;
-                        if (datasetSavedCountEl) {
-                            datasetSavedCountEl.innerText = String(datasetSavedSessionCount);
-                            datasetSavedCountEl.classList.remove('hidden');
-                        }
-                    });
-            }).catch(err => console.warn('Dataset sample save failed:', err.code || err));
+            db.collection('dataset_samples').add(payload)
+                .then(() => {
+                    datasetSavedSessionCount += 1;
+                    if (datasetSavedCountEl) {
+                        datasetSavedCountEl.innerText = String(datasetSavedSessionCount);
+                        datasetSavedCountEl.classList.remove('hidden');
+                    }
+                })
+                .catch(err => console.warn('Dataset sample save failed:', err.code || err));
         } catch (e) {
             console.warn('Dataset upload skipped:', e);
         }
