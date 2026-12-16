@@ -4,7 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
-DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
+import os
+DOCS_DIR = Path(os.environ.get("DOCS_DIR", Path(__file__).resolve().parent.parent / "docs"))
 
 
 def build_fig1():
@@ -256,7 +257,8 @@ def build_fig_architecture():
             "• Fixed 72% Center-Focus Crop",
             "• Background-Diff Empty Gate",
             "  (9.5% threshold, 70% ROI)",
-            "• All live video stays on-device",
+            "• Frames never leave the device;",
+            "  Firestore gets bin labels & counts",
         ],
         "#F5F5F5", "#111111", title_size=9.5, body_size=7.9, lw=1.6,
     )
@@ -305,6 +307,8 @@ def build_fig_architecture():
             "• Hazardous Guard:",
             "  CLIP prompt + OCR + Gated Override",
             "  (score >= 0.88, margin >= 0.45)",
+            "• Opt-in guarded scan: 3 crops ->",
+            "  5-frame burst -> CLIP fallback",
             "• Resident Bin Guidance & Confirm",
         ],
         "#F5F5F5", "#111111", title_size=9.5, body_size=7.7, lw=1.6,
@@ -317,15 +321,15 @@ def build_fig_architecture():
     )
     ax.add_patch(stage2_outer)
     ax.text(
-        3.2, 14.2, "Stage 2 Offline Adaptation Loop (Toggleable Opt-Out Capture)",
+        3.2, 14.2, "Stage 2 Offline Adaptation Loop (photos gathered outside the app)",
         ha="left", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     draw_card(
         3.2, 3.0, 22.5, 9.4,
-        "Firestore (dataset_samples)",
+        "Station Photo Batch",
         [
-            "224x224 center-cropped waste",
-            "snapshots only (no PII / video)",
+            "50 photos / class taken by staff",
+            "with operator consent (no app upload)",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
@@ -353,8 +357,8 @@ def build_fig_architecture():
         63.2, 3.0, 15.6, 9.4,
         "Pre-Deploy Checks",
         [
-            "test:rules (Firestore)",
-            "test:smoke (Browser UI)",
+            "10 Firestore rules tests",
+            "18 unit + 12 browser tests",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.4, body_size=7.6, lw=1.3,
     )
@@ -375,10 +379,6 @@ def build_fig_architecture():
     # Inside PWA horizontal flow
     ax.annotate("", xy=(33.4, 33.9), xytext=(29.9, 33.9), arrowprops=akw)
     ax.annotate("", xy=(69.6, 33.9), xytext=(66.2, 33.9), arrowprops=akw)
-
-    # Capture -> Firestore (downward)
-    ax.annotate("", xy=(14.5, 16.4), xytext=(14.5, 21.6), arrowprops=akw_loop)
-    ax.text(15.4, 18.0, "Opt-out 224x224 crop", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#000000")
 
     # Firestore -> Offline Retraining
     ax.annotate("", xy=(29.8, 7.7), xytext=(26.1, 7.7), arrowprops=akw)
