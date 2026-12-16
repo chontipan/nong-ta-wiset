@@ -18,7 +18,6 @@ PREAMBLE = r"""% Formatted using the Engineering Access V.2 LaTeX layout (ISSN 2
 \usepackage{graphicx}
 \usepackage{fancyhdr}
 \usepackage{url}
-\usepackage{booktabs}
 \usepackage{array}
 \usepackage{cite}
 \usepackage[labelsep=period,font=small,labelfont=bf]{caption}
@@ -71,6 +70,17 @@ UNI = {"τ": r"$\tau$", "≥": r"$\ge$", "≤": r"$\le$", "±": r"$\pm$", "×": 
        "‘": "`", "’": "'", "“": "``", "”": "''", "…": r"\ldots{}", "\u00a0": "~", "∈": r"$\in$", "μ": r"$\mu$",
        "κ": r"$\kappa$", "α": r"$\alpha$", "²": r"$^2$", "⁻": r"$^-$", "≠": r"$\neq$", "√": r"$\surd$"}
 
+
+import re as _re
+def ieee_ital(t):
+    """IEEE style: italicise the journal / proceedings / report title that follows the quoted article title."""
+    m = _re.search(r"(,'' (?:in )?)(.+?)(, (?:vol\.|no\.|pp\.|p\.|\d{4}|Stanford|Bangkok))", t)
+    if m:
+        return t[:m.start(2)] + "\\textit{" + m.group(2) + "}" + t[m.end(2):]
+    m = _re.match(r"([^,]+, )(.+?)(\. Bangkok)", t)   # report without quoted title
+    if m:
+        return m.group(1) + "\\textit{" + m.group(2) + "}" + t[m.end(2):]
+    return t
 
 def esc(s):
     out = []
@@ -128,15 +138,15 @@ def table_tex(tbl, caption, label, note):
     tot = sum(grid) or 1
     spec = "".join(r">{\raggedright\arraybackslash}p{%.3f\linewidth}" % (0.97 * g / tot - 0.014) for g in grid[:n])
     lines = [r"\begin{table}[htbp]", r"\centering", r"\caption{" + caption + "}", r"\label{" + label + "}",
-             r"\footnotesize", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{" + spec + "}", r"\toprule"]
+             r"\footnotesize", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{" + spec + "}", r"\hline"]
     for i, r in enumerate(rows):
         cells = [cites(esc(c.strip())) for c in r] + [""] * (n - len(r))
         if i == 0:
             cells = [r"\textbf{" + c + "}" for c in cells]
         lines.append(" & ".join(cells) + r" \\")
         if i == 0:
-            lines.append(r"\midrule")
-    lines += [r"\bottomrule", r"\end{tabular}"]
+            lines.append(r"\hline")
+    lines += [r"\hline", r"\end{tabular}"]
     if note:
         lines.append(r"\par\vspace{2pt}\begin{minipage}{0.97\linewidth}\scriptsize " + note + r"\end{minipage}")
     lines.append(r"\end{table}")
@@ -200,7 +210,7 @@ def main(src, outdir):
         if state == "refs":
             m = re.match(r"^\[(\d+)\]\s*(.*)$", txt)
             if m:
-                bib.append(r"\bibitem{r%s}" % m.group(1) + "\n" + esc(m.group(2)))
+                bib.append(r"\bibitem{r%s}" % m.group(1) + "\n" + ieee_ital(esc(m.group(2))))
             i += 1; continue
         if bold and re.match(r"^\d+\.\s", txt):
             flush_items(); out.append(r"\section{" + esc(re.sub(r"^\d+\.\s*", "", txt)) + "}"); i += 1; continue

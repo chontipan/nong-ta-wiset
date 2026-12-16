@@ -99,33 +99,34 @@ def main():
     yi = np.array([R.C5.index(c) for c in at_y])
 
     # ---------------- H1 with DINOv2 grouping ----------------
-    P("=== AlphaTrash object leakage: CLIP-built vs DINOv2-built clusters (5-fold, LR C = 10) ===")
-    gc = {t: R.adjacent_groups(feats["CLIP"]["alphatrash"], yi, None, t, force_same=at_copy) for t in (0.85, 0.90)}
-    ed = feats["DINOv2-S"]["alphatrash"]
-    gd = {}
-    for t, gg in gc.items():
-        target = len(np.unique(gg)); lo, hi = 0.0, 1.0
-        for _ in range(40):
-            mid = (lo + hi) / 2; n = len(np.unique(R.adjacent_groups(ed, yi, None, mid, force_same=at_copy)))
-            lo, hi = (mid, hi) if n < target else (lo, mid)
-        tau_d = hi; gd[t] = R.adjacent_groups(ed, yi, None, tau_d, force_same=at_copy)
-        P(f"CLIP tau = {t}: {target} clusters (largest {np.bincount(gg).max()}) | DINOv2 tau = {tau_d:.4f}: "
-          f"{len(np.unique(gd[t]))} clusters (largest {np.bincount(gd[t]).max()}); adjusted Rand index between the two "
-          f"groupings {__import__('sklearn.metrics', fromlist=['x']).adjusted_rand_score(gg, gd[t]):.3f}")
-        RES[f"dino_tau_for_clip_{t}"] = tau_d
-    for enc in ENC:
-        e = feats[enc]["alphatrash"]; oof = np.zeros(len(yi), np.int64)
-        for a, b in StratifiedKFold(5, shuffle=True, random_state=0).split(e, yi):
-            oof[b] = R.lr(e[a], yi[a]).predict(e[b])
-        rnd = R.bacc(yi, oof, None); line = [f"{enc}: random {rnd:.1f}"]
-        for src, groups in [("CLIP", gc), ("DINOv2", gd)]:
-            for t in (0.85, 0.90):
-                o = np.zeros(len(yi), np.int64)
-                for a, b in StratifiedGroupKFold(5, shuffle=True, random_state=0).split(e, yi, groups[t]):
-                    o[b] = R.lr(e[a], yi[a]).predict(e[b])
-                v = R.bacc(yi, o, None); line.append(f"{src}-groups({t}) {v:.1f} (drop {rnd - v:.1f})")
-                RES[f"H1_{enc}_{src}_{t}"] = dict(random=rnd, grouped=v, drop=rnd - v)
-        P(" | ".join(line))
+    if not os.environ.get("SKIP_H1"):
+        P("=== AlphaTrash object leakage: CLIP-built vs DINOv2-built clusters (5-fold, LR C = 10) ===")
+        gc = {t: R.adjacent_groups(feats["CLIP"]["alphatrash"], yi, None, t, force_same=at_copy) for t in (0.85, 0.90)}
+        ed = feats["DINOv2-S"]["alphatrash"]
+        gd = {}
+        for t, gg in gc.items():
+            target = len(np.unique(gg)); lo, hi = 0.0, 1.0
+            for _ in range(40):
+                mid = (lo + hi) / 2; n = len(np.unique(R.adjacent_groups(ed, yi, None, mid, force_same=at_copy)))
+                lo, hi = (mid, hi) if n < target else (lo, mid)
+            tau_d = hi; gd[t] = R.adjacent_groups(ed, yi, None, tau_d, force_same=at_copy)
+            P(f"CLIP tau = {t}: {target} clusters (largest {np.bincount(gg).max()}) | DINOv2 tau = {tau_d:.4f}: "
+              f"{len(np.unique(gd[t]))} clusters (largest {np.bincount(gd[t]).max()}); adjusted Rand index between the two "
+              f"groupings {__import__('sklearn.metrics', fromlist=['x']).adjusted_rand_score(gg, gd[t]):.3f}")
+            RES[f"dino_tau_for_clip_{t}"] = tau_d
+        for enc in ENC:
+            e = feats[enc]["alphatrash"]; oof = np.zeros(len(yi), np.int64)
+            for a, b in StratifiedKFold(5, shuffle=True, random_state=0).split(e, yi):
+                oof[b] = R.lr(e[a], yi[a]).predict(e[b])
+            rnd = R.bacc(yi, oof, None); line = [f"{enc}: random {rnd:.1f}"]
+            for src, groups in [("CLIP", gc), ("DINOv2", gd)]:
+                for t in (0.85, 0.90):
+                    o = np.zeros(len(yi), np.int64)
+                    for a, b in StratifiedGroupKFold(5, shuffle=True, random_state=0).split(e, yi, groups[t]):
+                        o[b] = R.lr(e[a], yi[a]).predict(e[b])
+                    v = R.bacc(yi, o, None); line.append(f"{src}-groups({t}) {v:.1f} (drop {rnd - v:.1f})")
+                    RES[f"H1_{enc}_{src}_{t}"] = dict(random=rnd, grouped=v, drop=rnd - v)
+            P(" | ".join(line))
 
     # ---------------- few-shot, 20 seeds ----------------
     sites = [("TrashNet", "trashnet", tn_y, None), ("RealWaste", "realwaste", rw_y, None), ("TACO", "taco", tc_y, tc_photo)]

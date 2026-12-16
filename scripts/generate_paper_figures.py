@@ -162,38 +162,50 @@ def build_fig2():
     ax1.set_axisbelow(True)
     ax1.legend(loc="upper right", fontsize=8.6, framealpha=0.92)
 
-    # Panel (b): Few-Shot On-Site Adaptation (5-Seed Mean)
-    groups_b = [
-        "TrashNet\nk = 10",
-        "TrashNet\nk = 50",
-        "RealWaste\nk = 10",
-        "RealWaste\nk = 50",
-    ]
+    # Panel (b): Few-Shot On-Site Adaptation. With FEWSHOT_JSON set (methods_v8_results.json from
+    # eval_methods_v8.py) it plots the 20-seed re-run on all three sites with SD error bars; otherwise the
+    # original 5-seed TrashNet / RealWaste values.
+    fj = os.environ.get("FEWSHOT_JSON")
+    if fj:
+        import json
+        R8 = json.loads(Path(fj).read_text())
+        cells = [(s, k) for s in ("TrashNet", "RealWaste", "TACO") for k in (10, 50)]
+        groups_b = [f"{s}\nk = {k}" for s, k in cells]
+        series = [("MobileNetV2", "MobileNetV2 (On-site only)", "#94A3B8"),
+                  ("CLIP + AT 1x", "CLIP (AlphaTrash + On-site 1x)", "#FCD34D"),
+                  ("CLIP + AT 10x", "CLIP (AlphaTrash + On-site 10x)", "#F59E0B"),
+                  ("CLIP", "CLIP (On-site only)", "#0D9488")]
+        n_seeds = 20
+    else:
+        cells = None
+        groups_b = ["TrashNet\nk = 10", "TrashNet\nk = 50", "RealWaste\nk = 10", "RealWaste\nk = 50"]
+        series = [([72.4, 81.8, 67.1, 77.4], "MobileNetV2 (On-site only)", "#94A3B8"),
+                  ([66.6, 81.5, 65.8, 78.6], "CLIP (AlphaTrash + On-site 10x)", "#F59E0B"),
+                  ([78.6, 86.1, 75.9, 83.4], "CLIP (On-site only)", "#0D9488")]
+        n_seeds = 5
     x_b = np.arange(len(groups_b))
-    mnv2_b = [72.4, 81.8, 67.1, 77.4]
-    mix_b = [66.6, 81.5, 65.8, 78.6]
-    loc_b = [78.6, 86.1, 75.9, 83.4]
+    wb = 0.8 / len(series)
+    for j, (key, lab, col) in enumerate(series):
+        if cells:
+            vals = [R8[f"{s}_k{k}"][key][0] for s, k in cells]; err = [R8[f"{s}_k{k}"][key][1] for s, k in cells]
+        else:
+            vals, err = key, None
+        bars = ax2.bar(x_b + (j - (len(series) - 1) / 2) * wb, vals, width=wb, color=col, label=lab,
+                       yerr=err, capsize=2, error_kw=dict(lw=0.8))
+        for bi, bar in enumerate(bars):
+            h = bar.get_height(); e = err[bi] if err else 0.0
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + e + (1.2 if cells else 1.4), f"{h:.1f}", ha="center",
+                     va="bottom", fontsize=(6.4 if cells else 8.8), fontweight="bold", color="#111827",
+                     rotation=(90 if cells else 0))
 
-    c1 = ax2.bar(x_b - w, mnv2_b, width=w, color="#94A3B8", label="MobileNetV2 (On-site only)")
-    c2 = ax2.bar(x_b, mix_b, width=w, color="#F59E0B", label="CLIP (AlphaTrash + On-site 10x)")
-    c3 = ax2.bar(x_b + w, loc_b, width=w, color="#0D9488", label="CLIP (On-site only)")
-
-    for bars in (c1, c2, c3):
-        for bar in bars:
-            h = bar.get_height()
-            ax2.text(
-                bar.get_x() + bar.get_width() / 2, h + 1.4,
-                f"{h:.1f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#111827",
-            )
-
-    ax2.set_title("(b) Few-Shot On-Site Adaptation (5-Seed Mean)", fontsize=11.5, fontweight="bold", pad=10)
+    ax2.set_title(f"(b) Few-Shot On-Site Adaptation ({n_seeds}-Seed Mean)", fontsize=11.5, fontweight="bold", pad=10)
     ax2.set_ylabel("Shared-Class Balanced Accuracy (%)", fontsize=10.5)
     ax2.set_xticks(x_b)
     ax2.set_xticklabels(groups_b, fontsize=9.5)
-    ax2.set_ylim(0, 110)
+    ax2.set_ylim(0, 128)
     ax2.yaxis.grid(True, linestyle="--", alpha=0.45)
     ax2.set_axisbelow(True)
-    ax2.legend(loc="upper right", fontsize=8.6, framealpha=0.92)
+    ax2.legend(loc="upper center", ncol=2, fontsize=7.8, framealpha=0.92)
 
     plt.tight_layout(w_pad=2.5)
     out = DOCS_DIR / "fig2_results_en.jpg"

@@ -1,0 +1,62 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "platform": "linux 6.18.44-fc-v2641",
+  "chromium": "158.0.8127.88",
+  "runs": [
+    {
+      "name": "MobileCLIP-S0 FP32",
+      "throttle": 1,
+      "sizeMB": 45.5,
+      "initMs": 2705.9,
+      "mean": 237.1,
+      "sd": 4.9,
+      "median": 235.3
+    },
+    {
+      "name": "DINOv2 ViT-S/14 INT8",
+      "throttle": 1,
+      "sizeMB": 24.4,
+      "initMs": 1528.3,
+      "mean": 300.9,
+      "sd": 10.4,
+      "median": 297.6
+    },
+    {
+      "name": "Hybrid MobileCLIP-S0 + DINOv2 (sequential)",
+      "throttle": 1,
+      "sizeMB": 70,
+      "initMs": 451.6,
+      "mean": 544.2,
+      "sd": 13.8,
+      "median": 544.8
+    },
+    {
+      "name": "MobileCLIP-S0 FP32",
+      "throttle": 4,
+      "sizeMB": 45.5,
+      "initMs": 1797.9,
+      "mean": 1083.6,
+      "sd": 46.3,
+      "median": 1083.1
+    },
+    {
+      "name": "DINOv2 ViT-S/14 INT8",
+      "throttle": 4,
+      "sizeMB": 24.4,
+      "initMs": 968.1,
+      "mean": 1380.5,
+      "sd": 49.5,
+      "median": 1362.3
+    },
+    {
+      "name": "Hybrid MobileCLIP-S0 + DINOv2 (sequential)",
+      "throttle": 4,
+      "sizeMB": 70,
+      "initMs": 1304,
+      "mean": 2418.5,
+      "sd": 98.5,
+      "median": 2394.5
+    }
+  ]
+}
