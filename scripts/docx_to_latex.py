@@ -6,8 +6,8 @@ import docx
 from docx.oxml.ns import qn
 
 FIGS = ["fig1_framework_en.jpg", "fig_datasets_en.jpg", "fig_pipeline_en.jpg", "fig_architecture_en.jpg",
-        "fig2_results_en.jpg", "fig6_taco_confusion_en.jpg"]
-FIGW = [0.84, 0.9, 0.84, 0.9, 0.74, 0.72]
+        "fig2_results_en.jpg", "fig6_taco_confusion_en.jpg", "fig7_label_budget_en.jpg"]
+FIGW = [0.84, 0.9, 0.84, 0.9, 0.74, 0.72, 0.98]
 
 PREAMBLE = r"""% Formatted using the Engineering Access V.2 LaTeX layout (ISSN 2730-4175). Generated from the v7 manuscript.
 \documentclass[10pt]{article}
@@ -65,7 +65,7 @@ $^*$Corresponding Email: \url{chontipan.pl@up.ac.th}
 \vspace{0.5cm}
 """
 
-UNI = {"τ": r"$\tau$", "≥": r"$\ge$", "≤": r"$\le$", "±": r"$\pm$", "×": r"$\times$", "→": r"$\rightarrow$",
+UNI = {"τ": r"$\tau$", "λ": r"$\lambda$", "≥": r"$\ge$", "≤": r"$\le$", "±": r"$\pm$", "×": r"$\times$", "→": r"$\rightarrow$",
        "‖": r"$\|$", "·": r"$\cdot$", "≈": r"$\approx$", "∼": r"$\sim$", "−": r"$-$", "–": "--", "—": "---",
        "‘": "`", "’": "'", "“": "``", "”": "''", "…": r"\ldots{}", "\u00a0": "~", "∈": r"$\in$", "μ": r"$\mu$",
        "κ": r"$\kappa$", "α": r"$\alpha$", "²": r"$^2$", "⁻": r"$^-$", "≠": r"$\neq$", "√": r"$\surd$"}

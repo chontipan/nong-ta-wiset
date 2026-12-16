@@ -1,0 +1,1672 @@
+{
+ "lambda": {
+  "1": {
+   "CLIP": 0.3,
+   "MobileCLIP-S0": 0.2
+  },
+  "2": {
+   "CLIP": 0.3,
+   "MobileCLIP-S0": 0.1
+  },
+  "5": {
+   "CLIP": 0.3,
+   "MobileCLIP-S0": 0.1
+  },
+  "10": {
+   "CLIP": 0.3,
+   "MobileCLIP-S0": 0.0
+  },
+  "20": {
+   "CLIP": 0.2,
+   "MobileCLIP-S0": 0.0
+  },
+  "50": {
+   "CLIP": 0.1,
+   "MobileCLIP-S0": 0.0
+  },
+  "100": {
+   "CLIP": 0.0,
+   "MobileCLIP-S0": 0.0
+  }
+ },
+ "TrashNet_k1": {
+  "MobileNetV2 probe": [
+   42.96890731689369,
+   6.1214549681351045
+  ],
+  "CLIP probe": [
+   45.12723573292768,
+   6.3635482371923935
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.73535690795966,
+   0.08518835231687533
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.90047762325314,
+   0.09430103635546727
+  ],
+  "CLIP blend": [
+   71.80955501153866,
+   2.1799030860385837
+  ],
+  "MobileCLIP-S0 probe": [
+   49.92189186075574,
+   6.906754014185933
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.62495079852418,
+   0.09638457088524734
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.66517000015227,
+   0.10311051580519523
+  ],
+  "MobileCLIP-S0 blend": [
+   72.70680760300881,
+   2.53037010315767
+  ],
+  "DINOv2-S probe": [
+   50.49952823237118,
+   7.866430103702167
+  ]
+ },
+ "TrashNet_k2": {
+  "MobileNetV2 probe": [
+   51.44145222298859,
+   6.455219186623687
+  ],
+  "CLIP probe": [
+   54.65623563076821,
+   6.989462845962294
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.74017067568235,
+   0.12531652323833603
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.89455472829835,
+   0.13198150368922407
+  ],
+  "CLIP blend": [
+   74.8301340409838,
+   3.1875782769582064
+  ],
+  "MobileCLIP-S0 probe": [
+   61.86759539801403,
+   6.872658551653171
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.62093384953087,
+   0.12536173258406424
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.6731812315937,
+   0.10921313965378551
+  ],
+  "MobileCLIP-S0 blend": [
+   72.6172496811399,
+   3.5597898310904257
+  ],
+  "DINOv2-S probe": [
+   61.52315661573116,
+   7.338600908033661
+  ]
+ },
+ "TrashNet_k5": {
+  "MobileNetV2 probe": [
+   64.11017981003653,
+   5.076364026813254
+  ],
+  "CLIP probe": [
+   70.83850495534058,
+   4.824153159962466
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.72449756128779,
+   0.2297199770706092
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.87988170446263,
+   0.2642939969143168
+  ],
+  "CLIP blend": [
+   78.2602789898546,
+   2.275931103259824
+  ],
+  "MobileCLIP-S0 probe": [
+   76.67557380886022,
+   4.209541770290305
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.62069182795528,
+   0.21292097631591245
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.70632400862448,
+   0.1947404254630019
+  ],
+  "MobileCLIP-S0 blend": [
+   80.77815849434872,
+   2.466355745830331
+  ],
+  "DINOv2-S probe": [
+   76.41685788149638,
+   4.426503881500939
+  ]
+ },
+ "TrashNet_k10": {
+  "MobileNetV2 probe": [
+   72.56860377605386,
+   1.9446296549877744
+  ],
+  "CLIP probe": [
+   78.38788595250534,
+   2.5907471254507586
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.74493500037724,
+   0.32678909652125937
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.87377977762358,
+   0.3690372744850008
+  ],
+  "CLIP blend": [
+   81.57967853752322,
+   1.9105240061611775
+  ],
+  "MobileCLIP-S0 probe": [
+   84.69605089412396,
+   2.48938524122113
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.5385037762702,
+   0.2517006988593368
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.60197089894507,
+   0.293804501373328
+  ],
+  "MobileCLIP-S0 blend": [
+   84.69605089412396,
+   2.48938524122113
+  ],
+  "DINOv2-S probe": [
+   83.65888004969784,
+   2.028542483109359
+  ]
+ },
+ "TrashNet_k20": {
+  "MobileNetV2 probe": [
+   76.75149781981922,
+   1.9723795253383112
+  ],
+  "CLIP probe": [
+   83.26866777314578,
+   1.5285978185200206
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.73892092213484,
+   0.36725273767388456
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.83213976970373,
+   0.43025520775205467
+  ],
+  "CLIP blend": [
+   84.08809369863617,
+   1.2003230020391045
+  ],
+  "MobileCLIP-S0 probe": [
+   87.53108701829275,
+   1.2918806163447656
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.59339003428052,
+   0.4189845024894709
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.66212375705724,
+   0.4443902542062844
+  ],
+  "MobileCLIP-S0 blend": [
+   87.53108701829275,
+   1.2918806163447656
+  ],
+  "DINOv2-S probe": [
+   86.87269048476828,
+   1.6577553682173187
+  ]
+ },
+ "TrashNet_k50": {
+  "MobileNetV2 probe": [
+   81.93909006022918,
+   1.4814883185244472
+  ],
+  "CLIP probe": [
+   86.49735498502363,
+   1.2618499407881998
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.61636091438177,
+   0.6276854175048373
+  ],
+  "CLIP zero-shot (6-way)": [
+   65.80012798785842,
+   0.7368060270247776
+  ],
+  "CLIP blend": [
+   86.7861182924905,
+   1.3235522975180956
+  ],
+  "MobileCLIP-S0 probe": [
+   90.12646093026171,
+   0.9908069029189671
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   73.58114056825278,
+   0.574506682558359
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   67.72528983861788,
+   0.6261244763684997
+  ],
+  "MobileCLIP-S0 blend": [
+   90.12646093026171,
+   0.9908069029189671
+  ],
+  "DINOv2-S probe": [
+   90.02546692452202,
+   0.9946161708751793
+  ]
+ },
+ "TrashNet_k100": {
+  "MobileNetV2 probe": [
+   84.01463129027967,
+   1.3052849966389786
+  ],
+  "CLIP probe": [
+   88.09763995589505,
+   2.2492462239093434
+  ],
+  "CLIP zero-shot (site classes)": [
+   74.92467830118362,
+   1.6869160814686524
+  ],
+  "CLIP zero-shot (6-way)": [
+   66.08904166529842,
+   1.786664401270446
+  ],
+  "CLIP blend": [
+   88.09763995589505,
+   2.2492462239093434
+  ],
+  "MobileCLIP-S0 probe": [
+   91.68713777320211,
+   1.2528894692965757
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   74.22304030153485,
+   1.4553634334082084
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   68.31077797504132,
+   1.1456878363940461
+  ],
+  "MobileCLIP-S0 blend": [
+   91.68713777320211,
+   1.2528894692965757
+  ],
+  "DINOv2-S probe": [
+   91.91044410865167,
+   1.18479979408656
+  ]
+ },
+ "RealWaste_k1": {
+  "MobileNetV2 probe": [
+   43.57604452190999,
+   4.063800330890649
+  ],
+  "CLIP probe": [
+   45.37861411414743,
+   6.48376763824493
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.910081781406575,
+   0.021468678005019705
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.327585661265594,
+   0.02208580570174346
+  ],
+  "CLIP blend": [
+   54.7505077382232,
+   4.655303100572315
+  ],
+  "MobileCLIP-S0 probe": [
+   51.915864721767306,
+   6.685775318407692
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.52234901171132,
+   0.02044056764893001
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.13567937283467,
+   0.019151829929966648
+  ],
+  "MobileCLIP-S0 blend": [
+   65.53751793457081,
+   3.473361409709087
+  ],
+  "DINOv2-S probe": [
+   50.07672560956198,
+   6.019489502793503
+  ]
+ },
+ "RealWaste_k2": {
+  "MobileNetV2 probe": [
+   49.94736393422822,
+   4.4388042718229865
+  ],
+  "CLIP probe": [
+   54.505247262475905,
+   4.87039676964209
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.903775890464225,
+   0.031524739952996435
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.320455676923146,
+   0.03599318381812083
+  ],
+  "CLIP blend": [
+   61.046551834827554,
+   3.5460832817194827
+  ],
+  "MobileCLIP-S0 probe": [
+   61.198846424144755,
+   5.791433379273931
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.509918442262496,
+   0.02620620247122441
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.12383757914959,
+   0.024217499982139026
+  ],
+  "MobileCLIP-S0 blend": [
+   69.01802769835109,
+   4.547458894032616
+  ],
+  "DINOv2-S probe": [
+   59.09464756321025,
+   5.348149314838257
+  ]
+ },
+ "RealWaste_k5": {
+  "MobileNetV2 probe": [
+   60.55900616872841,
+   3.804593148789712
+  ],
+  "CLIP probe": [
+   66.84468820981442,
+   4.293315720065543
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.90186958411031,
+   0.04718808910468124
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.32279717015841,
+   0.0504125098345852
+  ],
+  "CLIP blend": [
+   69.2182379855653,
+   4.225724992715709
+  ],
+  "MobileCLIP-S0 probe": [
+   73.55807983939913,
+   3.2897777848080447
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.50890067961724,
+   0.04283554982746644
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.12505297770248,
+   0.04691141774830741
+  ],
+  "MobileCLIP-S0 blend": [
+   76.74261313803285,
+   3.2559611018776695
+  ],
+  "DINOv2-S probe": [
+   72.25805751791873,
+   4.060574007790393
+  ]
+ },
+ "RealWaste_k10": {
+  "MobileNetV2 probe": [
+   66.90245771957782,
+   2.658492994385995
+  ],
+  "CLIP probe": [
+   74.47130664891185,
+   2.658383425617838
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.8848777814831,
+   0.07509566871854614
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.314481469358455,
+   0.08112107546139233
+  ],
+  "CLIP blend": [
+   74.35774346327086,
+   1.7618176052172443
+  ],
+  "MobileCLIP-S0 probe": [
+   79.37523706247303,
+   2.6472250730843316
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.497751310654905,
+   0.05873358535226904
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.11286366131914,
+   0.06448293760458079
+  ],
+  "MobileCLIP-S0 blend": [
+   79.37523706247303,
+   2.6472250730843316
+  ],
+  "DINOv2-S probe": [
+   79.52070255968695,
+   1.913159878183107
+  ]
+ },
+ "RealWaste_k20": {
+  "MobileNetV2 probe": [
+   71.97999230367961,
+   1.581523019987464
+  ],
+  "CLIP probe": [
+   78.96292051515984,
+   2.1076631704084416
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.877195825920694,
+   0.1087392781164951
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.30863550606308,
+   0.10423232715607395
+  ],
+  "CLIP blend": [
+   79.58791290769105,
+   1.6560088745055495
+  ],
+  "MobileCLIP-S0 probe": [
+   83.0205274224045,
+   1.6286430386378847
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.4725260082584,
+   0.08985902178641618
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.09457699467057,
+   0.10121424728107656
+  ],
+  "MobileCLIP-S0 blend": [
+   83.0205274224045,
+   1.6286430386378847
+  ],
+  "DINOv2-S probe": [
+   83.51992286176745,
+   1.436100067850775
+  ]
+ },
+ "RealWaste_k50": {
+  "MobileNetV2 probe": [
+   77.20431696831193,
+   0.9891668828749137
+  ],
+  "CLIP probe": [
+   83.14528660545707,
+   1.0674765848741339
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.87483261790342,
+   0.203206571133021
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.308370120980626,
+   0.1999984362227219
+  ],
+  "CLIP blend": [
+   83.3543524025207,
+   1.0058681906172822
+  ],
+  "MobileCLIP-S0 probe": [
+   86.50524119745529,
+   0.9142522880435316
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.47823978135617,
+   0.14889314881235274
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.097350376761185,
+   0.1578716024451332
+  ],
+  "MobileCLIP-S0 blend": [
+   86.50524119745529,
+   0.9142522880435316
+  ],
+  "DINOv2-S probe": [
+   87.10874724643105,
+   0.8396437962315698
+  ]
+ },
+ "RealWaste_k100": {
+  "MobileNetV2 probe": [
+   80.23914929695272,
+   0.8552475960836308
+  ],
+  "CLIP probe": [
+   85.47045802245631,
+   0.6518422400746022
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.835757737377904,
+   0.25113651449441254
+  ],
+  "CLIP zero-shot (6-way)": [
+   45.28874012359456,
+   0.23375762500381864
+  ],
+  "CLIP blend": [
+   85.47045802245631,
+   0.6518422400746022
+  ],
+  "MobileCLIP-S0 probe": [
+   88.51636045066859,
+   0.46175024478683574
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.470302843291634,
+   0.2611562960341783
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   58.0969060118234,
+   0.28030113279947116
+  ],
+  "MobileCLIP-S0 blend": [
+   88.51636045066859,
+   0.46175024478683574
+  ],
+  "DINOv2-S probe": [
+   89.16984551450483,
+   0.5103776336551366
+  ]
+ },
+ "TACO_k1": {
+  "MobileNetV2 probe": [
+   36.01224224958372,
+   4.991978255489004
+  ],
+  "CLIP probe": [
+   35.65741267034818,
+   4.305356588151683
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.1670992113361,
+   0.03945217047467704
+  ],
+  "CLIP zero-shot (6-way)": [
+   42.062467484319725,
+   0.054237221595117985
+  ],
+  "CLIP blend": [
+   50.93829582905482,
+   4.9664453399502335
+  ],
+  "MobileCLIP-S0 probe": [
+   39.9597168532715,
+   6.836796933019818
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.99619997660087,
+   0.031942670869587866
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.267514443707284,
+   0.03405000331025274
+  ],
+  "MobileCLIP-S0 blend": [
+   60.451545826805656,
+   2.517295905508316
+  ],
+  "DINOv2-S probe": [
+   38.02661000537543,
+   7.132221213051015
+  ]
+ },
+ "TACO_k2": {
+  "MobileNetV2 probe": [
+   41.82275220946836,
+   4.020630375575404
+  ],
+  "CLIP probe": [
+   41.79191793795166,
+   3.615504766425296
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.16594648960823,
+   0.05032338884740267
+  ],
+  "CLIP zero-shot (6-way)": [
+   42.070266590187515,
+   0.055568366217840774
+  ],
+  "CLIP blend": [
+   52.611084770075045,
+   5.052090544039633
+  ],
+  "MobileCLIP-S0 probe": [
+   47.747085607878546,
+   5.091743745004741
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.99953350698837,
+   0.05426678826991079
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.26641967093053,
+   0.05085679971996175
+  ],
+  "MobileCLIP-S0 blend": [
+   58.879201552332006,
+   3.7879766390434884
+  ],
+  "DINOv2-S probe": [
+   44.96382873375004,
+   6.628831690657596
+  ]
+ },
+ "TACO_k5": {
+  "MobileNetV2 probe": [
+   49.03532259860186,
+   3.907450940968851
+  ],
+  "CLIP probe": [
+   50.52338220835543,
+   4.834001271479129
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.17657099251634,
+   0.09826787874295413
+  ],
+  "CLIP zero-shot (6-way)": [
+   42.08570256002749,
+   0.10401565402896713
+  ],
+  "CLIP blend": [
+   56.1297713196631,
+   3.583912241621245
+  ],
+  "MobileCLIP-S0 probe": [
+   58.57969801066129,
+   3.3499232038407447
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   61.02065982587916,
+   0.07649336691595733
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.29433818301213,
+   0.0817782566849593
+  ],
+  "MobileCLIP-S0 blend": [
+   64.74073187381343,
+   2.1732373621543832
+  ],
+  "DINOv2-S probe": [
+   54.70575047087935,
+   3.8971782473833696
+  ]
+ },
+ "TACO_k10": {
+  "MobileNetV2 probe": [
+   54.31525877123075,
+   2.317235133526972
+  ],
+  "CLIP probe": [
+   58.67741896418728,
+   2.6742580543009473
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.14955166399235,
+   0.19011538178575316
+  ],
+  "CLIP zero-shot (6-way)": [
+   42.065691515861445,
+   0.2019723427090778
+  ],
+  "CLIP blend": [
+   60.93469187664353,
+   2.9347926852762813
+  ],
+  "MobileCLIP-S0 probe": [
+   65.41546649230817,
+   2.1820026585837113
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.992511996721404,
+   0.15838371726649464
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.26349724216671,
+   0.15152935137536874
+  ],
+  "MobileCLIP-S0 blend": [
+   65.41546649230817,
+   2.1820026585837113
+  ],
+  "DINOv2-S probe": [
+   62.14161811360043,
+   3.1625978114420814
+  ]
+ },
+ "TACO_k20": {
+  "MobileNetV2 probe": [
+   58.980908273481226,
+   2.275265834351468
+  ],
+  "CLIP probe": [
+   64.3478917912957,
+   1.7694991503066824
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.1681982324686,
+   0.31648294255597725
+  ],
+  "CLIP zero-shot (6-way)": [
+   42.074695561940956,
+   0.32123837010624484
+  ],
+  "CLIP blend": [
+   65.88520593490728,
+   1.5857899238636723
+  ],
+  "MobileCLIP-S0 probe": [
+   70.38224820036635,
+   1.4912865733295726
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.95485668917585,
+   0.276665956451788
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.231402501336696,
+   0.2737957928053843
+  ],
+  "MobileCLIP-S0 blend": [
+   70.38224820036635,
+   1.4912865733295726
+  ],
+  "DINOv2-S probe": [
+   67.7043300490064,
+   1.5226704330754468
+  ]
+ },
+ "TACO_k50": {
+  "MobileNetV2 probe": [
+   65.07089010511314,
+   1.3727446587977994
+  ],
+  "CLIP probe": [
+   69.97676788822898,
+   1.1717223810288857
+  ],
+  "CLIP zero-shot (site classes)": [
+   48.04793093634408,
+   0.2701363270734011
+  ],
+  "CLIP zero-shot (6-way)": [
+   41.98948549320592,
+   0.33822075965146997
+  ],
+  "CLIP blend": [
+   70.29604325641553,
+   1.0345332932379818
+  ],
+  "MobileCLIP-S0 probe": [
+   74.86418901177245,
+   0.9519080228787871
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.92090068196147,
+   0.3182081115848522
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.24120071207136,
+   0.30490127655802285
+  ],
+  "MobileCLIP-S0 blend": [
+   74.86418901177245,
+   0.9519080228787871
+  ],
+  "DINOv2-S probe": [
+   73.15511942424074,
+   1.1949551060617005
+  ]
+ },
+ "TACO_k100": {
+  "MobileNetV2 probe": [
+   67.98667308720343,
+   0.8775739059735235
+  ],
+  "CLIP probe": [
+   73.43956343795631,
+   0.869368349464726
+  ],
+  "CLIP zero-shot (site classes)": [
+   47.98041679933371,
+   0.5875172546095215
+  ],
+  "CLIP zero-shot (6-way)": [
+   41.92926781361885,
+   0.6412961159325793
+  ],
+  "CLIP blend": [
+   73.43956343795631,
+   0.869368349464726
+  ],
+  "MobileCLIP-S0 probe": [
+   77.56706863821864,
+   0.9341583705080906
+  ],
+  "MobileCLIP-S0 zero-shot (site classes)": [
+   60.95508984446836,
+   0.526580093152577
+  ],
+  "MobileCLIP-S0 zero-shot (6-way)": [
+   52.24483726863813,
+   0.5317407190175928
+  ],
+  "MobileCLIP-S0 blend": [
+   77.56706863821864,
+   0.9341583705080906
+  ],
+  "DINOv2-S probe": [
+   75.61270034439278,
+   1.1201415585020318
+  ]
+ },
+ "tests": [
+  {
+   "site": "TrashNet",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 26.682319278610983,
+   "t_p": 6.4433150488500286e-15,
+   "t_p_holm": 3.9948553302870175e-13
+  },
+  {
+   "site": "TrashNet",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": -2.925801896420996,
+   "t_p": 1.099391013449349e-05,
+   "t_p_holm": 0.00035180512430379166
+  },
+  {
+   "site": "TrashNet",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 22.78491574225306,
+   "t_p": 1.1951790716647385e-12,
+   "t_p_holm": 6.573484894156062e-11
+  },
+  {
+   "site": "TrashNet",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": -0.9181431955153976,
+   "t_p": 0.12385988238371838,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 20.173898410215564,
+   "t_p": 2.8170709609244015e-12,
+   "t_p_holm": 1.520799066197882e-10
+  },
+  {
+   "site": "TrashNet",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 0.08996336530145115,
+   "t_p": 0.9010039918727886,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 10.749654283125873,
+   "t_p": 9.130012848875358e-09,
+   "t_p_holm": 3.9259055250164043e-07
+  },
+  {
+   "site": "TrashNet",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": -1.0036841683909699,
+   "t_p": 0.2292141108729728,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 7.4217740345140015,
+   "t_p": 2.2566055763964665e-09,
+   "t_p_holm": 1.0380385651423746e-07
+  },
+  {
+   "site": "TrashNet",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 3.5357814285667915,
+   "t_p": 1.7472720169091977e-06,
+   "t_p_holm": 6.290179260873112e-05
+  },
+  {
+   "site": "TrashNet",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 4.102584685488486,
+   "t_p": 1.1183509110313957e-07,
+   "t_p_holm": 4.3615685530224435e-06
+  },
+  {
+   "site": "TrashNet",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 7.15746666639343,
+   "t_p": 1.2453007362309793e-10,
+   "t_p_holm": 6.1019736075317984e-09
+  },
+  {
+   "site": "TrashNet",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 3.1917925850178848,
+   "t_p": 4.241883478267645e-09,
+   "t_p_holm": 1.9088475652204403e-07
+  },
+  {
+   "site": "TrashNet",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 6.834743537145982,
+   "t_p": 1.1505104447133406e-12,
+   "t_p_holm": 6.442858490394707e-11
+  },
+  {
+   "site": "TrashNet",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 11.157547117853731,
+   "t_p": 3.481556548696413e-14,
+   "t_p_holm": 2.0889339292178476e-12
+  },
+  {
+   "site": "TrashNet",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.819425925490411,
+   "t_p": 3.5627600602166386e-05,
+   "t_p_holm": 0.001104455618667158
+  },
+  {
+   "site": "TrashNet",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 9.349172776501337,
+   "t_p": 1.6124689898675375e-18,
+   "t_p_holm": 1.0964789131099256e-16
+  },
+  {
+   "site": "TrashNet",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 13.937696984012238,
+   "t_p": 1.4770601125267952e-21,
+   "t_p_holm": 1.0339420787687566e-19
+  },
+  {
+   "site": "TrashNet",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.2887633074668784,
+   "t_p": 0.0002819482125366063,
+   "t_p_holm": 0.007894549951024976
+  },
+  {
+   "site": "TrashNet",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 12.169757378108725,
+   "t_p": 4.681336232979801e-19,
+   "t_p_holm": 3.2301220007560626e-17
+  },
+  {
+   "site": "TrashNet",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 16.54532036200895,
+   "t_p": 3.716095962082325e-25,
+   "t_p_holm": 2.8613938908033903e-23
+  },
+  {
+   "site": "TrashNet",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 13.172961654711397,
+   "t_p": 4.510470892147538e-16,
+   "t_p_holm": 2.9318060798959e-14
+  },
+  {
+   "site": "TrashNet",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TrashNet",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 17.464097471667248,
+   "t_p": 6.810113616282352e-24,
+   "t_p_holm": 5.107585212211764e-22
+  },
+  {
+   "site": "RealWaste",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 9.37189362407576,
+   "t_p": 7.019364885689868e-10,
+   "t_p_holm": 3.299101496274238e-08
+  },
+  {
+   "site": "RealWaste",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 6.840425956816617,
+   "t_p": 2.7316372998953876e-06,
+   "t_p_holm": 9.287566819644318e-05
+  },
+  {
+   "site": "RealWaste",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 13.621653212803503,
+   "t_p": 1.5616316202795537e-11,
+   "t_p_holm": 7.964321263425724e-10
+  },
+  {
+   "site": "RealWaste",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 5.0151689228595036,
+   "t_p": 3.387091243591425e-06,
+   "t_p_holm": 0.00011177401103851703
+  },
+  {
+   "site": "RealWaste",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 6.541304572351652,
+   "t_p": 1.6198012832125191e-06,
+   "t_p_holm": 5.993264747886321e-05
+  },
+  {
+   "site": "RealWaste",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 13.142775944363331,
+   "t_p": 9.72614957855555e-13,
+   "t_p_holm": 5.543905259776664e-11
+  },
+  {
+   "site": "RealWaste",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 7.819181274206319,
+   "t_p": 6.095714759223834e-11,
+   "t_p_holm": 3.0478573796119172e-09
+  },
+  {
+   "site": "RealWaste",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 8.508109256088593,
+   "t_p": 8.714164085493144e-08,
+   "t_p_holm": 3.485665634197258e-06
+  },
+  {
+   "site": "RealWaste",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 2.3735497757508495,
+   "t_p": 0.00019731403557980758,
+   "t_p_holm": 0.00572210703181442
+  },
+  {
+   "site": "RealWaste",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 21.31636840145498,
+   "t_p": 3.528278489656468e-15,
+   "t_p_holm": 2.2580982333801396e-13
+  },
+  {
+   "site": "RealWaste",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 3.1845332986337014,
+   "t_p": 2.3124978457176315e-08,
+   "t_p_holm": 9.48124116744229e-07
+  },
+  {
+   "site": "RealWaste",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 16.233712458415585,
+   "t_p": 4.163179575562133e-15,
+   "t_p_holm": 2.6228031326041435e-13
+  },
+  {
+   "site": "RealWaste",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": -0.11356318564097805,
+   "t_p": 0.760965332468292,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 26.472865681787756,
+   "t_p": 4.929711653630908e-24,
+   "t_p_holm": 3.74658085675949e-22
+  },
+  {
+   "site": "RealWaste",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 18.87748575181812,
+   "t_p": 5.9189876103742614e-18,
+   "t_p_holm": 3.9657216989507554e-16
+  },
+  {
+   "site": "RealWaste",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.6249923925312132,
+   "t_p": 0.0010568970111910327,
+   "t_p_holm": 0.026422425279775816
+  },
+  {
+   "site": "RealWaste",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 31.710717081770365,
+   "t_p": 7.926319032029504e-26,
+   "t_p_holm": 6.182528844983014e-24
+  },
+  {
+   "site": "RealWaste",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 22.54800141414611,
+   "t_p": 2.9091680407285003e-23,
+   "t_p_holm": 2.0946009893245202e-21
+  },
+  {
+   "site": "RealWaste",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.20906579706362435,
+   "t_p": 0.0018485401606291646,
+   "t_p_holm": 0.042516423694470784
+  },
+  {
+   "site": "RealWaste",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 35.47951978461727,
+   "t_p": 3.772972214044902e-31,
+   "t_p_holm": 3.0938372155168194e-29
+  },
+  {
+   "site": "RealWaste",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 26.027001416099136,
+   "t_p": 3.3222400027561684e-29,
+   "t_p_holm": 2.6910144022324963e-27
+  },
+  {
+   "site": "RealWaste",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 37.63470028507838,
+   "t_p": 4.185872041819361e-34,
+   "t_p_holm": 3.4742737947100696e-32
+  },
+  {
+   "site": "RealWaste",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "RealWaste",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 28.04605760737695,
+   "t_p": 1.1145942015604055e-34,
+   "t_p_holm": 9.362591293107406e-33
+  },
+  {
+   "site": "TACO",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 15.28088315870664,
+   "t_p": 3.015999281872341e-12,
+   "t_p_holm": 1.5683196265736172e-10
+  },
+  {
+   "site": "TACO",
+   "k": 1,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 2.771196617718717,
+   "t_p": 0.02169699278973618,
+   "t_p_holm": 0.4613891327008055
+  },
+  {
+   "site": "TACO",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 20.491828973534165,
+   "t_p": 8.651745473711611e-13,
+   "t_p_holm": 5.018012374752734e-11
+  },
+  {
+   "site": "TACO",
+   "k": 1,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": -0.5446541497952211,
+   "t_p": 0.3449128594090541,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 10.819166832123393,
+   "t_p": 1.7590384956013737e-10,
+   "t_p_holm": 8.443384778886594e-09
+  },
+  {
+   "site": "TACO",
+   "k": 2,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 4.445138280466816,
+   "t_p": 0.0008608513322181482,
+   "t_p_holm": 0.022382134637671854
+  },
+  {
+   "site": "TACO",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 11.132115944453457,
+   "t_p": 2.1600698696483127e-13,
+   "t_p_holm": 1.2744412230925044e-11
+  },
+  {
+   "site": "TACO",
+   "k": 2,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": -2.1203319546563653,
+   "t_p": 0.020972233304582068,
+   "t_p_holm": 0.4613891327008055
+  },
+  {
+   "site": "TACO",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 5.606389111307669,
+   "t_p": 2.4823417458877164e-06,
+   "t_p_holm": 8.688196110607008e-05
+  },
+  {
+   "site": "TACO",
+   "k": 5,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 7.953200327146763,
+   "t_p": 5.2560389249462974e-09,
+   "t_p_holm": 2.3126571269763708e-07
+  },
+  {
+   "site": "TACO",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 6.161033863152139,
+   "t_p": 2.8162945670331147e-12,
+   "t_p_holm": 1.520799066197882e-10
+  },
+  {
+   "site": "TACO",
+   "k": 5,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 3.720072047934258,
+   "t_p": 3.2373831732055824e-07,
+   "t_p_holm": 1.2302056058181213e-05
+  },
+  {
+   "site": "TACO",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 2.2572729124562487,
+   "t_p": 0.0007800537898404383,
+   "t_p_holm": 0.021061452325691836
+  },
+  {
+   "site": "TACO",
+   "k": 10,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 12.785140212651195,
+   "t_p": 3.3021417782855406e-14,
+   "t_p_holm": 2.0143064847541797e-12
+  },
+  {
+   "site": "TACO",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 10,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 4.422954495586749,
+   "t_p": 1.8364343269313515e-08,
+   "t_p_holm": 7.713024173111676e-07
+  },
+  {
+   "site": "TACO",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 1.5373141436115874,
+   "t_p": 6.681174124439626e-05,
+   "t_p_holm": 0.0020043522373318877
+  },
+  {
+   "site": "TACO",
+   "k": 20,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 17.717007702438686,
+   "t_p": 3.4418594244901233e-22,
+   "t_p_holm": 2.4437201913879875e-20
+  },
+  {
+   "site": "TACO",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 20,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 9.42739151119051,
+   "t_p": 3.3558350357986895e-17,
+   "t_p_holm": 2.214851123627135e-15
+  },
+  {
+   "site": "TACO",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.3192753681865469,
+   "t_p": 0.0015996845874264758,
+   "t_p_holm": 0.03839243009823542
+  },
+  {
+   "site": "TACO",
+   "k": 50,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 22.248112320071453,
+   "t_p": 1.0887366982202807e-26,
+   "t_p_holm": 8.601019915940219e-25
+  },
+  {
+   "site": "TACO",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 50,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 13.943288329810992,
+   "t_p": 1.5756330697493055e-23,
+   "t_p_holm": 1.150212140916993e-21
+  },
+  {
+   "site": "TACO",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 100,
+   "a": "CLIP blend",
+   "b": "CLIP zero-shot (site classes)",
+   "diff": 25.459146638622595,
+   "t_p": 7.277834979346104e-28,
+   "t_p_holm": 5.822267983476883e-26
+  },
+  {
+   "site": "TACO",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 probe",
+   "diff": 0.0,
+   "t_p": 1.0,
+   "t_p_holm": 1.0
+  },
+  {
+   "site": "TACO",
+   "k": 100,
+   "a": "MobileCLIP-S0 blend",
+   "b": "MobileCLIP-S0 zero-shot (site classes)",
+   "diff": 16.611978793750303,
+   "t_p": 7.96385939663246e-24,
+   "t_p_holm": 5.893255953508021e-22
+  }
+ ]
+}
