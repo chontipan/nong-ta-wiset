@@ -54,9 +54,9 @@ def build_fig1():
     # Left column: 4 Independent Factor boxes (white fill, crisp black border)
     left_boxes = [
         (31.8, "1. AlphaTrash Split Method", "Random vs. Object-Disjoint (930 objects)", "#FFFFFF", "#111111"),
-        (21.7, "2. Cross-Dataset Shift", "AlphaTrash -> TrashNet / RealWaste", "#FFFFFF", "#111111"),
-        (11.6, "3. Visual Backbone", "MobileNetV2 (1,280d) vs. CLIP (512d)", "#FFFFFF", "#111111"),
-        (1.5,  "4. On-Site Photos & Mixing", "k = 0, 10, 50/class (Local vs. Mix 10x)", "#FFFFFF", "#111111"),
+        (21.7, "2. Cross-Dataset Shift", "AlphaTrash -> TrashNet / RealWaste / TACO", "#FFFFFF", "#111111"),
+        (11.6, "3. Visual Backbone", "MobileNetV2, CLIP, MobileCLIP-S0, DINOv2", "#FFFFFF", "#111111"),
+        (1.5,  "4. On-Site Photos & Mixing", "k = 0-100/class (Local vs. Mix 1x / 10x)", "#FFFFFF", "#111111"),
     ]
     for y, title, body, fc, ec in left_boxes:
         draw_box(1.5, y, 26.5, 8.2, title, body, fc, ec, lw=1.5)
@@ -66,8 +66,8 @@ def build_fig1():
         34.0, 21.7, 32.0, 18.3,
         "Cross-Domain Evaluation Pipeline",
         "• 5-Fold GroupKFold (cos >= 0.85; 439 copies)\n"
-        "• Unseen target sites (TrashNet 2,527 / RealWaste 4,752)\n"
-        "• Few-Shot Linear Probe (5 seeds, Local vs. 10x Mix)\n"
+        "• Unseen sites: TrashNet / RealWaste / TACO\n"
+        "• Few-Shot Linear Probe (20 seeds, Local vs. 1x / 10x Mix)\n"
         "• 8-bit ONNX Quantization (89.1 MB, 137.1 ms WASM)",
         "#F3F4F6", "#111111", title_size=10.4, body_size=7.8, lw=1.6,
     )
@@ -76,7 +76,7 @@ def build_fig1():
         "Statistical Analysis & Hypotheses",
         "H1: Object-disjoint < Random | H2: Cross-site drop\n"
         "H3: CLIP > MobileNetV2 | H4: Mixing AlphaTrash helps*\n"
-        "Bootstrap 95% CI (2,000 resamples) · McNemar (p < .001)",
+        "Bootstrap 95% CI · paired t (Holm) · McNemar",
         "#F3F4F6", "#111111", title_size=10.4, body_size=7.8, lw=1.6,
     )
 
@@ -86,17 +86,17 @@ def build_fig1():
         "Dependent Outcome Metrics",
         "• Balanced Accuracy (4–5 shared classes)\n"
         "• Bin-Level Accuracy (Recyclable vs. General)\n"
-        "• 50-shot CLIP reaches 91.0–92.4% bin acc.\n"
-        "• *H4 Rejected: Mixing drops 4.6–12.0 pts",
+        "• 50-shot CLIP: 91.7–92.2% bin acc. (TN / RW)\n"
+        "• *H4 Rejected: Mixing drops 4.5–18.7 pts",
         "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
     draw_box(
         70.8, 1.5, 27.7, 18.3,
         "2-Stage Community Kiosk Rollout",
         "Stage 1: Zero-Shot CLIP (k = 0)\n"
-        "70.5–88.3% bin accuracy on Day 1\n"
-        "Stage 2: Collect 50 on-site photos/class\n"
-        "Fit local linear probe only (91.0–92.4%)",
+        "56.9–88.3% bin accuracy on Day 1\n"
+        "Stage 2: Collect 5–50 on-site photos/class\n"
+        "Fit local probe, no pooling (91.7–92.2%)",
         "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
 
@@ -350,7 +350,7 @@ def build_fig_architecture():
         "Offline Linear-Probe Retraining",
         [
             "50 verified local photos / class",
-            "Bin accuracy: 70-88% -> 91.0-92.4%",
+            "Bin accuracy: 70-88% -> 91.7-92.2%",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )

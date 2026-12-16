@@ -5,9 +5,9 @@ import re, sys
 import docx
 from docx.oxml.ns import qn
 
-FIGS = ["fig1_framework_en.jpg", "fig_datasets_en.jpg", "fig_pipeline_en.jpg", "fig_architecture_en.jpg",
-        "fig2_results_en.jpg", "fig6_taco_confusion_en.jpg", "fig7_label_budget_en.jpg"]
-FIGW = [0.84, 0.9, 0.84, 0.9, 0.74, 0.72, 0.98]
+FIGS = ["fig1_framework_en.jpg", "fig_datasets_en.jpg", "fig_architecture_en.jpg",
+        "fig6_taco_confusion_en.jpg", "fig7_label_budget_en.jpg"]
+FIGW = [0.84, 0.9, 0.9, 0.72, 0.98]
 
 PREAMBLE = r"""% Formatted using the Engineering Access V.2 LaTeX layout (ISSN 2730-4175). Generated from the v7 manuscript.
 \documentclass[10pt]{article}
