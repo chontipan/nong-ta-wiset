@@ -74,8 +74,8 @@ test('page loads in standby, start button activates AI & camera, stop button pau
     assert.match(await page.locator('#firebaseStatusText').innerText(), /smoke-test/);
     assert.equal(await page.locator('#trainerModalBackdrop, input[type=file]').count(), 0);
     assert.equal(await page.locator('#stopSystemBtn').isVisible(), true);
-    assert.equal(await page.locator('#datasetCaptureToggle').isChecked(), true);
-    assert.equal(await page.locator('#exportDatasetBtn').isVisible(), true);
+    // Photo collection is switched off: no consent switch, no dataset download
+    assert.equal(await page.locator('#datasetCaptureToggle, #startDatasetConsentToggle, #exportDatasetBtn').count(), 0);
 
     const prediction = await page.evaluate(async () => {
         const engine = new RecycleNet();

@@ -5,7 +5,7 @@ import {
     initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing';
 import {
-    doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection,
+    doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, addDoc, collection,
     serverTimestamp, increment
 } from 'firebase/firestore';
 
@@ -100,19 +100,11 @@ const sample = (extra = {}) => ({
     ...extra,
 });
 
-test('dataset_samples: valid JPEG waste snapshot can be saved', async () => {
-    await assertSucceeds(addDoc(collection(db, 'dataset_samples'), sample()));
-});
-
-test('dataset_samples: non-JPEG, oversized, bad label, unknown field, update and delete are refused', async () => {
-    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ imageData: 'data:image/png;base64,iVBOR' })));
-    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ imageData: 'data:image/jpeg;base64,' + 'A'.repeat(80000) })));
-    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ label: 'bomb' })));
-    await assertFails(addDoc(collection(db, 'dataset_samples'), sample({ hacked: true })));
-    const ref = doc(db, 'dataset_samples', 'd1');
-    await assertSucceeds(setDoc(ref, sample()));
-    await assertFails(updateDoc(ref, { label: 'general' }));
-    await assertFails(deleteDoc(ref));
+test('dataset_samples: closed to the app (no new photos, no reading saved ones)', async () => {
+    await assertFails(addDoc(collection(db, 'dataset_samples'), sample()));
+    await assertFails(setDoc(doc(db, 'dataset_samples', 'd1'), sample()));
+    await assertFails(getDoc(doc(db, 'dataset_samples', 'd1')));
+    await assertFails(getDocs(collection(db, 'dataset_samples')));
 });
 
 // --- feedback ---

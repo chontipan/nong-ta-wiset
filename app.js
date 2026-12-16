@@ -108,9 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedDeviceId = null;
     let currentConfidenceThreshold = 0.65; // 65% optimal confidence threshold to reduce background false positives
     let initialModelPromise = null;
-    let isDatasetCaptureEnabled = true;
-    let datasetSavedSessionCount = 0;
-    let lastCapturedDatasetJpeg = null;
     // Escape text before putting it into innerHTML (names and history can come from the shared cloud database)
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -215,39 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'RecycleNet-Small';
     }
 
-    function saveDatasetSampleToCloud(imageData, meta) {
-        if (!db || !imageData || !meta || !meta.label) return;
-        const allowedBins = ['plastic_bottle', 'recyclable', 'general', 'hazardous', 'money', 'organic'];
-        if (!allowedBins.includes(meta.label)) return;
-        if (!imageData.startsWith('data:image/jpeg;base64,') || imageData.length > 80000) return;
-        try {
-            const payload = {
-                imageData,
-                label: meta.label,
-                item: String(meta.item || '').slice(0, 200),
-                confidence: String(meta.confidence || '–').slice(0, 8),
-                model: getActiveEngineName().slice(0, 60),
-                kiosk: KIOSK_ID.slice(0, 40),
-                day: dayId(),
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            };
-            if (meta.predictedType && allowedBins.includes(meta.predictedType)) {
-                payload.predictedType = meta.predictedType;
-            }
-            db.collection('dataset_samples').add(payload)
-                .then(() => {
-                    datasetSavedSessionCount += 1;
-                    if (datasetSavedCountEl) {
-                        datasetSavedCountEl.innerText = String(datasetSavedSessionCount);
-                        datasetSavedCountEl.classList.remove('hidden');
-                    }
-                })
-                .catch(err => console.warn('Dataset sample save failed:', err.code || err));
-        } catch (e) {
-            console.warn('Dataset upload skipped:', e);
-        }
-    }
-
     function listenToCloudHistory() {
         if (!db) return;
         try {
@@ -323,22 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const startSystemOverlay = document.getElementById('startSystemOverlay');
     const startSystemBtn = document.getElementById('startSystemBtn');
     const stopSystemBtn = document.getElementById('stopSystemBtn');
-    const datasetCaptureToggle = document.getElementById('datasetCaptureToggle');
-    const startDatasetConsentToggle = document.getElementById('startDatasetConsentToggle');
     const openPdpaFromStartBtn = document.getElementById('openPdpaFromStartBtn');
-    const datasetSavedCountEl = document.getElementById('datasetSavedCount');
-    const exportDatasetBtn = document.getElementById('exportDatasetBtn');
-
-    function syncDatasetCaptureState(enabled, persist = true) {
-        isDatasetCaptureEnabled = !!enabled;
-        if (datasetCaptureToggle) datasetCaptureToggle.checked = isDatasetCaptureEnabled;
-        if (startDatasetConsentToggle) startDatasetConsentToggle.checked = isDatasetCaptureEnabled;
-        if (persist) {
-            try {
-                localStorage.setItem('ecoscan_save_dataset', isDatasetCaptureEnabled ? '1' : '0');
-            } catch (err) { /* ignore */ }
-        }
-    }
 
     const snapshotBtn = document.getElementById('snapshotBtn');
     const resetStatsBtn = document.getElementById('resetStatsBtn');
@@ -461,41 +410,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             g.drawImage(source, sx, sy, cw, ch, 0, 0, 240, 240);
             return c.toDataURL('image/jpeg', 0.82);
-        } catch (e) {
-            return null;
-        }
-    }
-
-    function captureDatasetJpegDataUrl(source, region = null) {
-        try {
-            const sw = source.videoWidth || source.naturalWidth || source.width;
-            const sh = source.videoHeight || source.naturalHeight || source.height;
-            if (!sw || !sh) return null;
-            const c = document.createElement('canvas');
-            c.width = 224;
-            c.height = 224;
-            const g = c.getContext('2d');
-            let sx = 0, sy = 0, cw = sw, ch = sh;
-            if (region && region[2] > 10 && region[3] > 10) {
-                const pad = Math.max(region[2], region[3]) * 0.18;
-                const side = Math.min(Math.max(sw, sh), Math.max(region[2], region[3]) + pad * 2);
-                const cx = region[0] + region[2] / 2;
-                const cy = region[1] + region[3] / 2;
-                sx = Math.max(0, Math.min(sw - side, cx - side / 2));
-                sy = Math.max(0, Math.min(sh - side, cy - side / 2));
-                cw = Math.min(sw - sx, side);
-                ch = Math.min(sh - sy, side);
-            } else {
-                const side = Math.min(sw, sh) * 0.72;
-                sx = (sw - side) / 2;
-                sy = (sh - side) / 2;
-                cw = side;
-                ch = side;
-            }
-            g.drawImage(source, sx, sy, cw, ch, 0, 0, 224, 224);
-            let jpeg = c.toDataURL('image/jpeg', 0.72);
-            if (jpeg.length > 72000) jpeg = c.toDataURL('image/jpeg', 0.52);
-            return jpeg.length <= 80000 ? jpeg : null;
         } catch (e) {
             return null;
         }
@@ -1676,21 +1590,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Show captured snapshot thumbnail in Result Modal when available (with auto-snap flash)
-        let datasetJpeg = null;
         if (modalCapturedWrap && modalCapturedImg) {
             const thumb = capture && capture.source ? captureThumbnailDataUrl(capture.source, capture.region) : null;
             if (thumb) {
                 if (!isSnapping && capture.source === webcamEl) triggerCameraFlash();
                 modalCapturedImg.src = thumb;
                 modalCapturedWrap.classList.remove('hidden');
-                datasetJpeg = captureDatasetJpegDataUrl(capture.source, capture.region);
             } else {
                 modalCapturedWrap.classList.add('hidden');
             }
-        } else if (capture && capture.source) {
-            datasetJpeg = captureDatasetJpegDataUrl(capture.source, capture.region);
         }
-        lastCapturedDatasetJpeg = datasetJpeg;
 
         // Add history log entry
         const timeString = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1705,7 +1614,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
 
-        lastCommit = { info, historyId: historyItem.id, imageData: datasetJpeg, confidence: historyItem.confidence };
+        lastCommit = { info, historyId: historyItem.id, confidence: historyItem.confidence };
         resetFeedbackUI();
 
         scanHistory.unshift(historyItem);
@@ -1715,14 +1624,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Save to Firebase Cloud Firestore (waste-5b576)
         saveScanToCloud(historyItem, info);
-        if (datasetJpeg && isDatasetCaptureEnabled) {
-            saveDatasetSampleToCloud(datasetJpeg, {
-                label: info.type,
-                predictedType: info.type,
-                item: info.thName,
-                confidence: historyItem.confidence
-            });
-        }
 
         // Populate Modal Content
         if (resultModalBackdrop) {
@@ -1917,8 +1818,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 setConfidenceThreshold(0.65);
             }
 
-            const savedDatasetFlag = localStorage.getItem('ecoscan_save_dataset');
-            syncDatasetCaptureState(savedDatasetFlag !== '0', false);
 
 
 
@@ -2228,77 +2127,9 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    async function exportDatasetJSON() {
-        if (!db) {
-            alert('ยังไม่เชื่อมต่อฐานข้อมูล Firebase Firestore');
-            return;
-        }
-        const origHtml = exportDatasetBtn ? exportDatasetBtn.innerHTML : '';
-        if (exportDatasetBtn) {
-            exportDatasetBtn.disabled = true;
-            exportDatasetBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงภาพ...';
-        }
-        try {
-            const snap = await db.collection('dataset_samples')
-                .orderBy('timestamp', 'desc')
-                .limit(500)
-                .get();
-            if (snap.empty) {
-                alert('ยังไม่มีภาพ Dataset ที่บันทึกไว้บน Firestore');
-                return;
-            }
-            const samples = [];
-            snap.forEach(doc => {
-                const d = doc.data();
-                samples.push({
-                    id: doc.id,
-                    label: d.label,
-                    predictedType: d.predictedType || d.label,
-                    item: d.item || '',
-                    confidence: d.confidence || '',
-                    model: d.model || '',
-                    kiosk: d.kiosk || '',
-                    day: d.day || '',
-                    timestamp: d.timestamp && d.timestamp.toDate ? d.timestamp.toDate().toISOString() : null,
-                    imageData: d.imageData
-                });
-            });
-            const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), count: samples.length, samples }, null, 2)], {
-                type: 'application/json;charset=utf-8'
-            });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.setAttribute('href', url);
-            link.setAttribute('download', `nongtawiset-dataset-${dayId()}.json`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        } catch (err) {
-            console.error('Export dataset failed:', err);
-            alert('ดึงรูป Dataset ไม่สำเร็จ: ' + (err.message || err.code || 'กรุณาตรวจสอบอินเทอร์เน็ต'));
-        } finally {
-            if (exportDatasetBtn) {
-                exportDatasetBtn.disabled = false;
-                exportDatasetBtn.innerHTML = origHtml;
-            }
-        }
-    }
-
     // --- Event Listeners ---
     if (startSystemBtn) startSystemBtn.addEventListener('click', startSystem);
     if (stopSystemBtn) stopSystemBtn.addEventListener('click', stopSystem);
-    if (datasetCaptureToggle) {
-        datasetCaptureToggle.addEventListener('change', (e) => {
-            syncDatasetCaptureState(e.target.checked, true);
-        });
-    }
-    if (startDatasetConsentToggle) {
-        startDatasetConsentToggle.addEventListener('change', (e) => {
-            syncDatasetCaptureState(e.target.checked, true);
-        });
-    }
-    if (exportDatasetBtn) exportDatasetBtn.addEventListener('click', exportDatasetJSON);
 
     snapshotBtn.addEventListener('click', triggerManualSnapshot);
 
@@ -2598,14 +2429,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const commit = lastCommit;
             lastCommit = null;
             saveFeedbackToCloud(false, commit.info.type, type, commit.info.thName);
-            if (isDatasetCaptureEnabled && commit.imageData) {
-                saveDatasetSampleToCloud(commit.imageData, {
-                    label: type,
-                    predictedType: commit.info.type,
-                    item: commit.info.thName,
-                    confidence: commit.confidence || '–'
-                });
-            }
 
             // Fix today's stats and the history row
             applyStats(commit.info, -1);
