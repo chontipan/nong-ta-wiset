@@ -1,0 +1,8 @@
+=== AlphaTrash object leakage: CLIP-built vs DINOv2-built clusters (5-fold, LR C = 10) ===
+CLIP tau = 0.85: 930 clusters (largest 148) | DINOv2 tau = 0.5888: 930 clusters (largest 129); adjusted Rand index between the two groupings 0.599
+CLIP tau = 0.9: 2058 clusters (largest 44) | DINOv2 tau = 0.7304: 2058 clusters (largest 58); adjusted Rand index between the two groupings 0.581
+MobileNetV2: random 94.4 | CLIP-groups(0.85) 88.3 (drop 6.1) | CLIP-groups(0.9) 90.3 (drop 4.0) | DINOv2-groups(0.85) 87.8 (drop 6.6) | DINOv2-groups(0.9) 91.8 (drop 2.6)
+CLIP: random 92.2 | CLIP-groups(0.85) 86.4 (drop 5.7) | CLIP-groups(0.9) 89.4 (drop 2.8) | DINOv2-groups(0.85) 87.0 (drop 5.2) | DINOv2-groups(0.9) 89.9 (drop 2.3)
+MobileCLIP-S0: random 96.2 | CLIP-groups(0.85) 91.8 (drop 4.4) | CLIP-groups(0.9) 94.3 (drop 1.9) | DINOv2-groups(0.85) 92.1 (drop 4.1) | DINOv2-groups(0.9) 94.5 (drop 1.8)
+DINOv2-S: random 96.5 | CLIP-groups(0.85) 92.4 (drop 4.1) | CLIP-groups(0.9) 94.0 (drop 2.5) | DINOv2-groups(0.85) 92.4 (drop 4.1) | DINOv2-groups(0.9) 94.6 (drop 1.9)
+

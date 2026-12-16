@@ -1,0 +1,7 @@
+Mean cosine FP32 vs INT8 image embeddings on all 5691 AlphaTrash images: 0.9292
+INT8: AlphaTrash 849 test top-1 zero-shot 47.8% | linear probe 92.0%
+FP32: AlphaTrash 849 test top-1 zero-shot 49.6% | linear probe 92.2%
+INT8: 89.1 MB | 1 thread(s): median 70.9 ms, p95 86.4 ms (ONNX Runtime 1.29.0, 4 logical CPUs)
+INT8: 89.1 MB | 4 thread(s): median 22.9 ms, p95 30.3 ms (ONNX Runtime 1.29.0, 4 logical CPUs)
+FP32: 351.7 MB | 1 thread(s): median 86.1 ms, p95 104.0 ms (ONNX Runtime 1.29.0, 4 logical CPUs)
+FP32: 351.7 MB | 4 thread(s): median 29.8 ms, p95 31.5 ms (ONNX Runtime 1.29.0, 4 logical CPUs)

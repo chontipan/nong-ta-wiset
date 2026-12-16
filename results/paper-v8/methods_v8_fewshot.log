@@ -1,0 +1,85 @@
+loaded 260 trunk tensors + 4 head tensors of 264
+
+=== Few-shot on-site, 20 seeds (0-19), balanced accuracy mean ± SD over seeds; AT = all 5,691 AlphaTrash images added with on-site weight 10x or 1x ===
+
+TrashNet k=10: MobileNetV2 72.6 ± 1.9 | CLIP 78.4 ± 2.6 | MobileCLIP-S0 84.7 ± 2.5 | DINOv2-S 83.7 ± 2.0 | Ensemble(MobileCLIP-S0 + DINOv2-S) 86.0 ± 2.2 | CLIP + AT 10x 67.0 ± 2.2 | CLIP + AT 1x 59.7 ± 1.8 | MobileCLIP-S0 + AT 10x 72.7 ± 1.9 | DINOv2-S + AT 10x 71.3 ± 1.4 | MobileNetV2 [grp] 71.4 ± 3.6 | CLIP [grp] 78.7 ± 2.5 | MobileCLIP-S0 [grp] 83.5 ± 2.1 | DINOv2-S [grp] 83.7 ± 1.9 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 85.2 ± 1.9 | CLIP + AT 10x [grp] 67.3 ± 2.2
+TrashNet k=10: CLIP on-site bin accuracy 87.7 ± 2.7
+
+TrashNet k=50: MobileNetV2 81.9 ± 1.5 | CLIP 86.5 ± 1.3 | MobileCLIP-S0 90.1 ± 1.0 | DINOv2-S 90.0 ± 1.0 | Ensemble(MobileCLIP-S0 + DINOv2-S) 91.2 ± 1.2 | CLIP + AT 10x 81.8 ± 1.7 | CLIP + AT 1x 71.4 ± 1.4 | MobileCLIP-S0 + AT 10x 85.3 ± 1.1 | DINOv2-S + AT 10x 84.5 ± 1.2 | MobileNetV2 [grp] 81.9 ± 1.2 | CLIP [grp] 86.3 ± 1.3 | MobileCLIP-S0 [grp] 90.3 ± 1.0 | DINOv2-S [grp] 90.4 ± 0.8 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 91.7 ± 0.8 | CLIP + AT 10x [grp] 82.3 ± 1.4
+TrashNet k=50: CLIP on-site bin accuracy 91.7 ± 1.4
+
+RealWaste k=10: MobileNetV2 66.9 ± 2.7 | CLIP 74.5 ± 2.7 | MobileCLIP-S0 79.4 ± 2.6 | DINOv2-S 79.5 ± 1.9 | Ensemble(MobileCLIP-S0 + DINOv2-S) 81.6 ± 2.0 | CLIP + AT 10x 65.6 ± 1.7 | CLIP + AT 1x 58.2 ± 0.9 | MobileCLIP-S0 + AT 10x 71.2 ± 1.7 | DINOv2-S + AT 10x 70.9 ± 1.4 | MobileNetV2 [grp] 65.5 ± 2.4 | CLIP [grp] 73.2 ± 2.0 | MobileCLIP-S0 [grp] 78.5 ± 2.0 | DINOv2-S [grp] 77.7 ± 2.3 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 80.3 ± 1.9 | CLIP + AT 10x [grp] 63.8 ± 1.7
+RealWaste k=10: CLIP on-site bin accuracy 88.8 ± 1.9
+
+RealWaste k=50: MobileNetV2 77.2 ± 1.0 | CLIP 83.1 ± 1.1 | MobileCLIP-S0 86.5 ± 0.9 | DINOv2-S 87.1 ± 0.8 | Ensemble(MobileCLIP-S0 + DINOv2-S) 88.4 ± 0.8 | CLIP + AT 10x 78.6 ± 1.2 | CLIP + AT 1x 69.7 ± 1.1 | MobileCLIP-S0 + AT 10x 82.2 ± 0.9 | DINOv2-S + AT 10x 82.6 ± 0.9 | MobileNetV2 [grp] 76.4 ± 1.0 | CLIP [grp] 82.7 ± 0.8 | MobileCLIP-S0 [grp] 86.1 ± 0.6 | DINOv2-S [grp] 86.6 ± 0.9 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 87.9 ± 0.6 | CLIP + AT 10x [grp] 77.7 ± 0.9
+RealWaste k=50: CLIP on-site bin accuracy 92.2 ± 0.6
+
+TACO k=10: MobileNetV2 54.3 ± 2.3 | CLIP 58.7 ± 2.7 | MobileCLIP-S0 65.4 ± 2.2 | DINOv2-S 62.1 ± 3.2 | Ensemble(MobileCLIP-S0 + DINOv2-S) 66.2 ± 2.8 | CLIP + AT 10x 52.8 ± 1.2 | CLIP + AT 1x 48.4 ± 0.7 | MobileCLIP-S0 + AT 10x 62.5 ± 1.6 | DINOv2-S + AT 10x 57.4 ± 2.0 | MobileNetV2 [grp] 51.6 ± 2.7 | CLIP [grp] 55.4 ± 3.2 | MobileCLIP-S0 [grp] 64.1 ± 3.0 | DINOv2-S [grp] 60.2 ± 3.1 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 64.7 ± 3.1 | CLIP + AT 10x [grp] 51.8 ± 1.2
+TACO k=10: CLIP on-site bin accuracy 66.4 ± 3.6
+
+TACO k=50: MobileNetV2 65.1 ± 1.4 | CLIP 70.0 ± 1.1 | MobileCLIP-S0 74.9 ± 1.0 | DINOv2-S 73.2 ± 1.2 | Ensemble(MobileCLIP-S0 + DINOv2-S) 76.5 ± 1.1 | CLIP + AT 10x 64.3 ± 1.3 | CLIP + AT 1x 56.8 ± 1.1 | MobileCLIP-S0 + AT 10x 71.0 ± 1.3 | DINOv2-S + AT 10x 67.5 ± 1.3 | MobileNetV2 [grp] 64.6 ± 1.2 | CLIP [grp] 70.1 ± 1.1 | MobileCLIP-S0 [grp] 75.5 ± 1.1 | DINOv2-S [grp] 73.2 ± 1.1 | Ensemble(MobileCLIP-S0 + DINOv2-S) [grp] 77.1 ± 0.9 | CLIP + AT 10x [grp] 63.3 ± 1.5
+TACO k=50: CLIP on-site bin accuracy 74.8 ± 1.9
+
+=== primary family: 18 paired t-tests over 20 seeds, Holm-adjusted; McNemar per seed (median p, max p, seeds with p < .05) ===
+TrashNet k=10 | CLIP - MobileNetV2: +5.8 points | t p = 2.08e-08, Holm p = 4.15e-08 | McNemar median p = 0.000161, max 0.576, 16/20 seeds p < .05
+TrashNet k=10 | CLIP - CLIP + AT 10x: +11.4 points | t p = 7.38e-13, Holm p = 5.9e-12 | McNemar median p = 3.74e-29, max 0.433, 19/20 seeds p < .05
+TrashNet k=10 | CLIP - CLIP + AT 1x: +18.7 points | t p = 3.56e-16, Holm p = 4.63e-15 | McNemar median p = 5.16e-57, max 3.32e-11, 20/20 seeds p < .05
+TrashNet k=50 | CLIP - MobileNetV2: +4.6 points | t p = 7.69e-15, Holm p = 9.23e-14 | McNemar median p = 2.05e-05, max 0.24, 19/20 seeds p < .05
+TrashNet k=50 | CLIP - CLIP + AT 10x: +4.7 points | t p = 1.41e-10, Holm p = 7.05e-10 | McNemar median p = 9.29e-12, max 0.000606, 20/20 seeds p < .05
+TrashNet k=50 | CLIP - CLIP + AT 1x: +15.1 points | t p = 1.54e-19, Holm p = 2.47e-18 | McNemar median p = 1.76e-42, max 5.9e-26, 20/20 seeds p < .05
+RealWaste k=10 | CLIP - MobileNetV2: +7.6 points | t p = 9.48e-10, Holm p = 3.79e-09 | McNemar median p = 1.81e-22, max 0.852, 19/20 seeds p < .05
+RealWaste k=10 | CLIP - CLIP + AT 10x: +8.9 points | t p = 3.78e-13, Holm p = 3.76e-12 | McNemar median p = 3.05e-30, max 1.03e-08, 20/20 seeds p < .05
+RealWaste k=10 | CLIP - CLIP + AT 1x: +16.3 points | t p = 2.17e-16, Holm p = 3.04e-15 | McNemar median p = 1.9e-77, max 2.61e-34, 20/20 seeds p < .05
+RealWaste k=50 | CLIP - MobileNetV2: +5.9 points | t p = 1.26e-17, Holm p = 1.89e-16 | McNemar median p = 1.39e-18, max 6.37e-10, 20/20 seeds p < .05
+RealWaste k=50 | CLIP - CLIP + AT 10x: +4.5 points | t p = 2.95e-13, Holm p = 3.24e-12 | McNemar median p = 3.64e-14, max 0.000309, 20/20 seeds p < .05
+RealWaste k=50 | CLIP - CLIP + AT 1x: +13.4 points | t p = 6.28e-20, Holm p = 1.13e-18 | McNemar median p = 6.76e-77, max 2.27e-48, 20/20 seeds p < .05
+TACO k=10 | CLIP - MobileNetV2: +4.4 points | t p = 1.55e-07, Holm p = 1.55e-07 | McNemar median p = 0.00051, max 1, 16/20 seeds p < .05
+TACO k=10 | CLIP - CLIP + AT 10x: +5.9 points | t p = 1.29e-08, Holm p = 3.87e-08 | McNemar median p = 4.27e-07, max 0.927, 17/20 seeds p < .05
+TACO k=10 | CLIP - CLIP + AT 1x: +10.3 points | t p = 1.22e-12, Holm p = 8.52e-12 | McNemar median p = 4.15e-12, max 0.386, 19/20 seeds p < .05
+TACO k=50 | CLIP - MobileNetV2: +4.9 points | t p = 3.58e-11, Holm p = 2.15e-10 | McNemar median p = 3.92e-06, max 0.151, 19/20 seeds p < .05
+TACO k=50 | CLIP - CLIP + AT 10x: +5.7 points | t p = 3.76e-13, Holm p = 3.76e-12 | McNemar median p = 9.69e-09, max 0.016, 20/20 seeds p < .05
+TACO k=50 | CLIP - CLIP + AT 1x: +13.2 points | t p = 8.87e-20, Holm p = 1.51e-18 | McNemar median p = 6.24e-35, max 7.13e-19, 20/20 seeds p < .05
+
+=== secondary family: 42 paired t-tests over 20 seeds, Holm-adjusted; McNemar per seed (median p, max p, seeds with p < .05) ===
+TrashNet k=10 | MobileCLIP-S0 - CLIP: +6.3 points | t p = 1.49e-09, Holm p = 2.38e-08 | McNemar median p = 2.9e-10, max 0.0994, 19/20 seeds p < .05
+TrashNet k=10 | DINOv2-S - CLIP: +5.3 points | t p = 1.27e-09, Holm p = 2.15e-08 | McNemar median p = 1.28e-08, max 0.0251, 20/20 seeds p < .05
+TrashNet k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +1.3 points | t p = 7.11e-06, Holm p = 2.85e-05 | McNemar median p = 0.0062, max 0.924, 15/20 seeds p < .05
+TrashNet k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +2.3 points | t p = 1.19e-08, Holm p = 1.31e-07 | McNemar median p = 0.000323, max 0.543, 16/20 seeds p < .05
+TrashNet k=10 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +12.0 points | t p = 5.08e-14, Holm p = 1.62e-12 | McNemar median p = 5.33e-37, max 0.592, 19/20 seeds p < .05
+TrashNet k=10 | DINOv2-S - DINOv2-S + AT 10x: +12.4 points | t p = 9.74e-17, Holm p = 4.09e-15 | McNemar median p = 4.1e-53, max 2.51e-07, 20/20 seeds p < .05
+TrashNet k=10 | CLIP [grp] - CLIP + AT 10x [grp]: +11.4 points | t p = 4.25e-12, Holm p = 1.06e-10 | McNemar median p = 1.05e-24, max 0.00286, 20/20 seeds p < .05
+TrashNet k=50 | MobileCLIP-S0 - CLIP: +3.6 points | t p = 6.28e-12, Holm p = 1.51e-10 | McNemar median p = 4.08e-05, max 0.14, 17/20 seeds p < .05
+TrashNet k=50 | DINOv2-S - CLIP: +3.5 points | t p = 7.5e-14, Holm p = 2.33e-12 | McNemar median p = 3.69e-05, max 0.0884, 18/20 seeds p < .05
+TrashNet k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +1.1 points | t p = 2.69e-06, Holm p = 1.57e-05 | McNemar median p = 0.00177, max 1, 15/20 seeds p < .05
+TrashNet k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +1.1 points | t p = 4.17e-08, Holm p = 4.17e-07 | McNemar median p = 0.0157, max 0.253, 12/20 seeds p < .05
+TrashNet k=50 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +4.8 points | t p = 3.13e-12, Holm p = 8.14e-11 | McNemar median p = 2.7e-13, max 2.81e-05, 20/20 seeds p < .05
+TrashNet k=50 | DINOv2-S - DINOv2-S + AT 10x: +5.6 points | t p = 1.71e-14, Holm p = 6.31e-13 | McNemar median p = 1.9e-16, max 6.35e-06, 20/20 seeds p < .05
+TrashNet k=50 | CLIP [grp] - CLIP + AT 10x [grp]: +4.0 points | t p = 3.11e-10, Holm p = 5.59e-09 | McNemar median p = 6.79e-08, max 0.00204, 20/20 seeds p < .05
+RealWaste k=10 | MobileCLIP-S0 - CLIP: +4.9 points | t p = 2.4e-09, Holm p = 3.61e-08 | McNemar median p = 1.71e-14, max 0.132, 19/20 seeds p < .05
+RealWaste k=10 | DINOv2-S - CLIP: +5.0 points | t p = 8.62e-09, Holm p = 1.12e-07 | McNemar median p = 8.41e-13, max 0.00274, 20/20 seeds p < .05
+RealWaste k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +2.2 points | t p = 5.68e-08, Holm p = 5.11e-07 | McNemar median p = 2.74e-06, max 0.0059, 20/20 seeds p < .05
+RealWaste k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +2.0 points | t p = 9.32e-09, Holm p = 1.12e-07 | McNemar median p = 2.82e-06, max 0.92, 18/20 seeds p < .05
+RealWaste k=10 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +8.2 points | t p = 8.22e-12, Holm p = 1.81e-10 | McNemar median p = 3.98e-31, max 0.00815, 20/20 seeds p < .05
+RealWaste k=10 | DINOv2-S - DINOv2-S + AT 10x: +8.6 points | t p = 8.36e-14, Holm p = 2.51e-12 | McNemar median p = 6.57e-31, max 3.08e-09, 20/20 seeds p < .05
+RealWaste k=10 | CLIP [grp] - CLIP + AT 10x [grp]: +9.4 points | t p = 7.2e-12, Holm p = 1.66e-10 | McNemar median p = 2.69e-31, max 1.77e-05, 20/20 seeds p < .05
+RealWaste k=50 | MobileCLIP-S0 - CLIP: +3.4 points | t p = 3.95e-14, Holm p = 1.34e-12 | McNemar median p = 3.51e-10, max 0.000519, 20/20 seeds p < .05
+RealWaste k=50 | DINOv2-S - CLIP: +4.0 points | t p = 1.54e-13, Holm p = 4.47e-12 | McNemar median p = 1.89e-12, max 1.61e-05, 20/20 seeds p < .05
+RealWaste k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +1.9 points | t p = 2.2e-14, Holm p = 7.69e-13 | McNemar median p = 4.69e-08, max 0.00299, 20/20 seeds p < .05
+RealWaste k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +1.3 points | t p = 2.79e-11, Holm p = 5.58e-10 | McNemar median p = 5.04e-05, max 0.711, 19/20 seeds p < .05
+RealWaste k=50 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +4.3 points | t p = 3.79e-15, Holm p = 1.44e-13 | McNemar median p = 6.33e-19, max 0.000242, 20/20 seeds p < .05
+RealWaste k=50 | DINOv2-S - DINOv2-S + AT 10x: +4.5 points | t p = 9.25e-16, Holm p = 3.7e-14 | McNemar median p = 1.58e-18, max 1.47e-08, 20/20 seeds p < .05
+RealWaste k=50 | CLIP [grp] - CLIP + AT 10x [grp]: +5.0 points | t p = 2.66e-15, Holm p = 1.04e-13 | McNemar median p = 3.71e-20, max 1.11e-08, 20/20 seeds p < .05
+TACO k=10 | MobileCLIP-S0 - CLIP: +6.7 points | t p = 1.05e-10, Holm p = 1.99e-09 | McNemar median p = 1.31e-18, max 1.2e-05, 20/20 seeds p < .05
+TACO k=10 | DINOv2-S - CLIP: +3.5 points | t p = 4.75e-05, Holm p = 9.78e-05 | McNemar median p = 4.76e-06, max 0.848, 15/20 seeds p < .05
+TACO k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +0.8 points | t p = 0.0117, Holm p = 0.0117 | McNemar median p = 0.101, max 1, 9/20 seeds p < .05
+TACO k=10 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +4.1 points | t p = 1.56e-11, Holm p = 3.29e-10 | McNemar median p = 8.76e-12, max 0.158, 19/20 seeds p < .05
+TACO k=10 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +2.9 points | t p = 2.62e-06, Holm p = 1.57e-05 | McNemar median p = 0.0413, max 0.949, 10/20 seeds p < .05
+TACO k=10 | DINOv2-S - DINOv2-S + AT 10x: +4.8 points | t p = 8.59e-07, Holm p = 6.01e-06 | McNemar median p = 1.81e-06, max 0.697, 16/20 seeds p < .05
+TACO k=10 | CLIP [grp] - CLIP + AT 10x [grp]: +3.6 points | t p = 3.26e-05, Holm p = 9.78e-05 | McNemar median p = 0.0703, max 0.903, 9/20 seeds p < .05
+TACO k=50 | MobileCLIP-S0 - CLIP: +4.9 points | t p = 1.99e-14, Holm p = 7.16e-13 | McNemar median p = 8.91e-10, max 0.0229, 20/20 seeds p < .05
+TACO k=50 | DINOv2-S - CLIP: +3.2 points | t p = 7.64e-09, Holm p = 1.07e-07 | McNemar median p = 0.000116, max 0.0404, 20/20 seeds p < .05
+TACO k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - MobileCLIP-S0: +1.7 points | t p = 1.04e-07, Holm p = 8.34e-07 | McNemar median p = 0.001, max 0.668, 16/20 seeds p < .05
+TACO k=50 | Ensemble(MobileCLIP-S0 + DINOv2-S) - DINOv2-S: +3.4 points | t p = 4.42e-14, Holm p = 1.46e-12 | McNemar median p = 1.25e-09, max 0.0647, 19/20 seeds p < .05
+TACO k=50 | MobileCLIP-S0 - MobileCLIP-S0 + AT 10x: +3.9 points | t p = 9.03e-13, Holm p = 2.44e-11 | McNemar median p = 6.66e-05, max 0.791, 16/20 seeds p < .05
+TACO k=50 | DINOv2-S - DINOv2-S + AT 10x: +5.7 points | t p = 2.95e-13, Holm p = 8.25e-12 | McNemar median p = 9.64e-13, max 1.72e-07, 20/20 seeds p < .05
+TACO k=50 | CLIP [grp] - CLIP + AT 10x [grp]: +6.8 points | t p = 2.08e-16, Holm p = 8.52e-15 | McNemar median p = 5.72e-07, max 0.0299, 20/20 seeds p < .05

@@ -1,0 +1,6 @@
+MobileCLIP-S0 FP32 1x {"initMs":2705.9,"mean":237.1,"sd":4.9,"median":235.3}
+DINOv2 ViT-S/14 INT8 1x {"initMs":1528.3,"mean":300.9,"sd":10.4,"median":297.6}
+Hybrid 1x {"initMs":451.6,"mean":544.2,"sd":13.8,"median":544.8}
+MobileCLIP-S0 FP32 4x {"initMs":1797.9,"mean":1083.6,"sd":46.3,"median":1083.1}
+DINOv2 ViT-S/14 INT8 4x {"initMs":968.1,"mean":1380.5,"sd":49.5,"median":1362.3}
+Hybrid 4x {"initMs":1304,"mean":2418.5,"sd":98.5,"median":2394.5}

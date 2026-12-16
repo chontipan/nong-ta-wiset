@@ -1,5 +1,10 @@
-"""Generate Fig. 2: 3x5 visual comparison of AlphaTrash, TrashNet, and RealWaste."""
+"""Generate Fig. 2: 4x5 visual comparison of AlphaTrash, TrashNet, RealWaste, and TACO crops.
 
+Paths come from ALPHATRASH_DIR (trash_dataset), TRASHNET_DIR (dataset-resized), REALWASTE_DIR (RealWaste/),
+TACO_CROPS (output of prepare_taco_crops.py) and DOCS_DIR; RealWaste images are downloaded if REALWASTE_DIR is unset.
+"""
+
+import os
 from pathlib import Path
 import urllib.parse
 import urllib.request
@@ -8,16 +13,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-RAW_DIR = Path(
-    r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch\waste-train\raw"
-)
-RW_CACHE = Path(
-    r"C:\Users\Chontipan-PC\.gemini\antigravity\brain\8daece2b-eb2a-4c7f-8706-ecfebdb23f9c\scratch\realwaste_samples"
-)
-DOCS_DIR = Path(r"c:\Users\Chontipan-PC\Documents\Waste\docs")
+AT_DIR = Path(os.environ.get("ALPHATRASH_DIR", "scratch/alphatrash/trash_dataset"))
+TN_DIR = Path(os.environ.get("TRASHNET_DIR", "scratch/trashnet/dataset-resized"))
+RW_DIR = os.environ.get("REALWASTE_DIR")
+TACO_DIR = Path(os.environ.get("TACO_CROPS", "scratch/taco_crops"))
+RW_CACHE = Path(os.environ.get("RW_CACHE", "scratch/realwaste_samples"))
+DOCS_DIR = Path(os.environ.get("DOCS_DIR", Path(__file__).resolve().parent.parent / "docs"))
 OUT_JPG = DOCS_DIR / "fig_datasets_en.jpg"
 
-plt.rcParams["font.family"] = ["DejaVu Sans", "Arial", "Tahoma"]
+plt.rcParams["font.family"] = ["DejaVu Sans"]
 
 
 def pick_local_image(folder: Path, idx: int = 0) -> Path:
@@ -32,7 +36,18 @@ def pick_local_image(folder: Path, idx: int = 0) -> Path:
     return files[min(idx, len(files) - 1)]
 
 
+def pick_taco(cls: str, min_side: int = 220) -> Path:
+    """First crop of the class (sorted by name) whose shorter side is at least min_side pixels."""
+    for p in sorted((TACO_DIR / cls).glob("*.jpg")):
+        with Image.open(p) as im:
+            if min(im.size) >= min_side:
+                return p
+    raise FileNotFoundError(cls)
+
+
 def fetch_realwaste_sample(cls_dir: str, filename: str) -> Path:
+    if RW_DIR:
+        return Path(RW_DIR) / cls_dir / filename
     RW_CACHE.mkdir(parents=True, exist_ok=True)
     dst = RW_CACHE / filename
     if dst.exists() and dst.stat().st_size > 1000:
@@ -64,21 +79,21 @@ def main():
         (
             "AlphaTrash (TH)\n(Enclosed box)",
             [
-                (pick_local_image(RAW_DIR / "alphatrash" / "test" / "plastic", 0), None),
-                (pick_local_image(RAW_DIR / "alphatrash" / "test" / "paper", 0), None),
-                (pick_local_image(RAW_DIR / "alphatrash" / "test" / "metal", 0), None),
-                (pick_local_image(RAW_DIR / "alphatrash" / "test" / "general", 0), "foil / foam"),
-                (pick_local_image(RAW_DIR / "alphatrash" / "test" / "organic", 0), "Organic"),
+                (pick_local_image(AT_DIR / "test" / "plastic", 0), None),
+                (pick_local_image(AT_DIR / "test" / "paper", 0), None),
+                (pick_local_image(AT_DIR / "test" / "metal", 0), None),
+                (pick_local_image(AT_DIR / "test" / "general", 0), "foil / foam"),
+                (pick_local_image(AT_DIR / "test" / "organic", 0), "Organic"),
             ],
         ),
         (
             "TrashNet (US)\n(White studio)",
             [
-                (pick_local_image(RAW_DIR / "trashnet" / "dataset-resized" / "plastic", 0), None),
-                (pick_local_image(RAW_DIR / "trashnet" / "dataset-resized" / "paper", 0), None),
-                (pick_local_image(RAW_DIR / "trashnet" / "dataset-resized" / "metal", 0), None),
-                (pick_local_image(RAW_DIR / "trashnet" / "dataset-resized" / "trash", 0), "mixed trash"),
-                (pick_local_image(RAW_DIR / "trashnet" / "dataset-resized" / "glass", 0), "Glass* (no Organic)"),
+                (pick_local_image(TN_DIR / "plastic", 0), None),
+                (pick_local_image(TN_DIR / "paper", 0), None),
+                (pick_local_image(TN_DIR / "metal", 0), None),
+                (pick_local_image(TN_DIR / "trash", 0), "mixed trash"),
+                (pick_local_image(TN_DIR / "glass", 0), "Glass* (no Organic)"),
             ],
         ),
         (
@@ -91,12 +106,22 @@ def main():
                 (fetch_realwaste_sample("Food Organics", "Food Organics_1.jpg"), "Organic (Food)"),
             ],
         ),
+        (
+            "TACO crops\n(Outdoor litter)",
+            [
+                (pick_taco("plastic"), None),
+                (pick_taco("paper"), None),
+                (pick_taco("metal"), None),
+                (pick_taco("general"), "foam piece"),
+                (pick_taco("glass"), "Glass* (no Organic)"),
+            ],
+        ),
     ]
 
     fig, axes = plt.subplots(
-        3,
+        len(rows),
         5,
-        figsize=(11.0, 6.2),
+        figsize=(11.0, 2.07 * len(rows)),
         gridspec_kw={"wspace": 0.08, "hspace": 0.14},
     )
     fig.patch.set_facecolor("white")
