@@ -75,7 +75,8 @@ def build_fig1():
         34.0, 1.5, 32.0, 18.3,
         "Statistical Analysis & Hypotheses",
         "H1: Object-disjoint < Random | H2: Cross-site drop\n"
-        "H3: CLIP > MobileNetV2 | H4: Mixing AlphaTrash helps*\n"
+        "H3a: Zero-shot CLIP > AlphaTrash-trained\n"
+        "H3b: Few-shot CLIP > MobileNetV2 | H4: Mixing helps*\n"
         "Bootstrap 95% CI · paired t (Holm) · McNemar",
         "#F3F4F6", "#111111", title_size=10.4, body_size=7.8, lw=1.6,
     )
@@ -105,7 +106,7 @@ def build_fig1():
     links = [
         ((28.5, 35.9), (33.6, 35.9), "H1", (31.0, 38.0)),
         ((28.5, 25.8), (33.6, 25.8), "H2", (31.0, 27.9)),
-        ((28.5, 15.7), (33.6, 13.5), "H3", (31.0, 17.5)),
+        ((28.5, 15.7), (33.6, 13.5), "H3a/b", (31.0, 17.5)),
         ((28.5,  5.6), (33.6,  5.6), "H4", (31.0,  7.7)),
     ]
     for p0, p1, htag, (bx, by) in links:
