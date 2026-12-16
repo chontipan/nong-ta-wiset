@@ -1,0 +1,3 @@
+crops=3063 skipped_small=719 skipped_unmapped=1002
+{'glass': 182, 'paper': 334, 'plastic': 719, 'metal': 404, 'general': 1424} photos: 1366
+rc=0

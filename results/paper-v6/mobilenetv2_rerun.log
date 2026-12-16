@@ -1,0 +1,20 @@
+loaded 260 trunk tensors + 4 head tensors of 264
+=== Deployed App (models/alphatrash, Teachable Machine head) ===
+AlphaTrash 849 test: top-1 95.5% (model metadata: 96.0%)
+TrashNet: balanced 38.3 [35.7–40.8] | bin 41.8% (no-waste counted wrong) | 'no waste' on 16.2% | bin accuracy on accepted images 49.9% (n=2117) | wrong bin among all 41.9%
+  TrashNet paper+cardboard labeled general: 469/997
+RealWaste: balanced 38.1 [36.5–39.5] | bin 47.5% (no-waste counted wrong) | 'no waste' on 12.8% | bin accuracy on accepted images 54.4% (n=4145) | wrong bin among all 39.8%
+  RealWaste organic rejected as background: 316/847
+
+=== MobileNetV2 (ImageNet, frozen 1,280-d) + LR, C = 10, same folds as CLIP ===
+AlphaTrash random 5-fold: 94.4
+AlphaTrash object-disjoint tau=0.85: 88.3 [85.6–90.6] (bin 91.6); drop 6.1 pts | CLIP vs MobileNetV2 uniquely correct 322 vs 439, McNemar p = 2.5e-05
+AlphaTrash object-disjoint tau=0.9: 90.3 [88.5–92.0] (bin 93.3); drop 4.0 pts | CLIP vs MobileNetV2 uniquely correct 290 vs 349, McNemar p = 2.2e-02
+TrashNet (AlphaTrash-trained): 43.9 [41.3–46.5] (bin 48.7)
+RealWaste (AlphaTrash-trained): 40.6 [39.2–42.0] (bin 53.4)
+
+TrashNet k=10: MobileNetV2 on-site 72.4 ± 2.7 | CLIP on-site 78.6 | per-seed McNemar (CLIP vs MobileNetV2) max p = 7.8e-03 | paired t p = 0.00802
+TrashNet k=50: MobileNetV2 on-site 81.8 ± 2.2 | CLIP on-site 86.1 | per-seed McNemar (CLIP vs MobileNetV2) max p = 1.3e-02 | paired t p = 0.000726
+RealWaste k=10: MobileNetV2 on-site 67.1 ± 4.3 | CLIP on-site 75.8 | per-seed McNemar (CLIP vs MobileNetV2) max p = 5.6e-14 | paired t p = 0.00336
+RealWaste k=50: MobileNetV2 on-site 77.4 ± 1.0 | CLIP on-site 83.5 | per-seed McNemar (CLIP vs MobileNetV2) max p = 1.5e-14 | paired t p = 0.000118
+rc=0
