@@ -4,7 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
-DOCS_DIR = Path(r"c:\Users\Chontipan-PC\Documents\Waste\docs")
+import os
+DOCS_DIR = Path(os.environ.get("DOCS_DIR", Path(__file__).resolve().parent.parent / "docs"))
 
 
 def build_fig1():
@@ -52,7 +53,7 @@ def build_fig1():
 
     # Left column: 4 Independent Factor boxes (white fill, crisp black border)
     left_boxes = [
-        (31.8, "1. AlphaTrash Split Method", "Random vs. Object-Disjoint (997 objects)", "#FFFFFF", "#111111"),
+        (31.8, "1. AlphaTrash Split Method", "Random vs. Object-Disjoint (930 objects)", "#FFFFFF", "#111111"),
         (21.7, "2. Cross-Dataset Shift", "AlphaTrash -> TrashNet / RealWaste", "#FFFFFF", "#111111"),
         (11.6, "3. Visual Backbone", "MobileNetV2 (1,280d) vs. CLIP (512d)", "#FFFFFF", "#111111"),
         (1.5,  "4. On-Site Photos & Mixing", "k = 0, 10, 50/class (Local vs. Mix 10x)", "#FFFFFF", "#111111"),
@@ -85,17 +86,17 @@ def build_fig1():
         "Dependent Outcome Metrics",
         "• Balanced Accuracy (4–5 shared classes)\n"
         "• Bin-Level Accuracy (Recyclable vs. General)\n"
-        "• 50-shot CLIP reaches 93.2–93.8% bin acc.\n"
-        "• *H4 Rejected: Mixing drops 2.7–10.0 pts",
+        "• 50-shot CLIP reaches 91.0–92.4% bin acc.\n"
+        "• *H4 Rejected: Mixing drops 4.6–12.0 pts",
         "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
     draw_box(
         70.8, 1.5, 27.7, 18.3,
         "2-Stage Community Kiosk Rollout",
         "Stage 1: Zero-Shot CLIP (k = 0)\n"
-        "76.0–87.4% bin accuracy on Day 1\n"
+        "70.5–88.3% bin accuracy on Day 1\n"
         "Stage 2: Collect 50 on-site photos/class\n"
-        "Fit local linear probe only (93.2–93.8%)",
+        "Fit local linear probe only (91.0–92.4%)",
         "#FFFFFF", "#111111", title_size=10.4, body_size=8.1, lw=1.8,
     )
 
@@ -136,13 +137,13 @@ def build_fig2():
     ]
     x_a = np.arange(len(groups_a))
     w = 0.25
-    mnv2_a = [94.0, 86.9, 43.3, 38.4]
-    clip_a = [94.9, 90.8, 51.9, 50.8]
-    zs_a = [0.0, 61.0, 72.8, 60.9]
+    mnv2_a = [94.4, 88.2, 43.9, 40.7]
+    clip_a = [92.1, 86.4, 49.2, 48.9]
+    zs_a = [0.0, 43.6, 65.9, 45.3]
 
     b1 = ax1.bar(x_a - w, mnv2_a, width=w, color="#94A3B8", label="MobileNetV2 + LR")
-    b2 = ax1.bar(x_a, clip_a, width=w, color="#2563EB", label="CLIP + LR (AlphaTrash trained)")
-    b3 = ax1.bar(x_a[1:] + w, zs_a[1:], width=w, color="#10B981", label="Zero-Shot CLIP (no training)")
+    b2 = ax1.bar(x_a, clip_a, width=w, color="#2563EB", label="CLIP INT8 + LR (AlphaTrash trained)")
+    b3 = ax1.bar(x_a[1:] + w, zs_a[1:], width=w, color="#10B981", label="Zero-Shot CLIP INT8 (no training)")
 
     for bars in (b1, b2, b3):
         for bar in bars:
@@ -169,9 +170,9 @@ def build_fig2():
         "RealWaste\nk = 50",
     ]
     x_b = np.arange(len(groups_b))
-    mnv2_b = [64.8, 75.9, 61.6, 73.5]
-    mix_b = [66.7, 83.6, 68.2, 79.7]
-    loc_b = [76.7, 86.5, 72.1, 82.4]
+    mnv2_b = [72.4, 81.8, 67.1, 77.4]
+    mix_b = [66.6, 81.5, 65.8, 78.6]
+    loc_b = [78.6, 86.1, 75.9, 83.4]
 
     c1 = ax2.bar(x_b - w, mnv2_b, width=w, color="#94A3B8", label="MobileNetV2 (On-site only)")
     c2 = ax2.bar(x_b, mix_b, width=w, color="#F59E0B", label="CLIP (AlphaTrash + On-site 10x)")
@@ -256,7 +257,8 @@ def build_fig_architecture():
             "• Fixed 72% Center-Focus Crop",
             "• Background-Diff Empty Gate",
             "  (9.5% threshold, 70% ROI)",
-            "• All live video stays on-device",
+            "• Frames never leave the device;",
+            "  Firestore gets bin labels & counts",
         ],
         "#F5F5F5", "#111111", title_size=9.5, body_size=7.9, lw=1.6,
     )
@@ -305,6 +307,8 @@ def build_fig_architecture():
             "• Hazardous Guard:",
             "  CLIP prompt + OCR + Gated Override",
             "  (score >= 0.88, margin >= 0.45)",
+            "• Opt-in guarded scan: 3 crops ->",
+            "  5-frame burst -> CLIP fallback",
             "• Resident Bin Guidance & Confirm",
         ],
         "#F5F5F5", "#111111", title_size=9.5, body_size=7.7, lw=1.6,
@@ -317,15 +321,15 @@ def build_fig_architecture():
     )
     ax.add_patch(stage2_outer)
     ax.text(
-        3.2, 14.2, "Stage 2 Offline Adaptation Loop (Toggleable Opt-Out Capture)",
+        3.2, 14.2, "Stage 2 Offline Adaptation Loop (photos gathered outside the app)",
         ha="left", va="center", fontsize=9.4, fontweight="bold", color="#000000",
     )
     draw_card(
         3.2, 3.0, 22.5, 9.4,
-        "Firestore (dataset_samples)",
+        "Station Photo Batch",
         [
-            "224x224 center-cropped waste",
-            "snapshots only (no PII / video)",
+            "50 photos / class taken by staff",
+            "with operator consent (no app upload)",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
@@ -334,7 +338,7 @@ def build_fig_architecture():
         "Offline Linear-Probe Retraining",
         [
             "50 verified local photos / class",
-            "Bin accuracy: 76-87% -> 93.2-93.8%",
+            "Bin accuracy: 70-88% -> 91.0-92.4%",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.5, body_size=7.6, lw=1.3,
     )
@@ -353,8 +357,8 @@ def build_fig_architecture():
         63.2, 3.0, 15.6, 9.4,
         "Pre-Deploy Checks",
         [
-            "test:rules (Firestore)",
-            "test:smoke (Browser UI)",
+            "10 Firestore rules tests",
+            "18 unit + 12 browser tests",
         ],
         "#FFFFFF", "#333333", title_col="#000000", title_size=8.4, body_size=7.6, lw=1.3,
     )
@@ -375,10 +379,6 @@ def build_fig_architecture():
     # Inside PWA horizontal flow
     ax.annotate("", xy=(33.4, 33.9), xytext=(29.9, 33.9), arrowprops=akw)
     ax.annotate("", xy=(69.6, 33.9), xytext=(66.2, 33.9), arrowprops=akw)
-
-    # Capture -> Firestore (downward)
-    ax.annotate("", xy=(14.5, 16.4), xytext=(14.5, 21.6), arrowprops=akw_loop)
-    ax.text(15.4, 18.0, "Opt-out 224x224 crop", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#000000")
 
     # Firestore -> Offline Retraining
     ax.annotate("", xy=(29.8, 7.7), xytext=(26.1, 7.7), arrowprops=akw)

@@ -1,0 +1,2347 @@
+{
+ "at_random_MobileCLIP-S0": 96.23061469553068,
+ "at_grouped_0.85_MobileCLIP-S0": {
+  "bacc": 91.82495391895546,
+  "ci": [
+   89.51122378787198,
+   93.8468739121928
+  ],
+  "bin": 93.56879283078545
+ },
+ "at_grouped_0.9_MobileCLIP-S0": {
+  "bacc": 94.3388116618425,
+  "ci": [
+   93.22980253314381,
+   95.33176246965671
+  ],
+  "bin": 95.78281497100686
+ },
+ "at_random_DINOv2-S": 96.47563950939195,
+ "at_grouped_0.85_DINOv2-S": {
+  "bacc": 92.4155486668034,
+  "ci": [
+   90.49537503309752,
+   94.14193491239047
+  ],
+  "bin": 93.81479529081005
+ },
+ "at_grouped_0.9_DINOv2-S": {
+  "bacc": 93.96501917436832,
+  "ci": [
+   92.60899498345529,
+   95.15010673051474
+  ],
+  "bin": 95.09752240379547
+ },
+ "at_random_CLIP": 92.15740635570775,
+ "at_grouped_0.85_CLIP": {
+  "bacc": 86.43217219519398,
+  "ci": [
+   83.52829091322768,
+   88.98859646517643
+  ],
+  "bin": 90.49376208047795
+ },
+ "at_grouped_0.9_CLIP": {
+  "bacc": 89.39956973245259,
+  "ci": [
+   87.76326516468978,
+   90.84194486477763
+  ],
+  "bin": 92.58478299068706
+ },
+ "at_zeroshot_CLIP": {
+  "bacc": 43.62988295766985,
+  "bin": 73.87102442452996
+ },
+ "at_zeroshot_MobileCLIP-S0": {
+  "bacc": 55.92091918382363,
+  "bin": 73.8534528202425
+ },
+ "TrashNet_app": {
+  "bacc": 38.285379684944346,
+  "ci": [
+   35.69421033967733,
+   40.829074169022014
+  ],
+  "bin": 41.82825484764543,
+  "nowaste": 16.224772457459437
+ },
+ "TrashNet_MobileNetV2_lr": {
+  "bacc": 43.933460801982854,
+  "ci": [
+   41.28234014595724,
+   46.50594374144153
+  ],
+  "bin": 48.713889988128216
+ },
+ "TrashNet_CLIP_lr": {
+  "bacc": 48.523739486543256,
+  "ci": [
+   45.80761069564586,
+   51.13200768892354
+  ],
+  "bin": 55.5599525128611
+ },
+ "TrashNet_MobileCLIP-S0_lr": {
+  "bacc": 59.4466319453123,
+  "ci": [
+   56.88049165458755,
+   62.20959985469451
+  ],
+  "bin": 71.15156311832213
+ },
+ "TrashNet_DINOv2-S_lr": {
+  "bacc": 53.206740868881255,
+  "ci": [
+   50.42354638814184,
+   55.851887642051345
+  ],
+  "bin": 58.96319746735259
+ },
+ "TrashNet_CLIP_zs": {
+  "bacc": 65.89018383364605,
+  "ci": [
+   63.27993528242709,
+   68.79441917893155
+  ],
+  "bin": 88.28650573802929
+ },
+ "TrashNet_MobileCLIP-S0_zs": {
+  "bacc": 67.66061384115115,
+  "ci": [
+   65.1814684639745,
+   70.24268474331703
+  ],
+  "bin": 81.2425801345469
+ },
+ "RealWaste_app": {
+  "bacc": 38.05175743265864,
+  "ci": [
+   36.524270537552425,
+   39.4608464338338
+  ],
+  "bin": 47.474747474747474,
+  "nowaste": 12.773569023569022
+ },
+ "RealWaste_MobileNetV2_lr": {
+  "bacc": 40.60442925080878,
+  "ci": [
+   39.17349037799384,
+   41.97786544407756
+  ],
+  "bin": 53.388047138047135
+ },
+ "RealWaste_CLIP_lr": {
+  "bacc": 49.203003227494825,
+  "ci": [
+   47.978279840005484,
+   50.53462836804558
+  ],
+  "bin": 56.27104377104377
+ },
+ "RealWaste_MobileCLIP-S0_lr": {
+  "bacc": 58.14289762632063,
+  "ci": [
+   56.910941484590296,
+   59.57718490350326
+  ],
+  "bin": 66.51936026936028
+ },
+ "RealWaste_DINOv2-S_lr": {
+  "bacc": 57.959886775903904,
+  "ci": [
+   56.63134646264349,
+   59.307197970654194
+  ],
+  "bin": 67.82407407407408
+ },
+ "RealWaste_CLIP_zs": {
+  "bacc": 45.32588540380987,
+  "ci": [
+   43.90924792547539,
+   46.66009393073907
+  ],
+  "bin": 70.43350168350169
+ },
+ "RealWaste_MobileCLIP-S0_zs": {
+  "bacc": 58.13782392534782,
+  "ci": [
+   56.85487771687439,
+   59.424788403516956
+  ],
+  "bin": 70.60185185185185
+ },
+ "TACO_app": {
+  "bacc": 17.705712167399405,
+  "ci": [
+   16.200565562591493,
+   19.241706002815196
+  ],
+  "bin": 21.939275220372185,
+  "nowaste": 62.48775710088149
+ },
+ "TACO_MobileNetV2_lr": {
+  "bacc": 36.19153647035521,
+  "ci": [
+   34.6313900619489,
+   37.77468740128546
+  ],
+  "bin": 56.023506366307544
+ },
+ "TACO_CLIP_lr": {
+  "bacc": 40.39133467309491,
+  "ci": [
+   38.39907228503814,
+   42.36119507884344
+  ],
+  "bin": 60.07182500816193
+ },
+ "TACO_MobileCLIP-S0_lr": {
+  "bacc": 51.63105758910492,
+  "ci": [
+   49.68328564973803,
+   53.69440972691994
+  ],
+  "bin": 69.08259875938623
+ },
+ "TACO_DINOv2-S_lr": {
+  "bacc": 46.33848162296691,
+  "ci": [
+   44.269265119779824,
+   48.45733545054594
+  ],
+  "bin": 60.46359777995429
+ },
+ "TACO_CLIP_zs": {
+  "bacc": 42.05969356986876,
+  "ci": [
+   40.0729071605096,
+   44.05201338873956
+  ],
+  "bin": 56.937642833823055
+ },
+ "TACO_MobileCLIP-S0_zs": {
+  "bacc": 52.24993741714798,
+  "ci": [
+   50.40042459872837,
+   54.30673998035353
+  ],
+  "bin": 75.48155403199478
+ },
+ "TrashNet_k10_MobileNetV2_img_on": [
+  72.37837034254599,
+  2.6785873825867856
+ ],
+ "TrashNet_k10_CLIP_img_on": [
+  78.60086821492698,
+  3.1326273685377206
+ ],
+ "TrashNet_k10_CLIP_img_mix": [
+  66.51578263150301,
+  1.208202103178456
+ ],
+ "TrashNet_k10_MobileCLIP-S0_img_on": [
+  83.43349731110064,
+  3.957538912331505
+ ],
+ "TrashNet_k10_MobileCLIP-S0_img_mix": [
+  72.50631587286261,
+  1.9494309538731147
+ ],
+ "TrashNet_k10_DINOv2-S_img_on": [
+  82.56344651157697,
+  2.284617051877028
+ ],
+ "TrashNet_k10_DINOv2-S_img_mix": [
+  71.11165819269885,
+  1.2732668834522978
+ ],
+ "TrashNet_k10_MobileNetV2_grp_on": [
+  72.44466098417456,
+  4.912959389534022
+ ],
+ "TrashNet_k10_CLIP_grp_on": [
+  78.99361067487416,
+  3.66554994617965
+ ],
+ "TrashNet_k10_CLIP_grp_mix": [
+  67.9745828984523,
+  3.2712475483008503
+ ],
+ "TrashNet_k10_MobileCLIP-S0_grp_on": [
+  83.17177765389015,
+  3.264881849459411
+ ],
+ "TrashNet_k10_MobileCLIP-S0_grp_mix": [
+  72.70010283317829,
+  1.4187239330742742
+ ],
+ "TrashNet_k10_DINOv2-S_grp_on": [
+  84.043928253328,
+  2.1375156997453075
+ ],
+ "TrashNet_k10_DINOv2-S_grp_mix": [
+  72.28503096098476,
+  1.2417670942952272
+ ],
+ "TrashNet_k10_MobileNetV2_bin": [
+  85.81067472306142,
+  3.6783847275203776
+ ],
+ "TrashNet_k10_CLIP_bin": [
+  89.03323262839879,
+  1.9028969508233657
+ ],
+ "TrashNet_k10_MobileCLIP-S0_bin": [
+  90.27190332326283,
+  2.0401760966813165
+ ],
+ "TrashNet_k10_DINOv2-S_bin": [
+  89.23464249748238,
+  2.0233298024648896
+ ],
+ "TrashNet_k10_t_CLIP_vs_MobileCLIP-S0_img": 0.04538732040717148,
+ "TrashNet_k10_t_CLIP_vs_MobileCLIP-S0_grp": 0.028931847626614618,
+ "TrashNet_k10_t_CLIP_vs_DINOv2-S_img": 0.02004000916280126,
+ "TrashNet_k10_t_CLIP_vs_DINOv2-S_grp": 0.005595888072048625,
+ "TrashNet_k10_t_CLIP_vs_MobileNetV2_img": 0.008021988385541029,
+ "TrashNet_k10_t_CLIP_vs_MobileNetV2_grp": 0.009387434543325222,
+ "TrashNet_k10_t_MobileCLIP-S0_vs_MobileNetV2_img": 0.0004983834658265337,
+ "TrashNet_k10_t_MobileCLIP-S0_vs_MobileNetV2_grp": 0.0003993238873591509,
+ "TrashNet_k10_t_DINOv2-S_vs_MobileNetV2_img": 3.799039560012286e-05,
+ "TrashNet_k10_t_DINOv2-S_vs_MobileNetV2_grp": 0.0016328558986092347,
+ "TrashNet_k50_MobileNetV2_img_on": [
+  81.76607280367794,
+  2.2459833966518223
+ ],
+ "TrashNet_k50_CLIP_img_on": [
+  86.11150001820633,
+  1.6054575457229217
+ ],
+ "TrashNet_k50_CLIP_img_mix": [
+  81.63693988612287,
+  1.7401705459542276
+ ],
+ "TrashNet_k50_MobileCLIP-S0_img_on": [
+  89.94464960263034,
+  0.7015887284838289
+ ],
+ "TrashNet_k50_MobileCLIP-S0_img_mix": [
+  85.3143743231634,
+  1.5297159359732457
+ ],
+ "TrashNet_k50_DINOv2-S_img_on": [
+  89.7418271350949,
+  1.14491977600282
+ ],
+ "TrashNet_k50_DINOv2-S_img_mix": [
+  83.87190298799328,
+  1.5740478002262215
+ ],
+ "TrashNet_k50_MobileNetV2_grp_on": [
+  81.538853586034,
+  1.9079266949560523
+ ],
+ "TrashNet_k50_CLIP_grp_on": [
+  86.66115175756727,
+  0.9969470417188774
+ ],
+ "TrashNet_k50_CLIP_grp_mix": [
+  82.35316151860937,
+  1.2925361762416447
+ ],
+ "TrashNet_k50_MobileCLIP-S0_grp_on": [
+  90.61633505255192,
+  0.8393307522659224
+ ],
+ "TrashNet_k50_MobileCLIP-S0_grp_mix": [
+  85.65708604651556,
+  0.9363827024111653
+ ],
+ "TrashNet_k50_DINOv2-S_grp_on": [
+  90.6260533232751,
+  0.9915989968831851
+ ],
+ "TrashNet_k50_DINOv2-S_grp_mix": [
+  84.5268174698724,
+  0.9651712354839413
+ ],
+ "TrashNet_k50_MobileNetV2_bin": [
+  90.4052573932092,
+  2.13525423005194
+ ],
+ "TrashNet_k50_CLIP_bin": [
+  91.00766703176343,
+  1.7285123843548835
+ ],
+ "TrashNet_k50_MobileCLIP-S0_bin": [
+  92.84775465498358,
+  1.4419819591710281
+ ],
+ "TrashNet_k50_DINOv2-S_bin": [
+  92.7710843373494,
+  1.5624690709405358
+ ],
+ "TrashNet_k50_t_CLIP_vs_MobileCLIP-S0_img": 0.001414608029282478,
+ "TrashNet_k50_t_CLIP_vs_MobileCLIP-S0_grp": 0.0011181820780359784,
+ "TrashNet_k50_t_CLIP_vs_DINOv2-S_img": 0.0002012097574962992,
+ "TrashNet_k50_t_CLIP_vs_DINOv2-S_grp": 0.0038665890880477307,
+ "TrashNet_k50_t_CLIP_vs_MobileNetV2_img": 0.0007257176149405619,
+ "TrashNet_k50_t_CLIP_vs_MobileNetV2_grp": 0.004747612057581323,
+ "TrashNet_k50_t_MobileCLIP-S0_vs_MobileNetV2_img": 0.0005235524956197329,
+ "TrashNet_k50_t_MobileCLIP-S0_vs_MobileNetV2_grp": 9.386677726990951e-05,
+ "TrashNet_k50_t_DINOv2-S_vs_MobileNetV2_img": 0.0002625973261863523,
+ "TrashNet_k50_t_DINOv2-S_vs_MobileNetV2_grp": 0.0003776112909926471,
+ "RealWaste_k10_MobileNetV2_img_on": [
+  67.07813926099281,
+  4.344356268483121
+ ],
+ "RealWaste_k10_CLIP_img_on": [
+  75.82040135128817,
+  1.8618793471233117
+ ],
+ "RealWaste_k10_CLIP_img_mix": [
+  65.9450375274232,
+  1.4653016050861796
+ ],
+ "RealWaste_k10_MobileCLIP-S0_img_on": [
+  79.30436217866263,
+  3.792963162650571
+ ],
+ "RealWaste_k10_MobileCLIP-S0_img_mix": [
+  71.28748750958096,
+  2.1687923463707324
+ ],
+ "RealWaste_k10_DINOv2-S_img_on": [
+  80.3229533036902,
+  1.8645762989609562
+ ],
+ "RealWaste_k10_DINOv2-S_img_mix": [
+  71.41253813747213,
+  1.2014862719266208
+ ],
+ "RealWaste_k10_MobileNetV2_grp_on": [
+  66.52166729268673,
+  1.5117573813127652
+ ],
+ "RealWaste_k10_CLIP_grp_on": [
+  73.78411500989662,
+  1.3715103991961193
+ ],
+ "RealWaste_k10_CLIP_grp_mix": [
+  63.86659083240136,
+  1.3338018762190247
+ ],
+ "RealWaste_k10_MobileCLIP-S0_grp_on": [
+  78.66449539179287,
+  2.688700232031838
+ ],
+ "RealWaste_k10_MobileCLIP-S0_grp_mix": [
+  70.2947001134666,
+  1.8621069652519584
+ ],
+ "RealWaste_k10_DINOv2-S_grp_on": [
+  78.22593156063957,
+  2.257487346833699
+ ],
+ "RealWaste_k10_DINOv2-S_grp_mix": [
+  70.25223737324372,
+  1.4015552797694608
+ ],
+ "RealWaste_k10_MobileNetV2_bin": [
+  85.42269967304999,
+  3.3932026468631196
+ ],
+ "RealWaste_k10_CLIP_bin": [
+  89.23400280242876,
+  1.2092100388603055
+ ],
+ "RealWaste_k10_MobileCLIP-S0_bin": [
+  90.78935077066791,
+  2.4715429659006607
+ ],
+ "RealWaste_k10_DINOv2-S_bin": [
+  91.55534796823915,
+  1.414444007157105
+ ],
+ "RealWaste_k10_t_CLIP_vs_MobileCLIP-S0_img": 0.017053954954900353,
+ "RealWaste_k10_t_CLIP_vs_MobileCLIP-S0_grp": 0.012216646320656402,
+ "RealWaste_k10_t_CLIP_vs_DINOv2-S_img": 0.0035218531927593143,
+ "RealWaste_k10_t_CLIP_vs_DINOv2-S_grp": 0.005491688135740459,
+ "RealWaste_k10_t_CLIP_vs_MobileNetV2_img": 0.003362608481480051,
+ "RealWaste_k10_t_CLIP_vs_MobileNetV2_grp": 0.0009132254781151062,
+ "RealWaste_k10_t_MobileCLIP-S0_vs_MobileNetV2_img": 0.00041350708553361364,
+ "RealWaste_k10_t_MobileCLIP-S0_vs_MobileNetV2_grp": 0.00027047534739406604,
+ "RealWaste_k10_t_DINOv2-S_vs_MobileNetV2_img": 0.0005776446578574695,
+ "RealWaste_k10_t_DINOv2-S_vs_MobileNetV2_grp": 9.10980047290808e-05,
+ "RealWaste_k50_MobileNetV2_img_on": [
+  77.35118265266006,
+  1.0403590691005702
+ ],
+ "RealWaste_k50_CLIP_img_on": [
+  83.4709489133588,
+  1.1556185838426833
+ ],
+ "RealWaste_k50_CLIP_img_mix": [
+  78.77315707139269,
+  1.1662567827426922
+ ],
+ "RealWaste_k50_MobileCLIP-S0_img_on": [
+  87.01524668552268,
+  0.7803039735759033
+ ],
+ "RealWaste_k50_MobileCLIP-S0_img_mix": [
+  82.44938323759536,
+  0.6430483980947799
+ ],
+ "RealWaste_k50_DINOv2-S_img_on": [
+  87.63962410142769,
+  0.5231913796969648
+ ],
+ "RealWaste_k50_DINOv2-S_img_mix": [
+  82.65382793803772,
+  1.1508429174726946
+ ],
+ "RealWaste_k50_MobileNetV2_grp_on": [
+  76.06372692034655,
+  0.16419046268677281
+ ],
+ "RealWaste_k50_CLIP_grp_on": [
+  82.81310521138944,
+  1.1047818775477938
+ ],
+ "RealWaste_k50_CLIP_grp_mix": [
+  77.73008079713505,
+  1.147045503511941
+ ],
+ "RealWaste_k50_MobileCLIP-S0_grp_on": [
+  86.17989822312802,
+  0.5640140973066787
+ ],
+ "RealWaste_k50_MobileCLIP-S0_grp_mix": [
+  81.32946798242041,
+  0.9205223698852182
+ ],
+ "RealWaste_k50_DINOv2-S_grp_on": [
+  86.10505917476287,
+  1.0877527487879481
+ ],
+ "RealWaste_k50_DINOv2-S_grp_mix": [
+  82.19972039017179,
+  0.923407876915621
+ ],
+ "RealWaste_k50_MobileNetV2_bin": [
+  90.20088192062713,
+  0.6228898645316583
+ ],
+ "RealWaste_k50_CLIP_bin": [
+  92.3419892209701,
+  0.44014296289026306
+ ],
+ "RealWaste_k50_MobileCLIP-S0_bin": [
+  93.81675649191573,
+  0.6392000100852715
+ ],
+ "RealWaste_k50_DINOv2-S_bin": [
+  94.21362077413033,
+  0.49616351732417346
+ ],
+ "RealWaste_k50_t_CLIP_vs_MobileCLIP-S0_img": 0.0002406300688365607,
+ "RealWaste_k50_t_CLIP_vs_MobileCLIP-S0_grp": 0.002546619825586029,
+ "RealWaste_k50_t_CLIP_vs_DINOv2-S_img": 0.0008220170520567659,
+ "RealWaste_k50_t_CLIP_vs_DINOv2-S_grp": 0.0016410174181487995,
+ "RealWaste_k50_t_CLIP_vs_MobileNetV2_img": 0.00011772083702165848,
+ "RealWaste_k50_t_CLIP_vs_MobileNetV2_grp": 0.0001680623310352807,
+ "RealWaste_k50_t_MobileCLIP-S0_vs_MobileNetV2_img": 6.026570187499095e-07,
+ "RealWaste_k50_t_MobileCLIP-S0_vs_MobileNetV2_grp": 1.8135106020580487e-06,
+ "RealWaste_k50_t_DINOv2-S_vs_MobileNetV2_img": 2.62026826819903e-06,
+ "RealWaste_k50_t_DINOv2-S_vs_MobileNetV2_grp": 2.4105081121632012e-05,
+ "TACO_k10_MobileNetV2_img_on": [
+  55.27138984197959,
+  2.426814599222335
+ ],
+ "TACO_k10_CLIP_img_on": [
+  58.75884122350235,
+  2.7602673172195162
+ ],
+ "TACO_k10_CLIP_img_mix": [
+  52.31171379826151,
+  0.8973995123873741
+ ],
+ "TACO_k10_MobileCLIP-S0_img_on": [
+  65.40144208923097,
+  2.10478872891767
+ ],
+ "TACO_k10_MobileCLIP-S0_img_mix": [
+  62.06246480186562,
+  1.4520897925213
+ ],
+ "TACO_k10_DINOv2-S_img_on": [
+  62.216055299086705,
+  3.4001671624532204
+ ],
+ "TACO_k10_DINOv2-S_img_mix": [
+  57.07434811669233,
+  1.8631895909282155
+ ],
+ "TACO_k10_MobileNetV2_grp_on": [
+  51.37235108145173,
+  1.3319081735003537
+ ],
+ "TACO_k10_CLIP_grp_on": [
+  54.355063320705746,
+  3.206376098499902
+ ],
+ "TACO_k10_CLIP_grp_mix": [
+  52.130259688028104,
+  1.438956250451247
+ ],
+ "TACO_k10_MobileCLIP-S0_grp_on": [
+  64.1963072260731,
+  3.095155346590374
+ ],
+ "TACO_k10_MobileCLIP-S0_grp_mix": [
+  61.48072539937342,
+  1.390618121047651
+ ],
+ "TACO_k10_DINOv2-S_grp_on": [
+  59.79475419054155,
+  2.5854369600846936
+ ],
+ "TACO_k10_DINOv2-S_grp_mix": [
+  56.89438111545238,
+  1.4654399225004855
+ ],
+ "TACO_k10_MobileNetV2_bin": [
+  66.60330869412178,
+  1.4571228364761701
+ ],
+ "TACO_k10_CLIP_bin": [
+  66.01196761703628,
+  5.169718857063379
+ ],
+ "TACO_k10_MobileCLIP-S0_bin": [
+  71.11580429426257,
+  4.307125529615134
+ ],
+ "TACO_k10_DINOv2-S_bin": [
+  70.36958817317846,
+  3.1559868348291653
+ ],
+ "TACO_k10_t_CLIP_vs_MobileCLIP-S0_img": 0.00017279712339972512,
+ "TACO_k10_t_CLIP_vs_MobileCLIP-S0_grp": 0.00040551127595981533,
+ "TACO_k10_t_CLIP_vs_DINOv2-S_img": 0.007805342975394802,
+ "TACO_k10_t_CLIP_vs_DINOv2-S_grp": 0.007882950912226858,
+ "TACO_k10_t_CLIP_vs_MobileNetV2_img": 0.026518588325258535,
+ "TACO_k10_t_CLIP_vs_MobileNetV2_grp": 0.10842822307361369,
+ "TACO_k10_t_MobileCLIP-S0_vs_MobileNetV2_img": 6.77545401408646e-05,
+ "TACO_k10_t_MobileCLIP-S0_vs_MobileNetV2_grp": 0.0004979537736004752,
+ "TACO_k10_t_DINOv2-S_vs_MobileNetV2_img": 0.006461654749204794,
+ "TACO_k10_t_DINOv2-S_vs_MobileNetV2_grp": 0.001356827385464465,
+ "TACO_k50_MobileNetV2_img_on": [
+  66.00514849975869,
+  1.471473351129783
+ ],
+ "TACO_k50_CLIP_img_on": [
+  69.51291000148345,
+  1.2819000485057788
+ ],
+ "TACO_k50_CLIP_img_mix": [
+  63.75146424127454,
+  1.633140136395881
+ ],
+ "TACO_k50_MobileCLIP-S0_img_on": [
+  74.72736843114168,
+  1.5342101036058495
+ ],
+ "TACO_k50_MobileCLIP-S0_img_mix": [
+  70.45410805106775,
+  2.3974304954315815
+ ],
+ "TACO_k50_DINOv2-S_img_on": [
+  73.65455791068008,
+  0.9098260301842103
+ ],
+ "TACO_k50_DINOv2-S_img_mix": [
+  67.51319524368984,
+  1.1657253951864237
+ ],
+ "TACO_k50_MobileNetV2_grp_on": [
+  64.35937912318457,
+  1.674807931417589
+ ],
+ "TACO_k50_CLIP_grp_on": [
+  69.80109230535982,
+  1.444655005361971
+ ],
+ "TACO_k50_CLIP_grp_mix": [
+  62.72747671759892,
+  1.4712195339104601
+ ],
+ "TACO_k50_MobileCLIP-S0_grp_on": [
+  74.42509892434917,
+  1.491208044243103
+ ],
+ "TACO_k50_MobileCLIP-S0_grp_mix": [
+  69.86675923881128,
+  1.0577964683144974
+ ],
+ "TACO_k50_DINOv2-S_grp_on": [
+  72.842199148395,
+  1.6261246550713744
+ ],
+ "TACO_k50_DINOv2-S_grp_mix": [
+  66.50361311186956,
+  0.8749307208033016
+ ],
+ "TACO_k50_MobileNetV2_bin": [
+  73.26370757180156,
+  1.999337514331071
+ ],
+ "TACO_k50_CLIP_bin": [
+  74.59157030958599,
+  2.720487637239258
+ ],
+ "TACO_k50_MobileCLIP-S0_bin": [
+  78.86609474076838,
+  3.206847367686991
+ ],
+ "TACO_k50_DINOv2-S_bin": [
+  78.23200298396121,
+  1.3637551525675946
+ ],
+ "TACO_k50_t_CLIP_vs_MobileCLIP-S0_img": 0.0004753640299343688,
+ "TACO_k50_t_CLIP_vs_MobileCLIP-S0_grp": 0.0002604190850722667,
+ "TACO_k50_t_CLIP_vs_DINOv2-S_img": 0.0017608835220116266,
+ "TACO_k50_t_CLIP_vs_DINOv2-S_grp": 0.0009683426339939617,
+ "TACO_k50_t_CLIP_vs_MobileNetV2_img": 0.0043973775822166985,
+ "TACO_k50_t_CLIP_vs_MobileNetV2_grp": 0.0019219475860312307,
+ "TACO_k50_t_MobileCLIP-S0_vs_MobileNetV2_img": 0.0003648630238129655,
+ "TACO_k50_t_MobileCLIP-S0_vs_MobileNetV2_grp": 6.426268783627087e-05,
+ "TACO_k50_t_DINOv2-S_vs_MobileNetV2_img": 9.261974293142757e-06,
+ "TACO_k50_t_DINOv2-S_vs_MobileNetV2_grp": 0.00022851983120386368,
+ "confusion": {
+  "TrashNet | Deployed app": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "background",
+    "organic"
+   ],
+   "counts": [
+    [
+     252,
+     15,
+     10,
+     177,
+     25,
+     3
+    ],
+    [
+     13,
+     75,
+     1,
+     188,
+     133,
+     0
+    ],
+    [
+     68,
+     8,
+     241,
+     469,
+     193,
+     18
+    ],
+    [
+     5,
+     10,
+     22,
+     80,
+     17,
+     3
+    ]
+   ]
+  },
+  "TrashNet | MobileNetV2 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     254,
+     11,
+     19,
+     193,
+     5
+    ],
+    [
+     25,
+     88,
+     2,
+     293,
+     2
+    ],
+    [
+     25,
+     7,
+     365,
+     571,
+     29
+    ],
+    [
+     6,
+     9,
+     25,
+     89,
+     8
+    ]
+   ]
+  },
+  "TrashNet | CLIP + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     314,
+     14,
+     7,
+     143,
+     4
+    ],
+    [
+     27,
+     140,
+     0,
+     234,
+     9
+    ],
+    [
+     17,
+     12,
+     363,
+     598,
+     7
+    ],
+    [
+     7,
+     7,
+     35,
+     80,
+     8
+    ]
+   ]
+  },
+  "TrashNet | MobileCLIP-S0 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     394,
+     4,
+     3,
+     81,
+     0
+    ],
+    [
+     37,
+     213,
+     0,
+     153,
+     7
+    ],
+    [
+     80,
+     13,
+     492,
+     389,
+     23
+    ],
+    [
+     8,
+     9,
+     38,
+     75,
+     7
+    ]
+   ]
+  },
+  "TrashNet | DINOv2-S + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     361,
+     4,
+     4,
+     112,
+     1
+    ],
+    [
+     23,
+     154,
+     2,
+     207,
+     24
+    ],
+    [
+     25,
+     0,
+     353,
+     587,
+     32
+    ],
+    [
+     2,
+     5,
+     30,
+     89,
+     11
+    ]
+   ]
+  },
+  "TrashNet | Zero-shot CLIP": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "glass",
+    "organic"
+   ],
+   "counts": [
+    [
+     298,
+     5,
+     8,
+     72,
+     99,
+     0
+    ],
+    [
+     21,
+     249,
+     12,
+     59,
+     68,
+     1
+    ],
+    [
+     25,
+     8,
+     860,
+     91,
+     5,
+     8
+    ],
+    [
+     16,
+     13,
+     22,
+     75,
+     9,
+     2
+    ]
+   ]
+  },
+  "TrashNet | Zero-shot MobileCLIP-S0": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "glass",
+    "organic"
+   ],
+   "counts": [
+    [
+     394,
+     0,
+     0,
+     41,
+     47,
+     0
+    ],
+    [
+     50,
+     224,
+     0,
+     68,
+     65,
+     3
+    ],
+    [
+     27,
+     3,
+     640,
+     310,
+     1,
+     16
+    ],
+    [
+     12,
+     4,
+     18,
+     96,
+     2,
+     5
+    ]
+   ]
+  },
+  "RealWaste | Deployed app": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general",
+    "background"
+   ],
+   "counts": [
+    [
+     313,
+     80,
+     31,
+     56,
+     402,
+     39
+    ],
+    [
+     41,
+     266,
+     9,
+     12,
+     383,
+     79
+    ],
+    [
+     17,
+     26,
+     290,
+     12,
+     580,
+     36
+    ],
+    [
+     4,
+     0,
+     28,
+     388,
+     111,
+     316
+    ],
+    [
+     22,
+     31,
+     159,
+     102,
+     379,
+     120
+    ]
+   ]
+  },
+  "RealWaste | MobileNetV2 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     202,
+     88,
+     26,
+     17,
+     588
+    ],
+    [
+     31,
+     244,
+     5,
+     6,
+     504
+    ],
+    [
+     3,
+     18,
+     336,
+     6,
+     598
+    ],
+    [
+     9,
+     0,
+     22,
+     426,
+     390
+    ],
+    [
+     15,
+     31,
+     173,
+     66,
+     528
+    ]
+   ]
+  },
+  "RealWaste | CLIP + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     203,
+     86,
+     31,
+     33,
+     568
+    ],
+    [
+     15,
+     330,
+     3,
+     44,
+     398
+    ],
+    [
+     4,
+     21,
+     349,
+     23,
+     564
+    ],
+    [
+     0,
+     0,
+     1,
+     796,
+     50
+    ],
+    [
+     7,
+     61,
+     172,
+     151,
+     422
+    ]
+   ]
+  },
+  "RealWaste | MobileCLIP-S0 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     504,
+     32,
+     52,
+     33,
+     300
+    ],
+    [
+     58,
+     370,
+     12,
+     66,
+     284
+    ],
+    [
+     10,
+     7,
+     493,
+     28,
+     423
+    ],
+    [
+     0,
+     0,
+     1,
+     828,
+     18
+    ],
+    [
+     55,
+     15,
+     225,
+     192,
+     326
+    ]
+   ]
+  },
+  "RealWaste | DINOv2-S + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     575,
+     43,
+     46,
+     27,
+     230
+    ],
+    [
+     64,
+     370,
+     56,
+     56,
+     244
+    ],
+    [
+     6,
+     11,
+     453,
+     9,
+     482
+    ],
+    [
+     7,
+     0,
+     13,
+     785,
+     42
+    ],
+    [
+     85,
+     15,
+     235,
+     147,
+     331
+    ]
+   ]
+  },
+  "RealWaste | Zero-shot CLIP": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general",
+    "glass"
+   ],
+   "counts": [
+    [
+     474,
+     80,
+     4,
+     1,
+     266,
+     96
+    ],
+    [
+     127,
+     510,
+     3,
+     0,
+     100,
+     50
+    ],
+    [
+     87,
+     20,
+     488,
+     0,
+     365,
+     1
+    ],
+    [
+     33,
+     119,
+     59,
+     90,
+     531,
+     15
+    ],
+    [
+     151,
+     176,
+     69,
+     0,
+     400,
+     17
+    ]
+   ]
+  },
+  "RealWaste | Zero-shot MobileCLIP-S0": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general",
+    "glass"
+   ],
+   "counts": [
+    [
+     435,
+     66,
+     3,
+     7,
+     301,
+     109
+    ],
+    [
+     53,
+     544,
+     5,
+     3,
+     162,
+     23
+    ],
+    [
+     20,
+     11,
+     278,
+     27,
+     624,
+     1
+    ],
+    [
+     1,
+     9,
+     1,
+     790,
+     40,
+     6
+    ],
+    [
+     69,
+     97,
+     25,
+     170,
+     426,
+     26
+    ]
+   ]
+  },
+  "TACO | Deployed app": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "background",
+    "organic"
+   ],
+   "counts": [
+    [
+     133,
+     9,
+     9,
+     115,
+     448,
+     5
+    ],
+    [
+     13,
+     44,
+     0,
+     116,
+     229,
+     2
+    ],
+    [
+     6,
+     4,
+     57,
+     124,
+     138,
+     5
+    ],
+    [
+     26,
+     1,
+     38,
+     347,
+     991,
+     21
+    ]
+   ]
+  },
+  "TACO | MobileNetV2 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     176,
+     11,
+     18,
+     477,
+     37
+    ],
+    [
+     17,
+     47,
+     0,
+     332,
+     8
+    ],
+    [
+     2,
+     4,
+     73,
+     240,
+     15
+    ],
+    [
+     17,
+     0,
+     69,
+     1236,
+     102
+    ]
+   ]
+  },
+  "TACO | CLIP + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     314,
+     67,
+     23,
+     247,
+     68
+    ],
+    [
+     46,
+     141,
+     2,
+     202,
+     13
+    ],
+    [
+     19,
+     8,
+     79,
+     220,
+     8
+    ],
+    [
+     140,
+     50,
+     167,
+     845,
+     222
+    ]
+   ]
+  },
+  "TACO | MobileCLIP-S0 + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     441,
+     15,
+     18,
+     204,
+     41
+    ],
+    [
+     56,
+     177,
+     1,
+     157,
+     13
+    ],
+    [
+     24,
+     3,
+     101,
+     183,
+     23
+    ],
+    [
+     120,
+     4,
+     95,
+     1013,
+     192
+    ]
+   ]
+  },
+  "TACO | DINOv2-S + LR (AlphaTrash)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "organic"
+   ],
+   "counts": [
+    [
+     437,
+     10,
+     42,
+     206,
+     24
+    ],
+    [
+     52,
+     127,
+     12,
+     183,
+     30
+    ],
+    [
+     19,
+     4,
+     134,
+     153,
+     24
+    ],
+    [
+     214,
+     5,
+     279,
+     755,
+     171
+    ]
+   ]
+  },
+  "TACO | Zero-shot CLIP": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "glass",
+    "organic"
+   ],
+   "counts": [
+    [
+     426,
+     89,
+     8,
+     39,
+     155,
+     2
+    ],
+    [
+     101,
+     217,
+     4,
+     21,
+     54,
+     7
+    ],
+    [
+     77,
+     38,
+     122,
+     90,
+     6,
+     1
+    ],
+    [
+     691,
+     279,
+     69,
+     267,
+     116,
+     2
+    ]
+   ]
+  },
+  "TACO | Zero-shot MobileCLIP-S0": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general",
+    "glass",
+    "organic"
+   ],
+   "counts": [
+    [
+     391,
+     73,
+     3,
+     116,
+     117,
+     19
+    ],
+    [
+     22,
+     266,
+     1,
+     47,
+     54,
+     14
+    ],
+    [
+     15,
+     9,
+     88,
+     188,
+     1,
+     33
+    ],
+    [
+     163,
+     87,
+     13,
+     889,
+     32,
+     240
+    ]
+   ]
+  },
+  "TrashNet | MobileNetV2 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     370,
+     24,
+     11,
+     27
+    ],
+    [
+     24,
+     309,
+     10,
+     17
+    ],
+    [
+     26,
+     26,
+     846,
+     49
+    ],
+    [
+     6,
+     7,
+     13,
+     61
+    ]
+   ]
+  },
+  "TrashNet | CLIP + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     379,
+     15,
+     2,
+     36
+    ],
+    [
+     11,
+     325,
+     9,
+     15
+    ],
+    [
+     14,
+     5,
+     865,
+     63
+    ],
+    [
+     5,
+     3,
+     8,
+     71
+    ]
+   ]
+  },
+  "TrashNet | MobileCLIP-S0 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     401,
+     11,
+     2,
+     18
+    ],
+    [
+     9,
+     335,
+     3,
+     13
+    ],
+    [
+     10,
+     5,
+     886,
+     46
+    ],
+    [
+     5,
+     5,
+     6,
+     71
+    ]
+   ]
+  },
+  "TrashNet | DINOv2-S + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     393,
+     13,
+     2,
+     24
+    ],
+    [
+     5,
+     336,
+     4,
+     15
+    ],
+    [
+     13,
+     5,
+     890,
+     39
+    ],
+    [
+     4,
+     6,
+     3,
+     74
+    ]
+   ]
+  },
+  "RealWaste | MobileNetV2 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     645,
+     79,
+     71,
+     11,
+     65
+    ],
+    [
+     137,
+     520,
+     45,
+     12,
+     26
+    ],
+    [
+     47,
+     36,
+     722,
+     7,
+     99
+    ],
+    [
+     7,
+     2,
+     2,
+     721,
+     65
+    ],
+    [
+     61,
+     46,
+     74,
+     77,
+     505
+    ]
+   ]
+  },
+  "RealWaste | CLIP + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     692,
+     75,
+     57,
+     1,
+     46
+    ],
+    [
+     104,
+     595,
+     19,
+     3,
+     19
+    ],
+    [
+     44,
+     18,
+     759,
+     8,
+     82
+    ],
+    [
+     8,
+     1,
+     0,
+     762,
+     26
+    ],
+    [
+     59,
+     67,
+     42,
+     73,
+     522
+    ]
+   ]
+  },
+  "RealWaste | MobileCLIP-S0 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     705,
+     63,
+     40,
+     5,
+     58
+    ],
+    [
+     62,
+     646,
+     18,
+     2,
+     12
+    ],
+    [
+     23,
+     10,
+     806,
+     6,
+     66
+    ],
+    [
+     11,
+     2,
+     0,
+     761,
+     23
+    ],
+    [
+     57,
+     32,
+     32,
+     56,
+     586
+    ]
+   ]
+  },
+  "RealWaste | DINOv2-S + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "organic",
+    "general"
+   ],
+   "counts": [
+    [
+     758,
+     28,
+     34,
+     3,
+     48
+    ],
+    [
+     67,
+     647,
+     13,
+     3,
+     10
+    ],
+    [
+     22,
+     13,
+     823,
+     5,
+     48
+    ],
+    [
+     7,
+     0,
+     1,
+     753,
+     36
+    ],
+    [
+     60,
+     33,
+     27,
+     58,
+     585
+    ]
+   ]
+  },
+  "TACO | MobileNetV2 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     393,
+     116,
+     62,
+     98
+    ],
+    [
+     41,
+     254,
+     26,
+     33
+    ],
+    [
+     7,
+     8,
+     205,
+     64
+    ],
+    [
+     126,
+     64,
+     280,
+     904
+    ]
+   ]
+  },
+  "TACO | CLIP + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     456,
+     93,
+     39,
+     81
+    ],
+    [
+     40,
+     264,
+     17,
+     33
+    ],
+    [
+     10,
+     9,
+     199,
+     66
+    ],
+    [
+     112,
+     70,
+     244,
+     948
+    ]
+   ]
+  },
+  "TACO | MobileCLIP-S0 + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     489,
+     78,
+     38,
+     64
+    ],
+    [
+     34,
+     289,
+     11,
+     20
+    ],
+    [
+     7,
+     6,
+     221,
+     50
+    ],
+    [
+     84,
+     36,
+     238,
+     1016
+    ]
+   ]
+  },
+  "TACO | DINOv2-S + LR, 50-shot on-site (seed 0)": {
+   "rows": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "cols": [
+    "plastic",
+    "metal",
+    "paper",
+    "general"
+   ],
+   "counts": [
+    [
+     466,
+     99,
+     37,
+     67
+    ],
+    [
+     21,
+     283,
+     23,
+     27
+    ],
+    [
+     7,
+     10,
+     219,
+     48
+    ],
+    [
+     84,
+     41,
+     289,
+     960
+    ]
+   ]
+  }
+ },
+ "latency_CLIP ViT-B/32 INT8_1t": {
+  "mb": 89.117001,
+  "median_ms": 78.82650749979803,
+  "p95_ms": 99.23468055058038
+ },
+ "latency_CLIP ViT-B/32 INT8_4t": {
+  "mb": 89.117001,
+  "median_ms": 23.819788500077266,
+  "p95_ms": 29.425889399726646
+ },
+ "latency_MobileCLIP-S0 FP32_1t": {
+  "mb": 45.54363,
+  "median_ms": 44.093738500123436,
+  "p95_ms": 58.308385100235675
+ },
+ "latency_MobileCLIP-S0 FP32_4t": {
+  "mb": 45.54363,
+  "median_ms": 18.038987499949144,
+  "p95_ms": 21.52941330014073
+ },
+ "latency_MobileCLIP-S0 INT8 (not usable)_1t": {
+  "mb": 11.846843,
+  "median_ms": 92.68996099990545,
+  "p95_ms": 130.8284127000206
+ },
+ "latency_MobileCLIP-S0 INT8 (not usable)_4t": {
+  "mb": 11.846843,
+  "median_ms": 65.06672649993561,
+  "p95_ms": 83.68168245033303
+ },
+ "latency_DINOv2 ViT-S/14 INT8_1t": {
+  "mb": 24.4467,
+  "median_ms": 121.84133099981409,
+  "p95_ms": 135.04097099962559
+ },
+ "latency_DINOv2 ViT-S/14 INT8_4t": {
+  "mb": 24.4467,
+  "median_ms": 55.51981500002512,
+  "p95_ms": 63.37631464925832
+ }
+}

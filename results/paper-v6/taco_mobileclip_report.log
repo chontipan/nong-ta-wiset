@@ -1,0 +1,322 @@
+TACO crops n=3063 from 1366 photos: {np.str_('glass'): 182, np.str_('paper'): 334, np.str_('plastic'): 719, np.str_('metal'): 404, np.str_('general'): 1424}
+loaded 260 trunk tensors + 4 head tensors of 264
+Prompt-ensemble check vs models/clip-text-embeddings.json (cosine): plastic 0.9998, metal 0.9997, paper 0.9997, glass 0.9996, organic 0.9997, general 0.9997
+MobileCLIP-S0 INT8 vision export check on every 10th TrashNet image (n=253): mean cosine to FP32 0.023; zero-shot top-1 INT8 16.6% vs FP32 69.6% (6 prompts incl. organic)
+
+=== AlphaTrash random vs object-disjoint 5-fold, LR C = 10 ===
+MobileCLIP-S0 + LR | random 96.2 | object-disjoint tau=0.85: 91.8 [89.5–93.8] (bin 93.6); drop 4.4
+MobileCLIP-S0 + LR | random 96.2 | object-disjoint tau=0.9: 94.3 [93.2–95.3] (bin 95.8); drop 1.9
+DINOv2-S + LR | random 96.5 | object-disjoint tau=0.85: 92.4 [90.5–94.1] (bin 93.8); drop 4.1
+DINOv2-S + LR | random 96.5 | object-disjoint tau=0.9: 94.0 [92.6–95.2] (bin 95.1); drop 2.5
+CLIP + LR | random 92.2 | object-disjoint tau=0.85: 86.4 [83.5–89.0] (bin 90.5); drop 5.7
+CLIP + LR | random 92.2 | object-disjoint tau=0.9: 89.4 [87.8–90.8] (bin 92.6); drop 2.8
+Zero-shot CLIP on AlphaTrash (all 5,691): 43.6 (bin 73.9)
+Zero-shot MobileCLIP-S0 on AlphaTrash (all 5,691): 55.9 (bin 73.9)
+
+=== Cross-site transfer (trained on all AlphaTrash) | balanced accuracy over shared non-glass classes [95% CI] (bin accuracy over all images incl. glass) ===
+TrashNet | Deployed app: 38.3 [35.7–40.8] (bin 41.8; 'no waste' 16.2%)
+TrashNet | MobileNetV2 + LR: 43.9 [41.3–46.5] (bin 48.7)
+TrashNet | CLIP + LR: 48.5 [45.8–51.1] (bin 55.6)
+TrashNet | MobileCLIP-S0 + LR: 59.4 [56.9–62.2] (bin 71.2)
+TrashNet | DINOv2-S + LR: 53.2 [50.4–55.9] (bin 59.0)
+TrashNet | Zero-shot CLIP: 65.9 [63.3–68.8] (bin 88.3)
+TrashNet | Zero-shot MobileCLIP-S0: 67.7 [65.2–70.2] (bin 81.2)
+TrashNet | n = 2026 shared (plastic, metal, paper, general) / 2527 for bin
+RealWaste | Deployed app: 38.1 [36.5–39.5] (bin 47.5; 'no waste' 12.8%)
+RealWaste | MobileNetV2 + LR: 40.6 [39.2–42.0] (bin 53.4)
+RealWaste | CLIP + LR: 49.2 [48.0–50.5] (bin 56.3)
+RealWaste | MobileCLIP-S0 + LR: 58.1 [56.9–59.6] (bin 66.5)
+RealWaste | DINOv2-S + LR: 58.0 [56.6–59.3] (bin 67.8)
+RealWaste | Zero-shot CLIP: 45.3 [43.9–46.7] (bin 70.4)
+RealWaste | Zero-shot MobileCLIP-S0: 58.1 [56.9–59.4] (bin 70.6)
+RealWaste | n = 4332 shared (plastic, metal, paper, organic, general) / 4752 for bin
+TACO | Deployed app: 17.7 [16.2–19.2] (bin 21.9; 'no waste' 62.5%)
+TACO | MobileNetV2 + LR: 36.2 [34.6–37.8] (bin 56.0)
+TACO | CLIP + LR: 40.4 [38.4–42.4] (bin 60.1)
+TACO | MobileCLIP-S0 + LR: 51.6 [49.7–53.7] (bin 69.1)
+TACO | DINOv2-S + LR: 46.3 [44.3–48.5] (bin 60.5)
+TACO | Zero-shot CLIP: 42.1 [40.1–44.1] (bin 56.9)
+TACO | Zero-shot MobileCLIP-S0: 52.2 [50.4–54.3] (bin 75.5)
+TACO | n = 2881 shared (plastic, metal, paper, general) / 3063 for bin
+
+=== Few-shot on-site adaptation, 5 seeds, balanced accuracy mean ± SD on the images not drawn ===
+TrashNet k=10 | MobileNetV2 image-level on-site: 72.4 ± 2.7
+TrashNet k=10 | CLIP image-level on-site: 78.6 ± 3.1
+TrashNet k=10 | CLIP image-level +AlphaTrash 10x: 66.5 ± 1.2
+TrashNet k=10 | MobileCLIP-S0 image-level on-site: 83.4 ± 4.0
+TrashNet k=10 | MobileCLIP-S0 image-level +AlphaTrash 10x: 72.5 ± 1.9
+TrashNet k=10 | DINOv2-S image-level on-site: 82.6 ± 2.3
+TrashNet k=10 | DINOv2-S image-level +AlphaTrash 10x: 71.1 ± 1.3
+TrashNet k=10 | MobileNetV2 grouped on-site: 72.4 ± 4.9
+TrashNet k=10 | CLIP grouped on-site: 79.0 ± 3.7
+TrashNet k=10 | CLIP grouped +AlphaTrash 10x: 68.0 ± 3.3
+TrashNet k=10 | MobileCLIP-S0 grouped on-site: 83.2 ± 3.3
+TrashNet k=10 | MobileCLIP-S0 grouped +AlphaTrash 10x: 72.7 ± 1.4
+TrashNet k=10 | DINOv2-S grouped on-site: 84.0 ± 2.1
+TrashNet k=10 | DINOv2-S grouped +AlphaTrash 10x: 72.3 ± 1.2
+TrashNet k=10 | MobileNetV2 image-level on-site bin accuracy 85.8 ± 3.7
+TrashNet k=10 | CLIP image-level on-site bin accuracy 89.0 ± 1.9
+TrashNet k=10 | MobileCLIP-S0 image-level on-site bin accuracy 90.3 ± 2.0
+TrashNet k=10 | DINOv2-S image-level on-site bin accuracy 89.2 ± 2.0
+TrashNet k=10 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.0454
+TrashNet k=10 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.0289
+TrashNet k=10 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.02
+TrashNet k=10 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.0056
+TrashNet k=10 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.00802
+TrashNet k=10 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.00939
+TrashNet k=10 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000498
+TrashNet k=10 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000399
+TrashNet k=10 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 3.8e-05
+TrashNet k=10 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 0.00163
+TrashNet k=10 | paired t (img) CLIP on-site vs +AlphaTrash: p = 0.0023
+TrashNet k=10 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 0.000889
+TrashNet k=10 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 4.37e-05
+TrashNet k=50 | MobileNetV2 image-level on-site: 81.8 ± 2.2
+TrashNet k=50 | CLIP image-level on-site: 86.1 ± 1.6
+TrashNet k=50 | CLIP image-level +AlphaTrash 10x: 81.6 ± 1.7
+TrashNet k=50 | MobileCLIP-S0 image-level on-site: 89.9 ± 0.7
+TrashNet k=50 | MobileCLIP-S0 image-level +AlphaTrash 10x: 85.3 ± 1.5
+TrashNet k=50 | DINOv2-S image-level on-site: 89.7 ± 1.1
+TrashNet k=50 | DINOv2-S image-level +AlphaTrash 10x: 83.9 ± 1.6
+TrashNet k=50 | MobileNetV2 grouped on-site: 81.5 ± 1.9
+TrashNet k=50 | CLIP grouped on-site: 86.7 ± 1.0
+TrashNet k=50 | CLIP grouped +AlphaTrash 10x: 82.4 ± 1.3
+TrashNet k=50 | MobileCLIP-S0 grouped on-site: 90.6 ± 0.8
+TrashNet k=50 | MobileCLIP-S0 grouped +AlphaTrash 10x: 85.7 ± 0.9
+TrashNet k=50 | DINOv2-S grouped on-site: 90.6 ± 1.0
+TrashNet k=50 | DINOv2-S grouped +AlphaTrash 10x: 84.5 ± 1.0
+TrashNet k=50 | MobileNetV2 image-level on-site bin accuracy 90.4 ± 2.1
+TrashNet k=50 | CLIP image-level on-site bin accuracy 91.0 ± 1.7
+TrashNet k=50 | MobileCLIP-S0 image-level on-site bin accuracy 92.8 ± 1.4
+TrashNet k=50 | DINOv2-S image-level on-site bin accuracy 92.8 ± 1.6
+TrashNet k=50 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.00141
+TrashNet k=50 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.00112
+TrashNet k=50 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.000201
+TrashNet k=50 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.00387
+TrashNet k=50 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.000726
+TrashNet k=50 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.00475
+TrashNet k=50 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000524
+TrashNet k=50 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 9.39e-05
+TrashNet k=50 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 0.000263
+TrashNet k=50 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 0.000378
+TrashNet k=50 | paired t (img) CLIP on-site vs +AlphaTrash: p = 0.0083
+TrashNet k=50 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 0.000272
+TrashNet k=50 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 0.000372
+TrashNet | groups used for grouped draws: 1800
+RealWaste k=10 | MobileNetV2 image-level on-site: 67.1 ± 4.3
+RealWaste k=10 | CLIP image-level on-site: 75.8 ± 1.9
+RealWaste k=10 | CLIP image-level +AlphaTrash 10x: 65.9 ± 1.5
+RealWaste k=10 | MobileCLIP-S0 image-level on-site: 79.3 ± 3.8
+RealWaste k=10 | MobileCLIP-S0 image-level +AlphaTrash 10x: 71.3 ± 2.2
+RealWaste k=10 | DINOv2-S image-level on-site: 80.3 ± 1.9
+RealWaste k=10 | DINOv2-S image-level +AlphaTrash 10x: 71.4 ± 1.2
+RealWaste k=10 | MobileNetV2 grouped on-site: 66.5 ± 1.5
+RealWaste k=10 | CLIP grouped on-site: 73.8 ± 1.4
+RealWaste k=10 | CLIP grouped +AlphaTrash 10x: 63.9 ± 1.3
+RealWaste k=10 | MobileCLIP-S0 grouped on-site: 78.7 ± 2.7
+RealWaste k=10 | MobileCLIP-S0 grouped +AlphaTrash 10x: 70.3 ± 1.9
+RealWaste k=10 | DINOv2-S grouped on-site: 78.2 ± 2.3
+RealWaste k=10 | DINOv2-S grouped +AlphaTrash 10x: 70.3 ± 1.4
+RealWaste k=10 | MobileNetV2 image-level on-site bin accuracy 85.4 ± 3.4
+RealWaste k=10 | CLIP image-level on-site bin accuracy 89.2 ± 1.2
+RealWaste k=10 | MobileCLIP-S0 image-level on-site bin accuracy 90.8 ± 2.5
+RealWaste k=10 | DINOv2-S image-level on-site bin accuracy 91.6 ± 1.4
+RealWaste k=10 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.0171
+RealWaste k=10 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.0122
+RealWaste k=10 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.00352
+RealWaste k=10 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.00549
+RealWaste k=10 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.00336
+RealWaste k=10 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.000913
+RealWaste k=10 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000414
+RealWaste k=10 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.00027
+RealWaste k=10 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 0.000578
+RealWaste k=10 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 9.11e-05
+RealWaste k=10 | paired t (img) CLIP on-site vs +AlphaTrash: p = 0.000239
+RealWaste k=10 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 0.0111
+RealWaste k=10 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 0.0004
+RealWaste k=50 | MobileNetV2 image-level on-site: 77.4 ± 1.0
+RealWaste k=50 | CLIP image-level on-site: 83.5 ± 1.2
+RealWaste k=50 | CLIP image-level +AlphaTrash 10x: 78.8 ± 1.2
+RealWaste k=50 | MobileCLIP-S0 image-level on-site: 87.0 ± 0.8
+RealWaste k=50 | MobileCLIP-S0 image-level +AlphaTrash 10x: 82.4 ± 0.6
+RealWaste k=50 | DINOv2-S image-level on-site: 87.6 ± 0.5
+RealWaste k=50 | DINOv2-S image-level +AlphaTrash 10x: 82.7 ± 1.2
+RealWaste k=50 | MobileNetV2 grouped on-site: 76.1 ± 0.2
+RealWaste k=50 | CLIP grouped on-site: 82.8 ± 1.1
+RealWaste k=50 | CLIP grouped +AlphaTrash 10x: 77.7 ± 1.1
+RealWaste k=50 | MobileCLIP-S0 grouped on-site: 86.2 ± 0.6
+RealWaste k=50 | MobileCLIP-S0 grouped +AlphaTrash 10x: 81.3 ± 0.9
+RealWaste k=50 | DINOv2-S grouped on-site: 86.1 ± 1.1
+RealWaste k=50 | DINOv2-S grouped +AlphaTrash 10x: 82.2 ± 0.9
+RealWaste k=50 | MobileNetV2 image-level on-site bin accuracy 90.2 ± 0.6
+RealWaste k=50 | CLIP image-level on-site bin accuracy 92.3 ± 0.4
+RealWaste k=50 | MobileCLIP-S0 image-level on-site bin accuracy 93.8 ± 0.6
+RealWaste k=50 | DINOv2-S image-level on-site bin accuracy 94.2 ± 0.5
+RealWaste k=50 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.000241
+RealWaste k=50 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.00255
+RealWaste k=50 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.000822
+RealWaste k=50 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.00164
+RealWaste k=50 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.000118
+RealWaste k=50 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.000168
+RealWaste k=50 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 6.03e-07
+RealWaste k=50 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 1.81e-06
+RealWaste k=50 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 2.62e-06
+RealWaste k=50 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 2.41e-05
+RealWaste k=50 | paired t (img) CLIP on-site vs +AlphaTrash: p = 0.00101
+RealWaste k=50 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 3.06e-05
+RealWaste k=50 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 0.00062
+RealWaste | groups used for grouped draws: 3049
+TACO k=10 | MobileNetV2 image-level on-site: 55.3 ± 2.4
+TACO k=10 | CLIP image-level on-site: 58.8 ± 2.8
+TACO k=10 | CLIP image-level +AlphaTrash 10x: 52.3 ± 0.9
+TACO k=10 | MobileCLIP-S0 image-level on-site: 65.4 ± 2.1
+TACO k=10 | MobileCLIP-S0 image-level +AlphaTrash 10x: 62.1 ± 1.5
+TACO k=10 | DINOv2-S image-level on-site: 62.2 ± 3.4
+TACO k=10 | DINOv2-S image-level +AlphaTrash 10x: 57.1 ± 1.9
+TACO k=10 | MobileNetV2 grouped on-site: 51.4 ± 1.3
+TACO k=10 | CLIP grouped on-site: 54.4 ± 3.2
+TACO k=10 | CLIP grouped +AlphaTrash 10x: 52.1 ± 1.4
+TACO k=10 | MobileCLIP-S0 grouped on-site: 64.2 ± 3.1
+TACO k=10 | MobileCLIP-S0 grouped +AlphaTrash 10x: 61.5 ± 1.4
+TACO k=10 | DINOv2-S grouped on-site: 59.8 ± 2.6
+TACO k=10 | DINOv2-S grouped +AlphaTrash 10x: 56.9 ± 1.5
+TACO k=10 | MobileNetV2 image-level on-site bin accuracy 66.6 ± 1.5
+TACO k=10 | CLIP image-level on-site bin accuracy 66.0 ± 5.2
+TACO k=10 | MobileCLIP-S0 image-level on-site bin accuracy 71.1 ± 4.3
+TACO k=10 | DINOv2-S image-level on-site bin accuracy 70.4 ± 3.2
+TACO k=10 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.000173
+TACO k=10 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.000406
+TACO k=10 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.00781
+TACO k=10 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.00788
+TACO k=10 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.0265
+TACO k=10 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.108
+TACO k=10 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 6.78e-05
+TACO k=10 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000498
+TACO k=10 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 0.00646
+TACO k=10 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 0.00136
+TACO k=10 | paired t (img) CLIP on-site vs +AlphaTrash: p = 0.00472
+TACO k=10 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 0.0259
+TACO k=10 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 0.018
+TACO k=50 | MobileNetV2 image-level on-site: 66.0 ± 1.5
+TACO k=50 | CLIP image-level on-site: 69.5 ± 1.3
+TACO k=50 | CLIP image-level +AlphaTrash 10x: 63.8 ± 1.6
+TACO k=50 | MobileCLIP-S0 image-level on-site: 74.7 ± 1.5
+TACO k=50 | MobileCLIP-S0 image-level +AlphaTrash 10x: 70.5 ± 2.4
+TACO k=50 | DINOv2-S image-level on-site: 73.7 ± 0.9
+TACO k=50 | DINOv2-S image-level +AlphaTrash 10x: 67.5 ± 1.2
+TACO k=50 | MobileNetV2 grouped on-site: 64.4 ± 1.7
+TACO k=50 | CLIP grouped on-site: 69.8 ± 1.4
+TACO k=50 | CLIP grouped +AlphaTrash 10x: 62.7 ± 1.5
+TACO k=50 | MobileCLIP-S0 grouped on-site: 74.4 ± 1.5
+TACO k=50 | MobileCLIP-S0 grouped +AlphaTrash 10x: 69.9 ± 1.1
+TACO k=50 | DINOv2-S grouped on-site: 72.8 ± 1.6
+TACO k=50 | DINOv2-S grouped +AlphaTrash 10x: 66.5 ± 0.9
+TACO k=50 | MobileNetV2 image-level on-site bin accuracy 73.3 ± 2.0
+TACO k=50 | CLIP image-level on-site bin accuracy 74.6 ± 2.7
+TACO k=50 | MobileCLIP-S0 image-level on-site bin accuracy 78.9 ± 3.2
+TACO k=50 | DINOv2-S image-level on-site bin accuracy 78.2 ± 1.4
+TACO k=50 | paired t (img, on-site) CLIP vs MobileCLIP-S0: p = 0.000475
+TACO k=50 | paired t (grp, on-site) CLIP vs MobileCLIP-S0: p = 0.00026
+TACO k=50 | paired t (img, on-site) CLIP vs DINOv2-S: p = 0.00176
+TACO k=50 | paired t (grp, on-site) CLIP vs DINOv2-S: p = 0.000968
+TACO k=50 | paired t (img, on-site) CLIP vs MobileNetV2: p = 0.0044
+TACO k=50 | paired t (grp, on-site) CLIP vs MobileNetV2: p = 0.00192
+TACO k=50 | paired t (img, on-site) MobileCLIP-S0 vs MobileNetV2: p = 0.000365
+TACO k=50 | paired t (grp, on-site) MobileCLIP-S0 vs MobileNetV2: p = 6.43e-05
+TACO k=50 | paired t (img, on-site) DINOv2-S vs MobileNetV2: p = 9.26e-06
+TACO k=50 | paired t (grp, on-site) DINOv2-S vs MobileNetV2: p = 0.000229
+TACO k=50 | paired t (img) CLIP on-site vs +AlphaTrash: p = 2.47e-05
+TACO k=50 | paired t (img) MobileCLIP-S0 on-site vs +AlphaTrash: p = 0.00175
+TACO k=50 | paired t (img) DINOv2-S on-site vs +AlphaTrash: p = 0.000111
+TACO | groups used for grouped draws: 1336
+
+=== Row-normalised confusion matrices (rows = true class, % of row; columns = predicted) ===
+
+TACO | Deployed app (n=2881)
+true\pred   plastic    metal    paper  general backgrou  organic
+plastic        18.5      1.3      1.3     16.0     62.3      0.7
+metal           3.2     10.9      0.0     28.7     56.7      0.5
+paper           1.8      1.2     17.1     37.1     41.3      1.5
+general         1.8      0.1      2.7     24.4     69.6      1.5
+
+TACO | MobileNetV2 + LR (AlphaTrash) (n=2881)
+true\pred   plastic    metal    paper  general  organic
+plastic        24.5      1.5      2.5     66.3      5.1
+metal           4.2     11.6      0.0     82.2      2.0
+paper           0.6      1.2     21.9     71.9      4.5
+general         1.2      0.0      4.8     86.8      7.2
+
+TACO | CLIP + LR (AlphaTrash) (n=2881)
+true\pred   plastic    metal    paper  general  organic
+plastic        43.7      9.3      3.2     34.4      9.5
+metal          11.4     34.9      0.5     50.0      3.2
+paper           5.7      2.4     23.7     65.9      2.4
+general         9.8      3.5     11.7     59.3     15.6
+
+TACO | MobileCLIP-S0 + LR (AlphaTrash) (n=2881)
+true\pred   plastic    metal    paper  general  organic
+plastic        61.3      2.1      2.5     28.4      5.7
+metal          13.9     43.8      0.2     38.9      3.2
+paper           7.2      0.9     30.2     54.8      6.9
+general         8.4      0.3      6.7     71.1     13.5
+
+TACO | DINOv2-S + LR (AlphaTrash) (n=2881)
+true\pred   plastic    metal    paper  general  organic
+plastic        60.8      1.4      5.8     28.7      3.3
+metal          12.9     31.4      3.0     45.3      7.4
+paper           5.7      1.2     40.1     45.8      7.2
+general        15.0      0.4     19.6     53.0     12.0
+
+TACO | Zero-shot CLIP (n=2881)
+true\pred   plastic    metal    paper  general    glass  organic
+plastic        59.2     12.4      1.1      5.4     21.6      0.3
+metal          25.0     53.7      1.0      5.2     13.4      1.7
+paper          23.1     11.4     36.5     26.9      1.8      0.3
+general        48.5     19.6      4.8     18.8      8.1      0.1
+
+TACO | Zero-shot MobileCLIP-S0 (n=2881)
+true\pred   plastic    metal    paper  general    glass  organic
+plastic        54.4     10.2      0.4     16.1     16.3      2.6
+metal           5.4     65.8      0.2     11.6     13.4      3.5
+paper           4.5      2.7     26.3     56.3      0.3      9.9
+general        11.4      6.1      0.9     62.4      2.2     16.9
+
+TACO | MobileNetV2 + LR, 50-shot on-site (seed 0) (n=2681)
+true\pred   plastic    metal    paper  general
+plastic        58.7     17.3      9.3     14.6
+metal          11.6     71.8      7.3      9.3
+paper           2.5      2.8     72.2     22.5
+general         9.2      4.7     20.4     65.8
+
+TACO | CLIP + LR, 50-shot on-site (seed 0) (n=2681)
+true\pred   plastic    metal    paper  general
+plastic        68.2     13.9      5.8     12.1
+metal          11.3     74.6      4.8      9.3
+paper           3.5      3.2     70.1     23.2
+general         8.2      5.1     17.8     69.0
+
+TACO | MobileCLIP-S0 + LR, 50-shot on-site (seed 0) (n=2681)
+true\pred   plastic    metal    paper  general
+plastic        73.1     11.7      5.7      9.6
+metal           9.6     81.6      3.1      5.6
+paper           2.5      2.1     77.8     17.6
+general         6.1      2.6     17.3     73.9
+
+TACO | DINOv2-S + LR, 50-shot on-site (seed 0) (n=2681)
+true\pred   plastic    metal    paper  general
+plastic        69.7     14.8      5.5     10.0
+metal           5.9     79.9      6.5      7.6
+paper           2.5      3.5     77.1     16.9
+general         6.1      3.0     21.0     69.9
+
+=== Encoder size and single-image CPU latency on this host (onnxruntime, batch 1, 200 runs after 20 warm-up) ===
+host: x86_64, 4 logical CPUs, onnxruntime 1.29.0
+CLIP ViT-B/32 INT8: 89.1 MB | 1 thread(s): median 78.8 ms, p95 99.2 ms
+CLIP ViT-B/32 INT8: 89.1 MB | 4 thread(s): median 23.8 ms, p95 29.4 ms
+MobileCLIP-S0 FP32: 45.5 MB | 1 thread(s): median 44.1 ms, p95 58.3 ms
+MobileCLIP-S0 FP32: 45.5 MB | 4 thread(s): median 18.0 ms, p95 21.5 ms
+MobileCLIP-S0 INT8 (not usable): 11.8 MB | 1 thread(s): median 92.7 ms, p95 130.8 ms
+MobileCLIP-S0 INT8 (not usable): 11.8 MB | 4 thread(s): median 65.1 ms, p95 83.7 ms
+DINOv2 ViT-S/14 INT8: 24.4 MB | 1 thread(s): median 121.8 ms, p95 135.0 ms
+DINOv2 ViT-S/14 INT8: 24.4 MB | 4 thread(s): median 55.5 ms, p95 63.4 ms
+rc=0
