@@ -93,7 +93,7 @@ def build_fig1():
     )
     draw_box(
         70.8, 1.5, 27.7, 18.3,
-        "2-Stage Community Kiosk Rollout",
+        "2-Stage Community Rollout",
         "Stage 1: Zero-Shot CLIP (k = 0)\n"
         "56.9–88.3% bin accuracy on Day 1\n"
         "Stage 2: Collect 5–50 on-site photos/class\n"
@@ -224,7 +224,7 @@ def build_fig_architecture():
     # Main title
     ax.text(
         50, 53.8,
-        "System Overview and Software Architecture of the Browser-Based Waste-Sorting Kiosk",
+        "System Overview and Software Architecture of the Browser-Based Waste-Sorting Web Application",
         ha="center", va="center", fontsize=13.5, fontweight="bold", color="#000000",
     )
 
@@ -292,7 +292,7 @@ def build_fig_architecture():
     )
     draw_card(
         35.4, 31.2, 28.8, 8.0,
-        "Kiosk Tier: INT8 CLIP ViT-B/32",
+        "Desktop / Tablet Tier: INT8 CLIP ViT-B/32",
         [
             "89.1 MB ONNX · 137.1 ms WASM (1x)",
             "Stage 1 Zero-Shot / Stage 2 Linear Probe",
