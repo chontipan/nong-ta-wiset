@@ -26,7 +26,7 @@ S.append(r'''\documentclass[10pt,a4paper]{article}
 \setlength{\tabcolsep}{3pt}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \begin{document}
 \begin{center}{\Large\bfseries Supplementary Material}\\[4pt]
-{\large Cross-Site Few-Shot Adaptation of Compact Vision Encoders for Browser-Based Waste-Sorting Kiosks}\\[4pt]
+{\large Engineering a Browser-Based Waste-Sorting Web Application: Cross-Site Validation and Few-Shot Adaptation of Compact Vision Encoders}\\[4pt]
 Chontipan Plengvittaya, School of Information and Communication Technology, University of Phayao\end{center}
 This document gives the full results behind the main paper. Every number below is copied by a script from the saved run outputs listed in Section~S1; no number was typed by hand. Balanced accuracy (\%) is reported over the shared classes of each site (four non-glass classes on TrashNet and TACO, five on AlphaTrash and RealWaste); few-shot values are the mean $\pm$ SD over 20 seeds (0--19). ``AT'' means all 5,691 AlphaTrash images added to training; ``[grp]'' means object-grouped draws.
 ''')
