@@ -339,7 +339,7 @@ def build_fig_architecture():
     )
     draw_card(
         3.2, 3.0, 22.5, 9.4,
-        "Station Photo Batch",
+        "Local Photo Batch",
         [
             "50 photos / class taken by staff",
             "with operator consent (no app upload)",
