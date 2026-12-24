@@ -1,0 +1,3 @@
+# Two-stage cascade check (exploratory, not in the paper)
+
+- `cascade.log`, `cascade_results.json`: `scripts/eval_cascade.py`, 20 seeds, same image-level draws as `scripts/eval_methods_v8.py`. MobileCLIP-S0 probe on every image; DINOv2-S probe added (probability average) only when the MobileCLIP-S0 top probability is below tau. tau is set on the labelled on-site photos only (5-fold out-of-fold probabilities), by two rules fixed before the 20-seed run: within 0.5 points of the out-of-fold ensemble, or the 30% quantile of out-of-fold confidences. Latency is estimated from `results/paper-v8/bench_hybrid_wasm.json`, not measured.
